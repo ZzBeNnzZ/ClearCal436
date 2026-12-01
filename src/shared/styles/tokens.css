@@ -1,0 +1,38 @@
+/* Theme tokens. Values mirror tokens.ts; tokens.test.ts keeps them in sync and checks contrast. */
+
+:root {
+  --surface-page: #F6F7FB;
+  --surface-card: #FFFFFF;
+  --surface-muted: #EEF0F6;
+  --text-primary: #242437;
+  --text-muted: #52566A;
+  --accent: #5B46C5;
+  --accent-hover: #4A37A8;
+  --accent-soft: #ECE9FA;
+  --on-accent: #FFFFFF;
+  /* Decorative dividers only (1.42:1). Controls use --border-control. */
+  --border: #D5D8E1;
+  --border-control: #80859A;
+  --focus-ring: #1748AB;
+  --danger: #B42318;
+  --success: #137333;
+  color-scheme: light;
+}
+
+/* High contrast theme. Phase 4 adds the toggle (FR-018). */
+[data-theme='high-contrast'] {
+  --surface-page: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-muted: #FFFFFF;
+  --text-primary: #000000;
+  --text-muted: #1A1A1A;
+  --accent: #2A1680;
+  --accent-hover: #1A0D5C;
+  --accent-soft: #FFFFFF;
+  --on-accent: #FFFFFF;
+  --border: #000000;
+  --border-control: #000000;
+  --focus-ring: #0000EE;
+  --danger: #8A0000;
+  --success: #00560F;
+}

@@ -1,0 +1,24 @@
+# Architecture decision log
+
+Format: date · decision · why · consequence. Newest decisions at the bottom. Change behavior only after updating `SPEC.md`.
+
+| # | Date | Decision | Why | Consequence |
+|---|---|---|---|---|
+| ADR-001 | 2026-12-01 | Combine customizable month calendar and card agenda in one app (SPEC §0) | Both design alternatives tested well in the course deliverables | One shared data model and selector layer across all views |
+| ADR-002 | 2026-12-01 | LocalStorage behind an async `CalendarRepository`; Supabase optional later | No backend required for the prototype; easy swap later | All writes go through the repository; no component touches storage |
+| ADR-003 | 2026-12-01 | Prototype within 2 weeks; Google OAuth is the first scope cut (mocked, "configuration pending") | Course deadline; the study does not need Google | AT-06 stays incomplete until a client ID exists |
+| ADR-004 | 2026-12-01 | Feature-first structure with lint-enforced layer boundaries (SPEC §9.2) | Each feature easy to find; "backend" logic stays pure | `eslint-plugin-boundaries` v7 `boundaries/dependencies` policies |
+| ADR-005 | 2026-12-01 | Toolchain floors: Node 24 LTS, TypeScript ~6.0, ESLint ^9 | Vitest 5, jsdom 31, React Router 8 need Node ≥22; typescript-eslint lacks TS 7; jsx-a11y lacks ESLint 10 | ESLint 9 prints an end-of-support notice; revisit when jsx-a11y supports 10 |
+| ADR-006 | 2026-12-01 | `Category.color` is the single color source; `Preferences.categoryColors` removed (SPEC §14.4 #1) | Avoid two sources of truth | Palette presets rewrite category colors |
+| ADR-007 | 2026-12-01 | Calendar category is the default; items may override (#2) | Homework can live in any calendar | Item forms show a category field prefilled from the calendar |
+| ADR-008 | 2026-12-01 | Focus Mode persists across refresh; `focusRestore` saves prior density/filters (#3) | A refresh should not surprise the user | Exit restores previous presentation |
+| ADR-009 | 2026-12-01 | Undo via ~10 s toast restoring the previous snapshot; big deletes also confirm (#4) | Fewer dialogs, still recoverable | Single-level undo in the store |
+| ADR-010 | 2026-12-01 | Task-level completion only; `TaskBlock.completedAt` removed (#5) | One clear status | Status derives from task completion + block minutes |
+| ADR-011 | 2026-12-01 | Occurrence key = original start ISO (timed) or LocalDate (all-day) (#6) | Matches iCal RECURRENCE-ID | Stable even when an occurrence is moved |
+| ADR-012 | 2026-12-01 | `weekStartsOn` preference, default Sunday (#7) | Sample week starts Monday; users differ | Month/week views read the preference |
+| ADR-013 | 2026-12-01 | `earliestStart` under "More details" in the task form (#8) | Keep the form minimal | Optional field |
+| ADR-014 | 2026-12-01 | Accessible primitives built in Phase 0, not Phase 4; WCAG 2.2 additions A11Y-010–015 | Accessibility is a core requirement | Every later screen uses shared primitives |
+| ADR-015 | 2026-12-01 | `--border-control #80859A` for control borders; `--border` decorative only | `#D5D8E1` is 1.42:1, fails WCAG 1.4.11 | Inputs/controls use the control token |
+| ADR-016 | 2026-12-01 | Visual direction "Lavender Calm", Atkinson Hyperlegible Next, Today "time spine" with free-time gaps | User choice; matches team mockups; legibility | Font self-hosted via @fontsource |
+| ADR-017 | 2026-12-01 | DST gap times shift forward by the gap (Temporal "compatible"); ambiguous times resolve to the earlier instant | Library and platform default | 02:30 on spring-forward day becomes 03:30 |
+| ADR-018 | 2026-12-01 | Claude never runs state-changing git commands; user does all git work | User instruction | Each task ends with a suggested commit message |

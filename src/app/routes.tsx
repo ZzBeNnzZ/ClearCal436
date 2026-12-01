@@ -1,0 +1,23 @@
+import { Navigate, type RouteObject } from 'react-router'
+import { CalendarPage } from '../features/calendar-views'
+import { FocusPage } from '../features/focus-mode'
+import { SettingsPage } from '../features/settings'
+import { TasksPage } from '../features/tasks'
+import { TodayPage } from '../features/today'
+import { AppShell } from './AppShell'
+import { NotFoundPage } from './NotFoundPage'
+
+export const routes: RouteObject[] = [
+  {
+    element: <AppShell />,
+    children: [
+      { index: true, element: <Navigate to="/today" replace /> },
+      { path: 'today', element: <TodayPage /> },
+      { path: 'calendar', element: <CalendarPage /> },
+      { path: 'tasks', element: <TasksPage /> },
+      { path: 'focus', element: <FocusPage /> },
+      { path: 'settings', element: <SettingsPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]

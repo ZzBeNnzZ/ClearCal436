@@ -266,6 +266,15 @@ Use an original clean, generous card-based design inspired by the team's origina
 | `--border-control` | `#80859A` | Input/control boundaries; 3.66:1 on card, 3.42:1 on page (WCAG 1.4.11, added v1.2) |
 | `--focus-ring` | `#1748AB` | Visible focus |
 
+**Chosen visual direction (v1.2, user-confirmed 2026-12-01): "Lavender Calm".**
+
+- Palette: the light tokens above plus `--border-control #80859A`. All text pairs verified ≥4.5:1, controls and focus ≥3:1.
+- Typeface: **Atkinson Hyperlegible Next** (Braille Institute; distinct I/l/1 and O/0), self-hosted via `@fontsource-variable/atkinson-hyperlegible-next` so it works offline. Times use tabular numerals. Sentence case everywhere; no all-caps labels.
+- Event cards: category tint (12% of the category color over white; ink text ≥12.7:1) + 4 px solid category stripe on the inline-start edge + category icon + category name text. No drop shadows; structure comes from borders and tints. Radius hierarchy: cards 12 px, controls 8 px, chips fully round.
+- **Signature element: the Today "time spine".** A left time column joined by a single vertical rule, with cards attached. Quiet "Free · <start> – <end>" rows show the gaps between commitments, and a "now" marker. Gap rows are hidden in Focus Mode if they add noise, and they are announced as plain text (no color-only meaning). Implemented in Phase 1 (FR-002).
+- Motion is limited to dialog open and toast entry, and disabled under `prefers-reduced-motion`.
+- High-contrast theme: page/card `#FFFFFF`, text `#000000`, accent `#2A1680` (13.8:1), control borders `#000000`, focus `#0000EE`.
+
 These are recommended starting values, not finalized visual assets. Verify actual foreground/background combinations; never assume a color value alone is accessible. Category colors are user-editable, with independent tokens for background, border, icon and text. Reuse the same category color/icon/name in the agenda, calendar, legend, task list, filters and modal.
 
 | Category | Example icon (Lucide) | Starting accent |

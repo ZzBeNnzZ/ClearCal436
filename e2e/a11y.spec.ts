@@ -1,0 +1,65 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { h1, loadSampleWeek } from './helpers'
+
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
+async function expectNoAxeViolations(page: Page, label: string) {
+  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze()
+  const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+  expect(summary, `axe violations on ${label}`).toEqual([])
+}
+
+test('AT-26: welcome screen has no axe violations', async ({ page }) => {
+  await page.goto('/')
+  await expect(h1(page, 'Welcome to ClearCal')).toBeVisible()
+  await expectNoAxeViolations(page, 'Welcome')
+})
+
+for (const [path, title] of [
+  ['/today', 'Today'],
+  ['/calendar', 'Calendar'],
+  ['/tasks', 'Tasks'],
+  ['/focus', 'Focus Mode'],
+  ['/settings', 'Settings'],
+  ['/missing-page', 'Page not found'],
+] as const) {
+  test(`AT-26: ${title} has no axe violations`, async ({ page }) => {
+    await loadSampleWeek(page)
+    await page.goto(path)
+    await expect(h1(page, title)).toBeVisible()
+    await expectNoAxeViolations(page, title)
+  })
+}
+
+test('AT-26: open confirm dialog has no axe violations', async ({ page }) => {
+  await loadSampleWeek(page)
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Reset to empty' }).click()
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  await expectNoAxeViolations(page, 'Reset confirm dialog')
+})
+
+test('AT-33 / A11Y-011: interactive targets are at least 24×24 px at mobile width', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await loadSampleWeek(page)
+  for (const path of ['/today', '/settings']) {
+    await page.goto(path)
+    const tooSmall = await page.evaluate(() => {
+      const targets = [...document.querySelectorAll<HTMLElement>('button, a[href], label:has(input[type="radio"]), input:not([type="radio"]), select')]
+      return targets
+        .filter((el) => !el.closest('.sr-only') && !el.classList.contains('sr-only'))
+        .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.width > 0 && rect.height > 0 && (rect.width < 24 || rect.height < 24))
+        .map(({ el, rect }) => `${el.tagName} "${el.textContent.trim()}" ${String(Math.round(rect.width))}×${String(Math.round(rect.height))}`)
+    })
+    expect(tooSmall, path).toEqual([])
+  }
+})
+
+test('A11Y-009: reduced motion turns off transitions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadSampleWeek(page)
+  const duration = await page.getByRole('link', { name: 'Calendar' }).evaluate((el) => getComputedStyle(el).transitionDuration)
+  expect(['0s', '1e-05s']).toContain(duration)
+})

@@ -283,7 +283,7 @@ Content (SPEC §10.1):
   - `<Button variant="primary"|"secondary"|"danger" ...nativeProps>` (min height 44 px for primary)
   - `<Dialog open onClose title description? initialFocusRef? children>`: native `<dialog>` with `showModal()`, `aria-labelledby` pointing to its `<h2>`, Escape → `onClose`, a visible "Close" button with an accessible name, and focus restored to the opener on close (or `focusFallback()` if the opener is gone)
   - `<ConfirmDialog open title message confirmLabel cancelLabel="Cancel" destructive? onConfirm onCancel>`, where initial focus is **Cancel**
-  - `tokens.css`: `:root` light tokens from Global Constraints, plus `--danger`, `--success`, `--surface-muted`. A `[data-theme="high-contrast"]` block is a stub that gets filled in Phase 4. `@media (prefers-reduced-motion: reduce)` disables transitions. There is a global `:focus-visible` ring.
+  - Font: install `@fontsource-variable/atkinson-hyperlegible-next` and import it in `index.css`. Set `--font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif` and apply `font-variant-numeric: tabular-nums` on time elements. `tokens.css`: `:root` light tokens from Global Constraints, plus `--danger`, `--success`, `--surface-muted`. A `[data-theme="high-contrast"]` block is a stub that gets filled in Phase 4. `@media (prefers-reduced-motion: reduce)` disables transitions. There is a global `:focus-visible` ring.
 
 - [ ] **Step 1: Write the failing tests:**
   - `contrastRatio('#FFFFFF','#000000')` is ≈21 (`toBeCloseTo(21, 1)`)
