@@ -1,26 +1,12 @@
-import type { AppSnapshot, CalendarSource, Id, ISOInstant, LocalDate, Priority, TimeWindow } from '../model/types'
-import { expandEvent, type Occurrence } from '../recurrence/expand'
-import { addDaysToLocalDate, instantFromLocal, localDateOf, weekdayOf } from '../time/dates'
-import { mergeIntervals, subtractIntervals, type Interval } from '../time/intervals'
+import type { AppSnapshot, ISOInstant, LocalDate } from '../model/types'
+import { busyIntervals } from '../schedule/busy'
+import { windowsOn } from '../schedule/windows'
+import { addDaysToLocalDate, instantFromLocal, localDateOf } from '../time/dates'
+import { subtractIntervals, type Interval } from '../time/intervals'
+import { agendaItems, type AgendaItem } from './items'
+export type { AgendaItem, BlockAgendaItem, EventAgendaItem } from './items'
 
 export const MIN_FREE_GAP_MS = 15 * 60_000
-
-/** One displayable item on a date. Phase 2 adds `kind: 'block'` for task blocks. */
-export interface AgendaItem {
-  kind: 'event'
-  /** `${eventId}|${occurrenceKey}`: unique per occurrence. */
-  id: string
-  occurrence: Occurrence
-  calendarId: Id
-  categoryId: Id
-  title: string
-  priority: Priority
-  allDay: boolean
-  start: ISOInstant
-  end: ISOInstant
-  busy: boolean
-  source: CalendarSource
-}
 
 export interface FreeGap {
   start: ISOInstant
@@ -31,28 +17,6 @@ export interface DayAgenda {
   allDay: AgendaItem[]
   timed: AgendaItem[]
   freeGaps: FreeGap[]
-}
-
-function toItem(o: Occurrence, source: CalendarSource): AgendaItem {
-  return {
-    kind: 'event',
-    id: `${o.eventId}|${o.key}`,
-    occurrence: o,
-    calendarId: o.event.calendarId,
-    categoryId: o.event.categoryId,
-    title: o.event.title,
-    priority: o.event.priority,
-    allDay: o.allDay,
-    start: o.start,
-    end: o.end,
-    busy: o.event.busy,
-    source,
-  }
-}
-
-function compareItems(a: AgendaItem, b: AgendaItem): number {
-  if (a.allDay !== b.allDay) return a.allDay ? -1 : 1
-  return Date.parse(a.start) - Date.parse(b.start) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
 }
 
 /** Local dates (in the display zone) that an item covers. */
@@ -74,39 +38,26 @@ export function itemsInRange(s: AppSnapshot, startDate: LocalDate, endDateExclus
   const zone = s.preferences.timeZone
   const range = { start: instantFromLocal(startDate, '00:00', zone), end: instantFromLocal(endDateExclusive, '00:00', zone) }
   const visible = new Set(s.preferences.visibleCalendarIds)
-  const sourceOf = new Map(s.calendars.map((c) => [c.id, c.source]))
-
   const result = new Map<LocalDate, AgendaItem[]>()
   for (let d = startDate; d < endDateExclusive; d = addDaysToLocalDate(d, 1)) result.set(d, [])
 
-  for (const event of s.fixedEvents) {
-    if (opts.visibleOnly && !visible.has(event.calendarId)) continue
-    for (const occurrence of expandEvent(event, s.recurrenceExceptions, range).occurrences) {
-      const item = toItem(occurrence, sourceOf.get(occurrence.event.calendarId) ?? 'local')
-      for (const date of datesCovered(item, zone)) result.get(date)?.push(item)
-    }
+  for (const item of agendaItems(s, range)) {
+    if (opts.visibleOnly && !visible.has(item.calendarId)) continue
+    for (const date of datesCovered(item, zone)) result.get(date)?.push(item)
   }
-  for (const list of result.values()) list.sort(compareItems)
   return result
-}
-
-function windowsOn(windows: readonly TimeWindow[], date: LocalDate, timeZone: string): Interval[] {
-  const weekday = weekdayOf(date)
-  return windows
-    .filter((w) => w.daysOfWeek.includes(weekday) && (w.startDate === undefined || date >= w.startDate) && (w.endDate === undefined || date <= w.endDate))
-    .map((w) => ({ start: Date.parse(instantFromLocal(date, w.startTime, timeZone)), end: Date.parse(instantFromLocal(date, w.endTime, timeZone)) }))
 }
 
 /** Busy time on a date from all calendars (hidden ones included), as merged intervals. */
 export function busyOnDate(s: AppSnapshot, date: LocalDate): Interval[] {
-  const items = itemsInRange(s, date, addDaysToLocalDate(date, 1), { visibleOnly: false }).get(date) ?? []
-  return mergeIntervals(items.filter((i) => i.busy).map((i) => ({ start: Date.parse(i.start), end: Date.parse(i.end) })))
+  const zone = s.preferences.timeZone
+  return busyIntervals(s, { start: instantFromLocal(date, '00:00', zone), end: instantFromLocal(addDaysToLocalDate(date, 1), '00:00', zone) })
 }
 
 export function buildDayAgenda(s: AppSnapshot, date: LocalDate): DayAgenda {
   const zone = s.preferences.timeZone
   const items = itemsInRange(s, date, addDaysToLocalDate(date, 1), { visibleOnly: true }).get(date) ?? []
-  const free = subtractIntervals(mergeIntervals(windowsOn(s.preferences.schedulingWindows, date, zone)), busyOnDate(s, date))
+  const free = subtractIntervals(windowsOn(s.preferences.schedulingWindows, date, zone), busyOnDate(s, date))
   return {
     allDay: items.filter((i) => i.allDay),
     timed: items.filter((i) => !i.allDay),

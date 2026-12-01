@@ -1,9 +1,10 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { AgendaItem } from '../../core/agenda/agenda'
+import type { AgendaItem, BlockAgendaItem } from '../../core/agenda/agenda'
 import { focusFallback } from '../../shared/a11y/focus'
 import { useMediaQuery } from '../../shared/a11y/useMediaQuery'
 import { Dialog } from '../../shared/ui/Dialog'
+import { BlockDialog } from '../scheduling'
 import { EventPreviewBody } from './EventPreview'
 import { PreviewContext, type PreviewApi } from './previewContext'
 import { usePreview } from './usePreview'
@@ -13,6 +14,7 @@ export const WIDE_QUERY = '(min-width: 1024px)'
 /** Holds the selected item. On wide screens the details render in <PreviewPanel> (an aside); otherwise in a dialog. */
 export function PreviewProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<AgendaItem | null>(null)
+  const [moving, setMoving] = useState<BlockAgendaItem | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const wide = useMediaQuery(WIDE_QUERY)
 
@@ -35,6 +37,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
         setCurrent(item)
       },
       close,
+      moveBlock: setMoving,
     }),
     [current, close],
   )
@@ -44,8 +47,17 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
       {children}
       {!wide && current && (
         <Dialog open title={current.title} onClose={close}>
-          <EventPreviewBody item={current} onDone={close} />
+          <EventPreviewBody item={current} onDone={close} onMoveBlock={setMoving} />
         </Dialog>
+      )}
+      {moving && (
+        <BlockDialog
+          taskId={moving.taskId}
+          blockId={moving.blockId}
+          onClose={() => {
+            setMoving(null)
+          }}
+        />
       )}
     </PreviewContext.Provider>
   )
@@ -53,7 +65,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
 
 /** Right-hand detail panel for wide layouts (SPEC §2.2). Renders nothing when closed or on narrow screens. */
 export function PreviewPanel() {
-  const { current, close } = usePreview()
+  const { current, close, moveBlock } = usePreview()
   const wide = useMediaQuery(WIDE_QUERY)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -76,7 +88,7 @@ export function PreviewPanel() {
       <h2 ref={headingRef} tabIndex={-1} className="mb-4 pr-12 text-xl font-semibold">
         {current.title}
       </h2>
-      <EventPreviewBody item={current} onDone={close} />
+      <EventPreviewBody item={current} onDone={close} onMoveBlock={moveBlock} />
       <button
         type="button"
         onClick={close}

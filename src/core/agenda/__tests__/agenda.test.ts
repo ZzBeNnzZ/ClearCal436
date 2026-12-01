@@ -1,3 +1,4 @@
+import { must } from '../../../test/must'
 import { buildDemoSnapshot } from '../../../data/fixtures/demoSchedule'
 import type { AppSnapshot, FixedEvent } from '../../model/types'
 import { buildDayAgenda, itemsInRange } from '../agenda'
@@ -75,5 +76,24 @@ describe('AT-02 day agenda', () => {
     const day = buildDayAgenda(demo, '2026-11-01')
     const total = day.freeGaps.reduce((sum, g) => sum + Date.parse(g.end) - Date.parse(g.start), 0)
     expect(total).toBe(17 * 3_600_000)
+  })
+})
+
+describe('AT-09 task blocks in the agenda', () => {
+  it('shows chronological block numbers and subtracts hidden blocks from free gaps', () => {
+    const s = buildDemoSnapshot()
+    const task = must(s.flexibleTasks[0])
+    const start = '2026-11-30T18:00:00.000Z'
+    const end = '2026-11-30T19:00:00.000Z'
+    s.taskBlocks = [
+      { id: 'later', taskId: task.id, start: '2026-12-01T18:00:00.000Z', end: '2026-12-01T19:00:00.000Z' },
+      { id: 'earlier', taskId: task.id, start, end },
+    ]
+    expect(buildDayAgenda(s, '2026-11-30').timed.find((i) => i.kind === 'block')).toMatchObject({ blockIndex: 1, blockCount: 2, taskId: task.id, blockId: 'earlier', task, start, end })
+    s.preferences.visibleCalendarIds = []
+    const hidden = buildDayAgenda(s, '2026-11-30')
+    expect(hidden.timed).toHaveLength(0)
+    expect(hidden.freeGaps).toContainEqual({ start: '2026-11-30T17:00:00.000Z', end: start })
+    expect(hidden.freeGaps).toContainEqual({ start: end, end: '2026-12-01T00:00:00.000Z' })
   })
 })

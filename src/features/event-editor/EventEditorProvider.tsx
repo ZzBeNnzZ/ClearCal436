@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import type { AgendaItem } from '../../core/agenda/agenda'
+import type { EventAgendaItem } from '../../core/agenda/agenda'
 import { deleteEvent, type EditScope } from '../../core/services/events'
 import { useAppSnapshot, useCommands, useToday } from '../../state/hooks'
 import { describeFailure } from '../../state/messages'
@@ -18,10 +18,10 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
   const announce = useAnnounce()
   const toast = useToast()
   const [target, setTarget] = useState<EditorTarget | null>(null)
-  const [deleting, setDeleting] = useState<AgendaItem | null>(null)
+  const [deleting, setDeleting] = useState<EventAgendaItem | null>(null)
 
   const remove = useCallback(
-    async (item: AgendaItem, scope: EditScope) => {
+    async (item: EventAgendaItem, scope: EditScope) => {
       setDeleting(null)
       const result = await run(deleteEvent(item.occurrence.eventId, scope, scope === 'occurrence' ? item.occurrence.key : null))
       if (!result.ok) {
@@ -48,10 +48,13 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
   const api = useMemo<EventEditorApi>(
     () => ({
       openCreate: (opts) => {
-        setTarget({ mode: 'create', date: opts?.date ?? today })
+        setTarget({ mode: 'create', date: opts?.date ?? today, type: opts?.type ?? 'fixed' })
       },
       openEdit: (item) => {
-        setTarget({ mode: 'edit', item })
+        setTarget(item.kind === 'event' ? { mode: 'edit-event', item } : { mode: 'edit-task', taskId: item.taskId })
+      },
+      openEditTask: (taskId) => {
+        setTarget({ mode: 'edit-task', taskId })
       },
       openDelete: (item) => {
         const recurring = snapshot.fixedEvents.find((e) => e.id === item.occurrence.eventId)?.recurrence !== undefined
@@ -67,7 +70,7 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
       {children}
       {target && (
         <EventEditorDialog
-          key={target.mode === 'edit' ? target.item.id : `new-${target.date}`}
+          key={target.mode === 'edit-event' ? target.item.id : target.mode === 'edit-task' ? `task-${target.taskId}` : `new-${target.date}-${target.type}`}
           target={target}
           onClose={() => {
             setTarget(null)

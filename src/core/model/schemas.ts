@@ -74,16 +74,17 @@ const fixedEvent = z.object({
   source: sourceRef.optional(),
 })
 
-const timeWindow = z
+export const timeWindowSchema = z
   .object({
-    daysOfWeek: z.array(weekday).min(1),
+    daysOfWeek: z.array(weekday).min(1, 'Choose at least one day'),
     startTime: localTime,
     endTime: localEndTime,
-    startDate: localDate.optional(),
-    endDate: localDate.optional(),
+    startDate: z.iso.date('Enter a valid date').optional(),
+    endDate: z.iso.date('Enter a valid date').optional(),
   })
   // "HH:mm" strings compare correctly as text, and "24:00" sorts after every valid start.
   .refine((w) => w.endTime > w.startTime, { error: 'End time must be after start time', path: ['endTime'] })
+  .refine((w) => !w.startDate || !w.endDate || w.endDate >= w.startDate, { error: 'End date must be on or after start date', path: ['endDate'] })
 
 const flexibleTask = z.object({
   ...commonItem,
@@ -91,7 +92,7 @@ const flexibleTask = z.object({
   durationMinutes: z.number().int().positive('Duration must be more than 0 minutes'),
   deadline: instant,
   earliestStart: instant.optional(),
-  preferredWindows: z.array(timeWindow).optional(),
+  preferredWindows: z.array(timeWindowSchema).optional(),
   allowSplit: z.boolean(),
   completedAt: instant.optional(),
 })
@@ -121,7 +122,7 @@ const preferences = z.object({
   visibleCalendarIds: z.array(id),
   visiblePriorities: z.array(priority),
   visibleWeekKeys: z.array(z.string()),
-  schedulingWindows: z.array(timeWindow),
+  schedulingWindows: z.array(timeWindowSchema),
   timeZone,
   weekStartsOn: z.union([z.literal(0), z.literal(1)]),
   focusMode: z.boolean(),

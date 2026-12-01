@@ -65,7 +65,10 @@ export function AppStoreProvider({ repository, children }: { repository: Calenda
     [commit],
   )
 
-  const undo = useCallback(async () => {
+  const undo = useCallback(async (expectedRevision?: number) => {
+    if (expectedRevision !== undefined && stateRef.current.snapshot?.revision !== expectedRevision) {
+      return err(new RepositoryError('conflict', 'A newer change has been saved. This action can no longer be undone.'))
+    }
     const target = stateRef.current.undoTarget
     if (!target) return err(new RepositoryError('empty', 'There is nothing to undo.'))
     return commit(target, null)

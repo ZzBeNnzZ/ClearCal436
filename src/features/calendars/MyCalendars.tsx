@@ -108,7 +108,7 @@ export function MyCalendars() {
                     type="checkbox"
                     checked={visible.has(calendar.id)}
                     onChange={(e) => void toggle(calendar.id, calendar.name, e.target.checked)}
-                    className="size-5 accent-accent"
+                    className="size-6 accent-accent"
                   />
                   <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} style={{ color: category?.color }} />
                   <span>{calendar.name}</span>

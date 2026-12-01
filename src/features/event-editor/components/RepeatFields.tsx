@@ -42,7 +42,7 @@ export function RepeatFields({
       <div className="flex flex-wrap gap-4">
         {(['none', 'daily', 'weekly'] as const).map((k) => (
           <label key={k} className="flex min-h-11 items-center gap-2">
-            <input type="radio" name={`${idPrefix}-repeat`} checked={kind === k} onChange={() => { choose(k) }} className="size-5 accent-accent" />
+            <input type="radio" name={`${idPrefix}-repeat`} checked={kind === k} onChange={() => { choose(k) }} className="size-6 accent-accent" />
             {k === 'none' ? 'Does not repeat' : k === 'daily' ? 'Daily' : 'Weekly'}
           </label>
         ))}
@@ -80,7 +80,7 @@ export function RepeatFields({
                         const weekdays = e.target.checked ? [...repeat.weekdays, day] : repeat.weekdays.filter((d) => d !== day)
                         onChange({ ...repeat, weekdays })
                       }}
-                      className="size-5 accent-accent"
+                      className="size-6 accent-accent"
                     />
                     {name}
                   </label>
@@ -94,12 +94,12 @@ export function RepeatFields({
             <legend className="mb-1 font-medium">Ends</legend>
             <div className="flex flex-col gap-2">
               <label className="flex min-h-11 items-center gap-2">
-                <input type="radio" name={`${idPrefix}-ends`} checked={repeat.ends.kind === 'never'} onChange={() => { setEnds({ kind: 'never' }) }} className="size-5 accent-accent" />
+                <input type="radio" name={`${idPrefix}-ends`} checked={repeat.ends.kind === 'never'} onChange={() => { setEnds({ kind: 'never' }) }} className="size-6 accent-accent" />
                 Never
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="flex min-h-11 items-center gap-2">
-                  <input type="radio" name={`${idPrefix}-ends`} checked={repeat.ends.kind === 'on'} onChange={() => { setEnds({ kind: 'on', date: firstDate }) }} className="size-5 accent-accent" />
+                  <input type="radio" name={`${idPrefix}-ends`} checked={repeat.ends.kind === 'on'} onChange={() => { setEnds({ kind: 'on', date: firstDate }) }} className="size-6 accent-accent" />
                   On a date
                 </label>
                 {repeat.ends.kind === 'on' && (
@@ -118,7 +118,7 @@ export function RepeatFields({
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="flex min-h-11 items-center gap-2">
-                  <input type="radio" name={`${idPrefix}-ends`} checked={repeat.ends.kind === 'after'} onChange={() => { setEnds({ kind: 'after', count: 10 }) }} className="size-5 accent-accent" />
+                  <input type="radio" name={`${idPrefix}-ends`} checked={repeat.ends.kind === 'after'} onChange={() => { setEnds({ kind: 'after', count: 10 }) }} className="size-6 accent-accent" />
                   After a number of times
                 </label>
                 {repeat.ends.kind === 'after' && (

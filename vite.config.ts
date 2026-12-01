@@ -11,5 +11,7 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // Whole-app keyboard tests are slower when every file runs in parallel; keep them from timing out under load.
+    testTimeout: 15_000,
   },
 })

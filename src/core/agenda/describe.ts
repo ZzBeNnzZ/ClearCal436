@@ -1,3 +1,4 @@
+import { localDateOf } from '../time/dates'
 import type { Priority, Recurrence } from '../model/types'
 import { formatDayHeading, formatShortDate, formatTimeRange } from '../time/format'
 import type { AgendaItem } from './agenda'
@@ -14,9 +15,13 @@ export function itemTimeText(item: AgendaItem, timeZone: string): string {
   return item.allDay ? 'All day' : formatTimeRange(item.start, item.end, timeZone)
 }
 
+export function itemStartDate(item: AgendaItem, timeZone: string): string {
+  return item.allDay ? item.occurrence.startDate : localDateOf(item.start, timeZone)
+}
+
 /** "Monday November 30" for the item's first local day. */
-export function itemDayLabel(item: AgendaItem): string {
-  return formatDayHeading(item.occurrence.startDate).replace(',', '')
+export function itemDayLabel(item: AgendaItem, timeZone: string): string {
+  return formatDayHeading(itemStartDate(item, timeZone)).replace(',', '')
 }
 
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const

@@ -31,3 +31,10 @@ Format: date · decision · why · consequence. Newest decisions at the bottom. 
 | ADR-025 | 2026-12-01 | Detail panel = aside at ≥1024 px, dialog below | SPEC §2.2 layout; mobile reflow | Focus moves to panel heading and back to the card |
 | ADR-026 | 2026-12-01 | Example data workspace anchored to the current week; repositories take injectable `today()` | Always-relevant test data; deterministic tests | Separate from the study fixture |
 | ADR-027 | 2026-12-01 | E2E pins browser zone (America/Chicago) and clock (Playwright `page.clock`) | Deterministic dates on any machine | No production test hooks |
+| ADR-028 | 2026-12-01 | `AgendaItem` is a union of fixed-event occurrences and task blocks; one `agendaItems()` feeds every view, free time and busy checks | One source of truth for display and availability (SPEC §6.1) | Cards, preview and editor branch on `kind` |
+| ADR-029 | 2026-12-01 | Task status is derived (completed / scheduled / partial / unscheduled); partial counts as "Unscheduled" in the Tasks filter | No conflicting stored flags; partial tasks still need time | Filter counts derive from blocks |
+| ADR-030 | 2026-12-01 | Manual blocks may overlap or miss the deadline only after named warnings and "Save anyway" (acknowledged per revision) | User control without silent conflicts (FR-013) | Phase 3 adds alternative times |
+| ADR-031 | 2026-12-01 | Duration/deadline edits that affect blocks open "Which blocks should stay?" (all preselected; save blocked until they fit) | Never truncate scheduled time silently (SPEC §4.4) | One extra step when editing scheduled tasks |
+| ADR-032 | 2026-12-01 | Undo of a task action is refused if a newer change was saved (`undo(expectedRevision)`) | Prevent undo from discarding later work | Toast undo may say it can no longer undo |
+| ADR-033 | 2026-12-01 | Checkbox/radio controls are 24×24 px | WCAG 2.5.8 (A11Y-011); found by the mobile target-size E2E | Slightly larger controls |
+| ADR-034 | 2026-12-01 | Vitest `testTimeout` 15 s and Testing Library `asyncUtilTimeout` 3 s | Whole-app keyboard tests slow ~5× under full parallel load on WSL | No production impact |

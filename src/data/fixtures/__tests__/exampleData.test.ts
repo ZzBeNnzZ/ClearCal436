@@ -66,3 +66,16 @@ describe('AT-34 example data (events)', () => {
     expect(r.some((x) => x.count === undefined && x.untilDate === undefined)).toBe(true)
   })
 })
+
+describe('AT-34 example tasks', () => {
+  it('includes six tasks, with completed, split, scheduled, preferred-window and overdue examples', () => {
+    const snapshot = buildExampleSnapshot(TODAY, CHI)
+    expect(snapshot.flexibleTasks).toHaveLength(6)
+    const byTitle = (title: string) => snapshot.flexibleTasks.find((task) => task.title === title)
+    expect(byTitle('Pay rent')?.completedAt).toBeDefined()
+    expect(byTitle('Write lab report')?.allowSplit).toBe(true)
+    expect(byTitle('Prepare presentation')?.preferredWindows?.[0]?.daysOfWeek).toEqual([1, 2, 3, 4, 5])
+    expect(byTitle('Renew library book')?.deadline).toBe(instantFromLocal(day(-1), '12:00', CHI))
+    expect(snapshot.taskBlocks.map((block) => block.taskId)).toEqual([byTitle('Write lab report')?.id, byTitle('Grocery run')?.id])
+  })
+})

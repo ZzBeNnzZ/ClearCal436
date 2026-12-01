@@ -1,5 +1,5 @@
 import { CalendarPlus } from 'lucide-react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { buildDayAgenda } from '../../core/agenda/agenda'
 import type { Density, LocalDate } from '../../core/model/types'
 import { setDensity } from '../../core/services/preferences'
@@ -15,6 +15,7 @@ import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { DateNavigator, EventCard } from '../event-card'
 import { useEventEditor } from '../event-editor'
 import { usePreview } from '../event-preview'
+import { selectTaskRows } from '../tasks'
 import { TimeSpine } from './components/TimeSpine'
 
 const DENSITY_OPTIONS = [
@@ -52,6 +53,7 @@ export function TodayPage() {
     else announce(describeFailure(result.error), 'assertive')
   }
 
+  const needingTime = selectTaskRows(snapshot).filter((row) => row.filter === 'unscheduled').length
   const empty = day.timed.length === 0 && day.allDay.length === 0
 
   return (
@@ -119,6 +121,12 @@ export function TodayPage() {
             Schedule
           </h2>
           <TimeSpine snapshot={snapshot} date={date} now={now} isToday={isToday} onOpen={preview.open} />
+        </section>
+      )}
+      {needingTime > 0 && (
+        <section aria-labelledby="needing-time-heading" className="mt-6 rounded-xl border border-line bg-card p-4">
+          <h2 id="needing-time-heading" className="text-lg font-semibold">Flexible tasks needing a time: {needingTime}</h2>
+          <Link to="/tasks?show=unscheduled" className="inline-flex min-h-11 items-center text-accent underline">Review tasks</Link>
         </section>
       )}
     </>

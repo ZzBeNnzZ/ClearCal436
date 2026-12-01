@@ -88,3 +88,23 @@ test('AT-26: month view with example data has no axe violations', async ({ page 
   await expect(page.getByRole('table')).toBeVisible()
   await expectNoAxeViolations(page, 'Month with example data')
 })
+
+test('AT-26: Phase 2 task screens have no axe violations', async ({ page }) => {
+  await loadExampleData(page)
+  for (const show of ['unscheduled', 'scheduled', 'completed', 'all']) {
+    await page.goto(`/tasks?show=${show}`)
+    await expect(h1(page, 'Tasks')).toBeVisible()
+    await expectNoAxeViolations(page, `Tasks (${show})`)
+  }
+  await page.getByRole('listitem', { name: 'Read chapter 5' }).getByRole('button', { name: 'Edit' }).click()
+  await expect(page.getByRole('dialog', { name: 'Edit task' })).toBeVisible()
+  await expectNoAxeViolations(page, 'Edit task dialog')
+  await page.keyboard.press('Escape')
+  await page.getByRole('listitem', { name: 'Read chapter 5' }).getByRole('button', { name: 'Add time manually' }).click()
+  await expect(page.getByRole('dialog', { name: 'Schedule time for Read chapter 5' })).toBeVisible()
+  await expectNoAxeViolations(page, 'Block dialog')
+  await page.keyboard.press('Escape')
+  await page.goto('/settings')
+  await expect(page.getByRole('group', { name: 'Time window 1' })).toBeVisible()
+  await expectNoAxeViolations(page, 'Settings with scheduling hours')
+})

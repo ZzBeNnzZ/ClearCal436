@@ -51,7 +51,7 @@ export function DeleteCalendarDialog({
           {others.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <label className="flex min-h-11 items-center gap-2">
-                <input type="radio" name={name} checked={kind === 'move'} onChange={() => { setKind('move') }} className="size-5 accent-accent" />
+                <input type="radio" name={name} checked={kind === 'move'} onChange={() => { setKind('move') }} className="size-6 accent-accent" />
                 Move them to another calendar
               </label>
               <label htmlFor={selectId} className="sr-only">
@@ -75,7 +75,7 @@ export function DeleteCalendarDialog({
             </div>
           )}
           <label className="flex min-h-11 items-center gap-2">
-            <input type="radio" name={name} checked={kind === 'delete-items'} onChange={() => { setKind('delete-items') }} className="size-5 accent-accent" />
+            <input type="radio" name={name} checked={kind === 'delete-items'} onChange={() => { setKind('delete-items') }} className="size-6 accent-accent" />
             Delete them too
           </label>
         </fieldset>

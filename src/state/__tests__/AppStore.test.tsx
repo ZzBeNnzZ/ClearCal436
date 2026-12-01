@@ -74,6 +74,17 @@ describe('app store', () => {
     expect(result.current.commands.undoAvailable).toBe(false)
   })
 
+  it('AT-09 rejects a task toast undo after a later change', async () => {
+    const repository = new MemoryRepository({ timeZone: zone })
+    await repository.reset('demo')
+    const { result } = setup(repository)
+    await waitFor(() => { expect(result.current.status).toBe('ready') })
+    await act(() => result.current.commands.run(setDensity('balanced')))
+    await act(() => result.current.commands.run(setDensity('detailed')))
+    await act(async () => { expect((await result.current.commands.undo(1)).ok).toBe(false) })
+    expect(result.current.snapshot?.preferences.density).toBe('detailed')
+  })
+
   it('reports corrupt saved data as an error state', async () => {
     const repository = new MemoryRepository({ timeZone: zone })
     repository.load = () => Promise.reject(new CorruptSnapshotError('{bad', []))

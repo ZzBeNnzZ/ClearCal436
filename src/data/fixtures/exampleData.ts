@@ -1,5 +1,5 @@
 import { createEmptySnapshot } from '../../core/model/defaults'
-import type { AppSnapshot, Calendar, FixedEvent, LocalDate, LocalTime, Priority, Recurrence, RecurrenceException } from '../../core/model/types'
+import type { AppSnapshot, Calendar, FixedEvent, FlexibleTask, LocalDate, LocalTime, Priority, Recurrence, RecurrenceException } from '../../core/model/types'
 import { addDaysToLocalDate, instantFromLocal, startOfWeek } from '../../core/time/dates'
 
 // Example data for exploring and testing every feature (SPEC §10.4). Never used in the study; the study uses demoSchedule.
@@ -117,12 +117,38 @@ export function buildExampleSnapshot(today: LocalDate, timeZone: string): AppSna
     },
   ]
 
+  function task(key: string, title: string, calendarKey: CalendarKey, durationMinutes: number, dueDay: number, dueTime: LocalTime): FlexibleTask {
+    const calendar = calendarOf(calendarKey)
+    return {
+      id: `ex-task-${key}`, type: 'flexible', title, calendarId: calendar.id, categoryId: calendar.categoryId,
+      durationMinutes, deadline: instantFromLocal(day(dueDay), dueTime, timeZone), allowSplit: false,
+      priority: 'unlisted', tags: [], createdAt: stamp, updatedAt: stamp,
+    }
+  }
+  const lab = { ...task('lab', 'Write lab report', 'homework', 180, 6, '23:59'), allowSplit: true }
+  const groceries = task('groceries', 'Grocery run', 'personal', 45, 5, '12:00')
+  const flexibleTasks: FlexibleTask[] = [
+    task('read', 'Read chapter 5', 'homework', 90, 3, '17:00'),
+    lab, groceries,
+    { ...task('rent', 'Pay rent', 'personal', 15, 0, '09:00'), completedAt: stamp },
+    {
+      ...task('presentation', 'Prepare presentation', 'class', 240, 10, '10:00'),
+      priority: 'high',
+      preferredWindows: [{ daysOfWeek: [1, 2, 3, 4, 5], startTime: '13:00', endTime: '18:00' }],
+    },
+    task('renew', 'Renew library book', 'personal', 15, -1, '12:00'),
+  ]
   const base = createEmptySnapshot(timeZone)
   return {
     ...base,
     calendars: CALENDARS.map((c) => ({ ...c })),
     fixedEvents,
     recurrenceExceptions,
+    flexibleTasks,
+    taskBlocks: [
+      { id: 'ex-block-lab', taskId: lab.id, start: instantFromLocal(day(1), '18:00', timeZone), end: instantFromLocal(day(1), '19:00', timeZone) },
+      { id: 'ex-block-groceries', taskId: groceries.id, start: instantFromLocal(day(2), '17:00', timeZone), end: instantFromLocal(day(2), '17:45', timeZone) },
+    ],
     preferences: { ...base.preferences, visibleCalendarIds: CALENDARS.map((c) => c.id) },
   }
 }

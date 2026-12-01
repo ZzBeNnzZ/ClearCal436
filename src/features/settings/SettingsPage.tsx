@@ -6,6 +6,7 @@ import { PageHeading } from '../../shared/ui/PageHeading'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { ResetWorkspace } from '../workspace'
+import { SchedulingWindowsSection } from './components/SchedulingWindowsSection'
 
 const WEEK_START_OPTIONS = [
   { value: '0', label: 'Sunday' },
@@ -40,6 +41,7 @@ export function SettingsPage() {
             onChange={(v) => void changeWeekStart(v)}
           />
         </section>
+        <SchedulingWindowsSection />
         <ResetWorkspace />
       </div>
     </>

@@ -101,17 +101,26 @@ Feature-first single app. ClearCal has no server: the "backend" is the pure logi
 
 ```text
 src/
-  app/        # main.tsx, App, router, providers, AppShell
+  app/        # main.tsx, App (providers + router), routes, AppShell, NavMenu, NotFoundPage
   core/       # "BACKEND" LOGIC: pure TS, no React/DOM/storage
-    model/  time/  recurrence/  scheduling/  services/
-  data/       # repository/ (Memory, LocalStorage, migrations), import/ics, import/google, fixtures/
-  state/      # store (Context + reducer), selectors
+    model/        # types, Zod schemas + parseSnapshot, defaults, ids
+    time/         # dates (zone-aware), intervals, calendarGrid, format (en-US labels)
+    recurrence/   # expandEvent (occurrences + exceptions)
+    agenda/       # itemsInRange, buildDayAgenda (free gaps), describe (labels)
+    services/     # pure SnapshotCommands: preferences, events, calendars (+ result, command)
+    scheduling/   # Phase 3
+  data/       # repository/ (contract, Memory, LocalStorage, codec, migrations, errors, createRepository)
+              # fixtures/ (demoSchedule = study fixture, exampleData = Example data); import/ (Phase 5)
+  state/      # AppStore provider, reducer, context, hooks (useAppStore, useCommands, useNow, useToday), clock, selectors, messages
   features/   # "FRONTEND": one folder per feature
-    today/ calendar-views/ event-editor/ tasks/ scheduling/ calendars/
-    filters/ accessibility/ focus-mode/ imports/ settings/ workspace/
-  shared/     # ui/ (accessible primitives), a11y/ (contrast, focus), styles/ (tokens)
-  test/       # setup, render + keyboard helpers
-e2e/          # Playwright specs + axe scans
+    workspace/  today/  calendar-views/  event-card/  event-preview/  event-editor/  calendars/
+    settings/  tasks/ (placeholder)  focus-mode/ (placeholder)
+    # later: scheduling/ legend/ filters/ accessibility/ imports/
+  shared/     # ui/ (Button, Dialog, ConfirmDialog, Field, ErrorSummary, SegmentedControl, SkipLink,
+              #      Announcer, Toast, PageHeading, CategoryIcon, UpcomingView), a11y/ (contrast, focus,
+              #      usePageTitle, useMediaQuery), styles/ (tokens.css + tokens.ts mirror, index.css)
+  test/       # setup (polyfills, matchMedia), render (renderApp), keyboard (tabTo), fakeStorage
+e2e/          # Playwright specs (shell, events, calendar, a11y) + helpers
 docs/         # decisions.md, requirements-tracker.md, accessibility-checks.md, plans/
 ```
 
@@ -133,7 +142,7 @@ If the lint fails on a boundary, fix the design. Never disable the rule.
 ## 5. Architecture rules (spec §6, §8)
 
 - **One canonical data flow:** UI → typed domain commands/services → pure domain logic → `CalendarRepository` → shared store → selectors → every view. No view keeps its own copy of the schedule.
-- `src/domain/` is **pure TypeScript**. It never imports React, storage, browser APIs, or Google.
+- `src/core/` is **pure TypeScript**. It never imports React, storage, browser APIs, or Google. (`Intl` and `crypto.randomUUID` are fine.)
 - **No component touches `localStorage` directly.** All persistence goes through the async `CalendarRepository` (LocalStorage now, Memory for tests, Supabase possibly later). Choose the adapter via `createRepository(config)` only.
 - Separate persistent domain state from session UI state (selected day, open dialog, draft form, previewed plan).
 - **Hidden calendars still block scheduling.** Filters affect display only; the scheduler always gets unfiltered busy data.
@@ -142,7 +151,8 @@ If the lint fails on a boundary, fix the design. Never disable the rule.
 
 ## 6. Dates and time
 
-- All date math goes through `src/domain/dates.ts` (date-fns + `@date-fns/tz`). No ad-hoc `new Date()` arithmetic in components.
+- All date math goes through `src/core/time/dates.ts` (date-fns + `@date-fns/tz`); display labels through `src/core/time/format.ts`. No ad-hoc `new Date()` arithmetic in components.
+- The current time comes from the injected clock: `useNow()` / `useToday()` in components, `App now={...}` in tests. Never call `new Date()` for "now" inside features.
 - Timed instants are stored as ISO UTC with an IANA zone. All-day events use local `YYYY-MM-DD` with an exclusive end date. Intervals are half-open `[start, end)`.
 - Tests use a fixed clock and fixed zone (`America/Chicago` for the fixture) and cover DST transitions and midnight deadlines.
 
@@ -182,3 +192,50 @@ If the lint fails on a boundary, fix the design. Never disable the rule.
 - Stack additions: Tailwind v4 (`@tailwindcss/vite`), date-fns v4 + `@date-fns/tz`, Zod, React Router (with a Vercel SPA rewrite), ESLint 9 (jsx-a11y doesn't support ESLint 10 yet), TypeScript ~6.0 (typescript-eslint doesn't support 7 yet), Node 24 LTS.
 - Non-text contrast fix: `--border-control #80859A` for input and control borders; `--border #D5D8E1` is decorative only.
 - **The user does all git work** (see §1.2 and §8).
+
+## 10. Implementation status (updated 2026-12-01)
+
+Source of truth for status is `docs/requirements-tracker.md`; this is the summary.
+
+| Phase | Status | What exists |
+|---|---|---|
+| 0 Foundation | Done, committed | Toolchain, domain model + Zod validation, async repository (LocalStorage/Memory) with conflict/corruption/quota/unavailable handling, store with single-level undo, accessible primitives, app shell + routing, welcome/recovery screens, study fixture |
+| 1 Calendar & events | Done, committed | Today agenda (time spine, free gaps, now marker, date nav), month/week/agenda views, fixed event CRUD with recurrence + occurrence/series scope + overlap confirm + undo, event details panel, calendar management, Example data workspace |
+| 2 Flexible tasks | Done, awaiting user commit | Flexible task form (type switch, duration, deadline, split, earliest start, own hours), Tasks page (filters, complete/undo, delete), manual block place/move dialog with warnings, block cards + preview, Today summary, default scheduling hours in Settings, example tasks |
+| 3 Scheduling engine | Planned | — |
+| 4 Density / a11y / filters | Planned | — |
+| 5–6 Imports, integration, deploy | Not planned yet | — |
+
+Test counts at end of Phase 2: 273 unit/component (Vitest), 29 E2E (Playwright, keyboard-only + axe). All of typecheck, lint, test, build, test:e2e pass.
+
+## 11. Codebase conventions (follow these when adding code)
+
+**Data changes**
+- Every mutation is a pure `SnapshotCommand` (`(s) => Result<AppSnapshot, ValidationIssue[]>`) in `src/core/services/`, run through `useCommands().run(cmd)`. Never mutate the snapshot or call the repository from a view.
+- After `run`, announce success (`useAnnounce()`) or failure (`describeFailure(result.error)`, assertive). Destructive actions show an undo toast (`useToast()` with `actionLabel: 'Undo'`, `onAction` → `useCommands().undo()`).
+- Use `useAppSnapshot()` only below the workspace gate (status `ready`). Tests that mount providers directly must gate on `useAppStore().status === 'ready'`.
+- Features never import `src/data/**`. Types they need (`WorkspaceSeed`, `RepositoryError`) are re-exported from `state/context`.
+
+**Displaying events**
+- All views get items from `itemsInRange` / `buildDayAgenda` (`src/core/agenda`); `AgendaItem` is a union (`kind: 'event' | 'block'`), so branch on `kind` before touching `occurrence` or `task`. Busy time always comes from `busyItems`/`busyIntervals` (`src/core/schedule/busy.ts`). Render items with `EventCard` from `features/event-card`; open details with `usePreview().open(item, element)`; open the editor with `useEventEditor()`.
+- Hooks and contexts live in their own `.ts` files (e.g. `useToast.ts`, `toastContext.ts`) so `.tsx` files only export components (React Fast Refresh lint).
+
+**Accessibility gotchas already hit (don't repeat them)**
+- **Label in name (WCAG 2.5.3):** an `aria-label` must contain the button's visible text. Prefer building names from visible text plus `sr-only` context; put purely visual badges (e.g. "Today") outside the button with `aria-hidden`.
+- **Spaces around `sr-only` text:** put separators outside the hidden span (`<span className="sr-only">Monday,</span>{' '}`); trailing spaces inside a span get dropped from the accessible name.
+- **Scroll containers:** give `overflow-x-auto` regions `relative`, or `sr-only` (absolutely positioned) text escapes and makes the page scroll sideways.
+- **Dialogs:** use `Dialog` / `ConfirmDialog` (`role="alertdialog"` for destructive). They handle focus in, Tab wrap, Escape and focus return (falling back to the page `h1` if the opener is gone).
+- **Forms:** use `Field` (pass `id` when an `ErrorSummary` links to it). On submit failure show `ErrorSummary` and keep every typed value. Group related inputs in `fieldset`/`legend`.
+- **Hidden text in accessible names:** Chromium pads absolutely positioned `sr-only` text with spaces ("9:00 PM , Title"); keep separators inside visible elements and write E2E name regexes whitespace-tolerant (`\s*,\s*`).
+- **Controls:** checkboxes and radios use `size-6` (24 px minimum, A11Y-011).
+- **Focus after deleting the focused item:** move focus to the page heading (`focusFallback()`), never leave it on `<body>`.
+
+**Testing conventions**
+- Name tests with requirement/test IDs (`describe('AT-10 …')`). Query by role and accessible name; if a role query can't find it, fix the UI.
+- Whole-app tests: `renderApp({ repository, route, now })` and `demoRepository()` from `src/test/render.tsx`. Default test clock: Wed 2026-12-02 09:00 Chicago (`TEST_NOW`).
+- Test helper `must(value)` (`src/test/must.ts`) instead of non-null `!`. Undoable feature actions use `useUndoableCommand()` from `features/tasks`.
+- `user-event` cannot type into `<input type="date|time">` in jsdom: use `fireEvent.change` in unit tests; E2E uses real keyboard / `fill`.
+- Narrow layouts in unit tests: `setViewportNarrow(true)` from `src/test/setup.ts`.
+- E2E: keyboard only in flow specs (no `click()`); browser zone pinned to `America/Chicago`; clock pinned with `page.clock.setFixedTime` via `loadSampleWeek` / `loadExampleData`. Use `exact: true` for short button names ("Delete") and `tabTo(..., { backwards: true })` to reach navigation from page content.
+- Pure date/recurrence code must pass under other host zones too (`TZ=Asia/Tokyo npx vitest run src/core`).
+

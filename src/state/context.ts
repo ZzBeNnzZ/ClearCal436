@@ -17,7 +17,7 @@ export interface StoreCommands {
   run: (command: SnapshotCommand) => Promise<Result<AppSnapshot, CommandFailure>>
   startWorkspace: (seed: WorkspaceSeed) => Promise<Result<AppSnapshot, RepositoryError>>
   reload: () => Promise<void>
-  undo: () => Promise<Result<AppSnapshot, CommandFailure>>
+  undo: (expectedRevision?: number) => Promise<Result<AppSnapshot, CommandFailure>>
   undoAvailable: boolean
 }
 

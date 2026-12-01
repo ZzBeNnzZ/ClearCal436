@@ -84,3 +84,31 @@ describe('event preview', () => {
     expect(screen.getByRole('button', { name: 'Open class' })).toHaveFocus()
   })
 })
+
+describe('AT-09 block preview', () => {
+  it('shows current progress and restores a canceled block with Undo', async () => {
+    const { renderApp } = await import('../../../test/render')
+    const s = buildDemoSnapshot()
+    s.taskBlocks = [
+      { id: 'early', taskId: 'demo-task-study', start: '2026-12-02T19:00:00.000Z', end: '2026-12-02T20:00:00.000Z' },
+      { id: 'late', taskId: 'demo-task-study', start: '2026-12-03T19:00:00.000Z', end: '2026-12-03T20:00:00.000Z' },
+    ]
+    const repository = new MemoryRepository({ initial: s, timeZone: 'America/Chicago' })
+    const { user } = renderApp({ repository, route: '/today?date=2026-12-02' })
+    const card = await screen.findByRole('button', { name: /Study for a test.*flexible task block/i })
+    card.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Due Fri, Dec 4 at 10:00 AM')).toBeVisible()
+    expect(screen.getByText('2 of 3 hours scheduled')).toBeVisible()
+    expect(screen.getByText('1 hour left')).toBeVisible()
+    expect(screen.getByText('Partly scheduled')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Move block' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Open task' })).toBeVisible()
+    screen.getByRole('button', { name: 'Cancel block' }).focus()
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('button', { name: /Study for a test.*flexible task block/i })).not.toBeInTheDocument()
+    screen.getByRole('button', { name: 'Undo' }).focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('button', { name: /Study for a test.*flexible task block/i })).toBeInTheDocument()
+  })
+})

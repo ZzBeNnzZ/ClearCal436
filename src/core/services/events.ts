@@ -1,5 +1,5 @@
 import type { AgendaItem } from '../agenda/agenda'
-import { itemsInRange } from '../agenda/agenda'
+import { busyItems } from '../schedule/busy'
 import type { AppSnapshot, FixedEvent, Id, ISOInstant, LocalDate, LocalTime, Priority, Recurrence, RecurrenceException } from '../model/types'
 import { expandEvent, type Occurrence } from '../recurrence/expand'
 import { isValidLocalDate } from '../time/calendarGrid'
@@ -275,16 +275,13 @@ export function findOverlaps(s: AppSnapshot, d: EventDraft, ignoreEventId: Id | 
   const lastDate = addDaysToLocalDate(d.date, OVERLAP_HORIZON_DAYS)
   const range = { start: instantFromLocal(d.date, '00:00', timeZone), end: instantFromLocal(lastDate, '00:00', timeZone) }
   const draftIntervals = expandEvent(probe, [], range).occurrences.map((o) => ({ start: Date.parse(o.start), end: Date.parse(o.end) }))
-  const items = itemsInRange(s, d.date, lastDate, { visibleOnly: false })
-
   const found = new Map<string, AgendaItem>()
-  for (const list of items.values()) {
-    for (const item of list) {
-      if (!item.busy || item.allDay || item.occurrence.eventId === ignoreEventId) continue
-      const start = Date.parse(item.start)
-      const end = Date.parse(item.end)
-      if (draftIntervals.some((i) => i.start < end && start < i.end)) found.set(item.occurrence.eventId, found.get(item.occurrence.eventId) ?? item)
-    }
+  for (const item of busyItems(s, range)) {
+    if (item.allDay || (item.kind === 'event' && item.occurrence.eventId === ignoreEventId)) continue
+    const key = item.kind === 'event' ? 'event|' + item.occurrence.eventId : item.id
+    const start = Date.parse(item.start)
+    const end = Date.parse(item.end)
+    if (!found.has(key) && draftIntervals.some((i) => i.start < end && start < i.end)) found.set(key, item)
   }
-  return [...found.values()].sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+  return [...found.values()]
 }
