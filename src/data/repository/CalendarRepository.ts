@@ -1,6 +1,6 @@
 import type { AppSnapshot } from '../../core/model/types'
 
-export type WorkspaceSeed = 'empty' | 'demo'
+export type WorkspaceSeed = 'empty' | 'demo' | 'example'
 
 /**
  * Async persistence contract (SPEC §8.1). Adapters: Memory (tests), LocalStorage (now), Supabase (future).

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { h1, loadSampleWeek } from './helpers'
+import { h1, loadExampleData, loadSampleWeek } from './helpers'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -18,13 +18,15 @@ test('AT-26: welcome screen has no axe violations', async ({ page }) => {
 
 for (const [path, title] of [
   ['/today', 'Today'],
-  ['/calendar', 'Calendar'],
+  ['/calendar/month', 'Calendar'],
+  ['/calendar/week', 'Calendar'],
+  ['/calendar/agenda', 'Calendar'],
   ['/tasks', 'Tasks'],
   ['/focus', 'Focus Mode'],
   ['/settings', 'Settings'],
   ['/missing-page', 'Page not found'],
 ] as const) {
-  test(`AT-26: ${title} has no axe violations`, async ({ page }) => {
+  test(`AT-26: ${path} (${title}) has no axe violations`, async ({ page }) => {
     await loadSampleWeek(page)
     await page.goto(path)
     await expect(h1(page, title)).toBeVisible()
@@ -62,4 +64,27 @@ test('A11Y-009: reduced motion turns off transitions', async ({ page }) => {
   await loadSampleWeek(page)
   const duration = await page.getByRole('link', { name: 'Calendar' }).evaluate((el) => getComputedStyle(el).transitionDuration)
   expect(['0s', '1e-05s']).toContain(duration)
+})
+
+test('AT-26: Phase 1 dialogs and panels have no axe violations', async ({ page }) => {
+  await loadExampleData(page)
+  await expectNoAxeViolations(page, 'Today with example data')
+  await page.getByRole('button', { name: /Team standup/ }).first().click()
+  await expect(page.getByRole('complementary', { name: 'Event details' })).toBeVisible()
+  await expectNoAxeViolations(page, 'Event details panel')
+  await page.getByRole('complementary', { name: 'Event details' }).getByRole('button', { name: 'Edit' }).click()
+  await expect(page.getByRole('dialog', { name: 'Edit event' })).toBeVisible()
+  await expectNoAxeViolations(page, 'Edit event dialog')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Manage Class calendar' }).click()
+  await page.getByRole('button', { name: 'Delete calendar' }).click()
+  await expect(page.getByRole('alertdialog', { name: 'Delete Class?' })).toBeVisible()
+  await expectNoAxeViolations(page, 'Delete calendar dialog')
+})
+
+test('AT-26: month view with example data has no axe violations', async ({ page }) => {
+  await loadExampleData(page)
+  await page.goto('/calendar/month')
+  await expect(page.getByRole('table')).toBeVisible()
+  await expectNoAxeViolations(page, 'Month with example data')
 })

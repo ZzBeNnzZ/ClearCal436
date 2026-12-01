@@ -1,8 +1,8 @@
-import type { AppSnapshot } from '../../core/model/types'
+import type { AppSnapshot, LocalDate } from '../../core/model/types'
 import type { CalendarRepository, WorkspaceSeed } from './CalendarRepository'
 import { QuotaExceededError, RepositoryError, RevisionConflictError, StorageUnavailableError } from './errors'
 import { attempt } from './attempt'
-import { buildSeed, decodeSnapshot, encodeSnapshot, validateForWrite } from './snapshotCodec'
+import { buildSeed, decodeSnapshot, encodeSnapshot, systemToday, validateForWrite } from './snapshotCodec'
 
 export const STATE_KEY = 'clearcal.state.v1'
 export const BACKUP_KEY = 'clearcal.backup.v1'
@@ -13,6 +13,8 @@ interface LocalStorageDeps {
   storage: () => Storage
   /** Source of cross-tab `storage` events. Defaults to window when available. */
   events?: EventTarget
+  /** Anchor date for the example workspace. Defaults to the system date in `timeZone`. */
+  today?: () => LocalDate
 }
 
 /**
@@ -53,7 +55,7 @@ export class LocalStorageRepository implements CalendarRepository {
   }
 
   reset(seed: WorkspaceSeed): Promise<AppSnapshot> {
-    return attempt(() => this.replace(buildSeed(seed, this.deps.timeZone)))
+    return attempt(() => this.replace(buildSeed(seed, this.deps.timeZone, this.deps.today ?? systemToday(this.deps.timeZone))))
   }
 
   subscribe(listener: () => void): () => void {

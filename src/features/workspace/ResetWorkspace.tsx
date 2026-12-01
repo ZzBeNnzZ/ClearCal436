@@ -13,6 +13,11 @@ const COPY: Record<WorkspaceSeed, { button: string; title: string; message: stri
     title: 'Reset to the sample week?',
     message: 'This replaces everything in this browser with the fictional sample week. Your current data is copied to a backup slot first.',
   },
+  example: {
+    button: 'Reset to example data',
+    title: 'Reset to example data?',
+    message: 'This replaces everything in this browser with example events around this week, for exploring ClearCal. Your current data is copied to a backup slot first.',
+  },
   empty: {
     button: 'Reset to empty',
     title: 'Reset to an empty calendar?',
@@ -45,7 +50,7 @@ export function ResetWorkspace() {
       </h2>
       <p className="mt-1 text-ink-muted">Use these before each study session to start from the same state.</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        {(['demo', 'empty'] as const).map((seed) => (
+        {(['demo', 'example', 'empty'] as const).map((seed) => (
           <Button
             key={seed}
             variant={seed === 'empty' ? 'danger' : 'secondary'}

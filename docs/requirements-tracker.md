@@ -1,6 +1,6 @@
 # Requirements tracker
 
-Last updated: 2026-12-01 (end of Phase 0).
+Last updated: 2026-12-01 (end of Phase 1).
 
 Status values: `not started`, `in progress`, `partial`, `done` (acceptance test passes in the integrated app), `blocked`.
 A requirement is `done` only when its acceptance test passes in the integrated app (SPEC §0).
@@ -9,20 +9,20 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 
 | ID | Requirement | Phase | Status | Tests | Notes |
 |---|---|---|---|---|---|
-| FR-001 | Unified app shell and navigation | 0 | partial | AT-01 | Shell, nav, brand, Accessibility link done; Add Event enabled in Phase 1 |
-| FR-002 | Daily card agenda | 1 | not started | | |
-| FR-003 | Month/week/agenda views | 1 | not started | | |
-| FR-004 | Calendar management | 1 | not started | | |
+| FR-001 | Unified app shell and navigation | 0 | done | AT-01 | Shell, nav, brand, Add event, Accessibility link, detail panel |
+| FR-002 | Daily card agenda | 1 | done |  | Today agenda: time spine, free gaps, now marker, all-day group, date navigation, empty state |
+| FR-003 | Month/week/agenda views | 1 | done |  | Month (table, 4–6 rows, +N more), week, 14-day agenda; URL view/date |
+| FR-004 | Calendar management | 1 | done |  | Create/rename/recategorize/hide/delete with move-or-delete items + undo |
 | FR-005 | Import existing calendars | 5 | not started | | |
-| FR-006 | Fixed event CRUD | 1 | not started | | |
+| FR-006 | Fixed event CRUD | 1 | done |  | Fixed event create/edit/delete with validation, overlap confirm, undo |
 | FR-007 | Flexible task CRUD | 2 | not started | | |
 | FR-008 | Task management | 2 | not started | | |
-| FR-009 | Recurring commitments | 1 | not started | | |
+| FR-009 | Recurring commitments | 1 | done |  | Daily/weekly, interval, count/until; single-occurrence vs series edit/delete |
 | FR-010 | Preferred scheduling windows | 2 | not started | | |
 | FR-011 | Scheduling suggestions | 3 | not started | | |
 | FR-012 | Optional task splitting | 3 | not started | | |
 | FR-013 | Confirm and manually rearrange | 3 | not started | | |
-| FR-014 | Information density and event detail | 4 | not started | | |
+| FR-014 | Information density and event detail | 4 | partial |  | Card density levels done; per-card expand in Phase 4 |
 | FR-015 | Week filters | 4 | not started | | |
 | FR-016 | Calendar and priority legend | 4 | not started | | |
 | FR-017 | Editable palette | 4 | not started | | |
@@ -30,21 +30,21 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density + week start persist; other prefs arrive with their features |
 | FR-020 | Data persistence and recovery | 0 | partial | AT-21 | Repository contract, LocalStorage/Memory, corruption/quota/unavailable recovery; backup export/import UI in Phase 6 |
 | FR-021 | Focus Mode | 4 | not started | | |
-| FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Announcer, undo toast, ConfirmDialog primitives; wired into each feature as built |
-| FR-023 | Demo and study mode | 0 | done | AT-24 | Blank/sample start, confirmed resets, deterministic fixture |
+| FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Announcer, error summary, undo toasts on deletes; more in later phases |
+| FR-023 | Demo and study mode | 0 | done | AT-24 | Blank / study sample / Example data (§10.4) with confirmed resets |
 
 ## Accessibility requirements
 
 | ID | Requirement | Status | Tests | Notes |
 |---|---|---|---|---|
-| A11Y-001 | All core functions operable via keyboard, not just mouse or drag-and-drop | partial | AT-25 | Shell keyboard-only E2E passes |
-| A11Y-002 | Logical focus and semantics | partial | AT-26 | Skip link, landmarks, h1 focus on navigation, Dialog trap/restore |
-| A11Y-003 | Accessible names and non-color redundancy | partial | AT-27 | Category icon + name text; manual SR check pending |
+| A11Y-001 | All core functions operable via keyboard, not just mouse or drag-and-drop | partial | AT-25 | Shell, Today, Calendar, editor, calendars keyboard-only E2E pass |
+| A11Y-002 | Logical focus and semantics | partial | AT-26 | Dialogs, aside focus/restore, error summary focus |
+| A11Y-003 | Accessible names and non-color redundancy | partial | AT-27 | Cards: icon + category name text + priority text |
 | A11Y-004 | Contrast and readability | partial | AT-28 | Token contrast unit-tested; high contrast theme tokens defined |
-| A11Y-005 | Forms and feedback | partial | AT-29 | Field, live announcer |
+| A11Y-005 | Forms and feedback | partial | AT-29 | Field/ErrorSummary/fieldsets in editor and calendar forms |
 | A11Y-006 | Progressive disclosure without loss | not started | | Built incrementally from Phase 0 |
-| A11Y-007 | Responsive, zoom-friendly experience | partial | AT-30 | Narrow menu, no horizontal scroll at 375px |
-| A11Y-008 | Screen-reader usable calendar | not started | | Built incrementally from Phase 0 |
+| A11Y-007 | Responsive, zoom-friendly experience | partial | AT-30 | Month view region + agenda link; no page h-scroll at 375px |
+| A11Y-008 | Screen-reader usable calendar | partial |  | Month table semantics; card names "<day>, <time>, <title>, <category> category"; manual SR check pending |
 | A11Y-009 | Respect preferences | partial | AT-32 | Reduced motion verified in E2E |
 | A11Y-010 | Dragging alternative (WCAG 2.5.7) | not started | | Built incrementally from Phase 0 |
 | A11Y-011 | Target size (WCAG 2.5.8) | partial | AT-33 | ≥24px targets verified at 375px |
@@ -58,15 +58,15 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | ID | Summary | Scope | Status | Notes |
 |---|---|---|---|---|
 | AT-01 | Navigate every main destination, open/close dialogs, return to Today; all data/prefs unchanged | E2E | done | App shell nav unit + keyboard E2E |
-| AT-02 | Select sample Monday, then Tuesday, then Today; cards sorted correctly, no duplicated items; empty day add but | E2E | not started | |
-| AT-03 | Switch week, month, agenda; go across month/year edges; select date/overflow; date cells display correct recor | unit + E2E | not started | |
-| AT-04 | Create named calendar; add event; toggle visibility; rename it; confirm deletion policy; all views agree | E2E | not started | |
+| AT-02 | Select sample Monday, then Tuesday, then Today; cards sorted correctly, no duplicated items; empty day add but | E2E | done | TodayAgenda.test + E2E |
+| AT-03 | Switch week, month, agenda; go across month/year edges; select date/overflow; date cells display correct recor | unit + E2E | done | CalendarViews.test + calendar.spec |
+| AT-04 | Create named calendar; add event; toggle visibility; rename it; confirm deletion policy; all views agree | E2E | done | calendars tests + calendar.spec |
 | AT-05 | Import fixture ICS after preview; all-day, recurrence/time zone and duplicate tests; malformed file shows clea | unit + E2E | not started | |
 | AT-06 | Connect to real test Google account, list/select calendar, preview import, confirm, edit locally, manually ref | mock E2E + real manual | not started | |
-| AT-07 | Create/edit fixed event, invalid end before start rejected, delete or undo; recurring sample schedule remains  | E2E | not started | |
+| AT-07 | Create/edit fixed event, invalid end before start rejected, delete or undo; recurring sample schedule remains | E2E | done | events.test, EventEditor.test, events.spec |
 | AT-08 | Create flexible task with 180 minutes and deadline; save unscheduled, edit duration/preferences; invalid field | E2E | not started | |
 | AT-09 | Schedule, cancel block, mark complete, undo; all statuses and remaining minutes correctly derived | unit + E2E | not started | |
-| AT-10 | Daily/weekly recurrence, selected weekdays, series ending; override/cancel isolated occurrence without changin | unit + E2E | not started | |
+| AT-10 | Daily/weekly recurrence, selected weekdays, series ending; override/cancel isolated occurrence without changin | unit + E2E | done | expand.test, events.test, EventEditor.test, events.spec |
 | AT-11 | Configure 7 AM–midnight, narrow task windows; candidates honor effective date/day/time ranges and deadline, in | unit + E2E | not started | |
 | AT-12 | Generate three candidate plans for sample study task, all feasible; no future suggestions before now; exact fi | unit + E2E | not started | |
 | AT-13 | Create task that cannot fit continuously but can be split; show distinct valid blocks total exact minutes; can | unit + E2E | not started | |
@@ -81,12 +81,13 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-22 | Enter focus mode; simplify visible cards and panels; show active filter/omission notice; exit restores prior v | E2E | not started | |
 | AT-23 | Validation and import/scheduling feedback accessible; cancels no mutation; destructive action confirmation/und | E2E | not started | |
 | AT-24 | Load sample fixture, verify all four flexible tasks and fixed commitments; reset twice produces equivalent sta | E2E | done | Fixture + setup/reset unit and E2E |
-| AT-25 | Complete core flows with keyboard alone; all controls reachable; no drag-only scheduling | manual + E2E | partial | Shell only |
-| AT-26 | Focus order, dialog focus trap/restore, visible outline, headings and landmarks | axe + manual | partial | Shell + dialog; axe clean on all Phase 0 pages |
+| AT-25 | Complete core flows with keyboard alone; all controls reachable; no drag-only scheduling | manual + E2E | partial | Phase 0–1 flows keyboard-only |
+| AT-26 | Focus order, dialog focus trap/restore, visible outline, headings and landmarks | axe + manual | partial | axe clean: all Phase 1 pages, dialogs, aside |
 | AT-27 | Screen reader announces labels, state, categories and types independently of color | manual | not started | |
 | AT-28 | Contrast audit of normal, custom, colorblind-friendly and high-contrast themes; ensure warnings or safe foregr | computed + manual | partial | Computed token contrast |
-| AT-29 | Submit invalid forms; validation text associated with inputs; status announced; event time/duration fields com | manual + E2E | not started | |
+| AT-29 | Submit invalid forms; validation text associated with inputs; status announced; event time/duration fields com | manual + E2E | partial | Event form error summary E2E |
 | AT-30 | Use mobile layout and enlarged text/browser zoom; no essential clipping; calendar has agenda alternative | E2E + manual | not started | |
 | AT-31 | Screen reader navigate selected date, then events, then details and edit; accessible date/time names correct | manual | not started | |
 | AT-32 | Reduced motion; user preference changes do not rearrange content unexpectedly; no flashing | manual | partial | Reduced motion automated; manual pending |
 | AT-33 | Measure target sizes at mobile width; tab through every page with toasts/drawers open and confirm focus never | E2E + manual | partial | Targets, header settings link |
+| AT-34 | Example data workspace: rich, current-week sample events and tasks for exploring every feature | unit + E2E | partial | Events done (exampleData.test, exampleWorkspace.test); tasks in Phase 2 |

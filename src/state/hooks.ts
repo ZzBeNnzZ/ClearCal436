@@ -1,5 +1,7 @@
 import { useContext } from 'react'
-import type { AppSnapshot } from '../core/model/types'
+import type { AppSnapshot, LocalDate } from '../core/model/types'
+import { localDateOf } from '../core/time/dates'
+import { ClockContext } from './clockContext'
 import { AppStoreContext, type AppStoreValue, type StoreCommands } from './context'
 
 export function useAppStore(): AppStoreValue {
@@ -17,4 +19,20 @@ export function useAppSnapshot(): AppSnapshot {
 
 export function useCommands(): StoreCommands {
   return useAppStore().commands
+}
+
+export function useNow(): Date {
+  const now = useContext(ClockContext)
+  if (!now) throw new Error('useNow must be used inside <ClockProvider>')
+  return now
+}
+
+export function useTodayIn(timeZone: string): LocalDate {
+  return localDateOf(useNow().toISOString(), timeZone)
+}
+
+/** Today's local date in the workspace's time zone. */
+export function useToday(): LocalDate {
+  const { snapshot } = useAppStore()
+  return useTodayIn(snapshot?.preferences.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone)
 }

@@ -13,12 +13,15 @@ export interface FieldProps {
   hint?: string
   error?: string | undefined
   required?: boolean
+  /** Stable id for the control, e.g. so an error summary can link to it. */
+  id?: string
   children: (props: FieldControlProps) => ReactNode
 }
 
 /** Label + hint + error wiring for any native control (A11Y-005). Required is stated in text, not only with color or "*". */
-export function Field({ label, hint, error, required = false, children }: FieldProps) {
-  const id = useId()
+export function Field({ label, hint, error, required = false, id: givenId, children }: FieldProps) {
+  const generatedId = useId()
+  const id = givenId ?? generatedId
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ')

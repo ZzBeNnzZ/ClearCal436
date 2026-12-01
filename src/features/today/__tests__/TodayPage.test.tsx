@@ -33,13 +33,4 @@ describe('AT-15 / AT-21 density preference on Today', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Information density set to Balanced')
     })
   })
-
-  it('shows each calendar with its name and category, not color alone', async () => {
-    const storage = new FakeStorage()
-    const repository = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
-    await repository.reset('demo')
-    renderApp({ repository })
-    await screen.findByRole('heading', { level: 1, name: 'Today' })
-    expect(screen.getByRole('listitem', { name: 'Class calendar, Class category' })).toBeInTheDocument()
-  })
 })

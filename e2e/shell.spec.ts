@@ -8,7 +8,8 @@ test('AT-01 / AT-25: every destination, density and reset work with the keyboard
   const nav = page.getByRole('navigation', { name: 'Main' })
 
   for (const name of ['Calendar', 'Tasks', 'Focus Mode', 'Settings', 'Today']) {
-    await tabTo(page, nav.getByRole('link', { name }))
+    // Navigation comes before main content: from the focused page heading, Shift+Tab is the short way back.
+    await tabTo(page, nav.getByRole('link', { name }), { backwards: true })
     await page.keyboard.press('Enter')
     await expect(h1(page, name)).toBeVisible()
     await expect(h1(page, name)).toBeFocused()

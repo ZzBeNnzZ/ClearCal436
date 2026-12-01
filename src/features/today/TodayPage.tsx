@@ -1,12 +1,21 @@
-import type { Density } from '../../core/model/types'
+import { CalendarPlus } from 'lucide-react'
+import { useSearchParams } from 'react-router'
+import { buildDayAgenda } from '../../core/agenda/agenda'
+import type { Density, LocalDate } from '../../core/model/types'
 import { setDensity } from '../../core/services/preferences'
-import { useAppSnapshot, useCommands } from '../../state/hooks'
+import { isValidLocalDate } from '../../core/time/calendarGrid'
+import { addDaysToLocalDate } from '../../core/time/dates'
+import { formatDayHeading } from '../../core/time/format'
+import { useAppSnapshot, useCommands, useNow, useToday } from '../../state/hooks'
 import { describeFailure } from '../../state/messages'
-import { selectCategoryById } from '../../state/selectors'
-import { CategoryIcon } from '../../shared/ui/CategoryIcon'
+import { Button } from '../../shared/ui/Button'
 import { PageHeading } from '../../shared/ui/PageHeading'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
+import { DateNavigator, EventCard } from '../event-card'
+import { useEventEditor } from '../event-editor'
+import { usePreview } from '../event-preview'
+import { TimeSpine } from './components/TimeSpine'
 
 const DENSITY_OPTIONS = [
   { value: 'minimal', label: 'Minimal' },
@@ -14,11 +23,27 @@ const DENSITY_OPTIONS = [
   { value: 'detailed', label: 'Detailed' },
 ] as const satisfies readonly { value: Density; label: string }[]
 
-/** Phase 0 Today: proves the live data flow (repository → store → view → command → repository). Agenda arrives in Phase 1. */
+/** Chronological agenda for one day (FR-002). The selected date lives in the address: /today?date=YYYY-MM-DD. */
 export function TodayPage() {
   const snapshot = useAppSnapshot()
   const { run } = useCommands()
   const announce = useAnnounce()
+  const today = useToday()
+  const now = useNow()
+  const preview = usePreview()
+  const editor = useEventEditor()
+  const [params, setParams] = useSearchParams()
+
+  const requested = params.get('date')
+  const date: LocalDate = requested !== null && isValidLocalDate(requested) ? requested : today
+  const isToday = date === today
+  const day = buildDayAgenda(snapshot, date)
+  const heading = formatDayHeading(date)
+  const zone = snapshot.preferences.timeZone
+
+  function goTo(next: LocalDate) {
+    setParams(next === today ? {} : { date: next })
+  }
 
   async function changeDensity(density: Density) {
     const result = await run(setDensity(density))
@@ -27,39 +52,75 @@ export function TodayPage() {
     else announce(describeFailure(result.error), 'assertive')
   }
 
+  const empty = day.timed.length === 0 && day.allDay.length === 0
+
   return (
     <>
-      <PageHeading title="Today" />
-      <div className="mb-8">
+      <PageHeading title={isToday ? 'Today' : heading} />
+      <div className="mb-6 flex flex-col gap-4">
+        <DateNavigator
+          unit="day"
+          label={heading}
+          date={date}
+          atToday={isToday}
+          onPrevious={() => {
+            goTo(addDaysToLocalDate(date, -1))
+          }}
+          onNext={() => {
+            goTo(addDaysToLocalDate(date, 1))
+          }}
+          onToday={() => {
+            goTo(today)
+          }}
+          onPick={goTo}
+        />
         <SegmentedControl<Density> legend="Information density" options={DENSITY_OPTIONS} value={snapshot.preferences.density} onChange={(d) => void changeDensity(d)} />
       </div>
-      <section aria-labelledby="calendars-heading">
-        <h2 id="calendars-heading" className="mb-3 text-xl font-semibold">
-          Your calendars
-        </h2>
-        {snapshot.calendars.length === 0 ? (
-          <p className="text-ink-muted">No calendars yet.</p>
-        ) : (
-          <ul aria-labelledby="calendars-heading" className="grid gap-2 sm:grid-cols-2">
-            {snapshot.calendars.map((calendar) => {
-              const category = selectCategoryById(snapshot, calendar.categoryId)
-              const categoryName = category?.name ?? 'Other'
-              return (
-                <li
-                  key={calendar.id}
-                  aria-label={`${calendar.name} calendar, ${categoryName} category`}
-                  className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-card px-4 py-2"
-                  style={{ borderInlineStartColor: category?.color, borderInlineStartWidth: 4 }}
-                >
-                  <CategoryIcon name={category?.icon ?? 'Calendar'} size={20} style={{ color: category?.color }} />
-                  <span className="font-medium">{calendar.name}</span>
-                  <span className="ml-auto text-sm text-ink-muted">{categoryName}</span>
-                </li>
-              )
-            })}
+
+      {day.allDay.length > 0 && (
+        <section aria-labelledby="all-day-heading" className="mb-6">
+          <h2 id="all-day-heading" className="mb-2 text-lg font-semibold">
+            All day
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {day.allDay.map((item) => (
+              <li key={item.id}>
+                <EventCard
+                  item={item}
+                  category={snapshot.categories.find((c) => c.id === item.categoryId)}
+                  calendarName={snapshot.calendars.find((c) => c.id === item.calendarId)?.name ?? 'Unknown'}
+                  density={snapshot.preferences.density}
+                  timeZone={zone}
+                  onOpen={preview.open}
+                />
+              </li>
+            ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
+
+      {empty ? (
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line-control p-6">
+          <p>Nothing scheduled for {heading}.</p>
+          <Button
+            variant="primary"
+            aria-label={`Add an event on ${heading}`}
+            onClick={() => {
+              editor.openCreate({ date })
+            }}
+          >
+            <CalendarPlus aria-hidden="true" size={20} />
+            Add an event
+          </Button>
+        </div>
+      ) : (
+        <section aria-labelledby="schedule-heading">
+          <h2 id="schedule-heading" className="sr-only">
+            Schedule
+          </h2>
+          <TimeSpine snapshot={snapshot} date={date} now={now} isToday={isToday} onOpen={preview.open} />
+        </section>
+      )}
     </>
   )
 }

@@ -194,7 +194,7 @@ Each requirement below is mandatory at release unless stated otherwise. Test IDs
 | FR-020 | Data persistence and recovery | All domain writes go through the async repository abstraction. Persist valid local state across refreshes; provide helpful corruption/quota/storage-unavailable errors, a backup export and reset with confirmation. Make future Supabase migration possible (§8). (AT-21) |
 | FR-021 | Focus Mode | Enter a simplified, reversible view with Minimal cards and reduced ancillary panels; show next events and high-priority/upcoming tasks. Show what is omitted and allow exit without losing the prior density, filters, or data. (AT-22) |
 | FR-022 | Status and error prevention | Announce successful save/delete/import, scheduling or validation errors, progress and empty states. Undo deletion where possible or use confirmation. Apply no changes on cancel. (AT-23) |
-| FR-023 | Demo and study mode | Create a sample workspace from the standardized fictional schedule of §10; reset to the same starting state with confirmation; no external account needed. Testers must be able to start blank for task 1 and use the sample workspace for task 2. (AT-24) |
+| FR-023 | Demo and study mode | Create a sample workspace from the standardized fictional schedule of §10; reset to the same starting state with confirmation; no external account needed. Testers must be able to start blank for task 1 and use the sample workspace for task 2. Additionally offer a separate **Example data** workspace (§10.4) for exploring and testing every feature; it is never used in the study. (AT-24, AT-34) |
 
 **Additional quality requirements (SHOULD):** Search by title/description with clear filters, mobile responsive layout, settings reset, local JSON export/import for backup, keyboard-friendly overflow list, concise first-use help. These are supporting capabilities, not a substitute for the functional requirements. Task completion and backup/export are included as practical implementation support; they were not explicitly named in the original design alternatives.
 
@@ -597,6 +597,18 @@ Example legal schedule (illustrative, not a mandated unique answer): Monday 11 A
 
 Test fixture reset must be explicit and confirmed, able to restore exactly the same records/settings on each participant trial. Create a small fictional ICS file using the same commitments for import evaluation. Ensure no actual Google account import is necessary for participants; use a dedicated test account for Google integration verification and only fictional data. Any imported personal data must be user-initiated and is not part of study data collection.
 
+### 10.4 Example data workspace (v1.2, added 2026-12-01)
+
+Separate from the study fixture above, which stays unchanged. `buildExampleSnapshot(today, timeZone)` is deterministic for a given date and zone, and is anchored to the week containing `today` so Today and Calendar always show content. It is offered as a third start choice ("Explore with example data") and as "Reset to example data" in Settings (confirmed). All names are fictional. Required coverage:
+
+- 7 calendars (the six study categories plus a "Holidays" calendar in the Other category).
+- Recurrence: weekly on selected weekdays, daily on weekdays, every 2 weeks, ending after a count, ending on a date, and no end.
+- One cancelled occurrence and one moved occurrence (recurrence exceptions).
+- One-off timed events with location, description and tags; all priorities (high, medium, low, unlisted).
+- All-day single-day and multi-day events; an event crossing midnight; an event marked free (not busy); two overlapping events (confirmed overlap).
+- A crowded day (at least 6 items) to exercise "+ N more".
+- Phase 2+: flexible tasks covering unscheduled, partially scheduled, scheduled, completed and overdue states, including one that allows splitting and one with preferred windows.
+
 ### 10.2 User evaluation plan from the report
 
 Objective: compare a traditional calendar (Google Calendar) and ClearCal on usability and cognitive load, then evaluate ClearCal-specific accessibility and customization. Recruit 10–15 people who use digital calendars with a range of experience and accessibility needs. The plan is within-participant and counterbalanced: alternate which application is tested first, use equivalent fictional schedules/task instructions, and keep the session approximately 20–30 minutes. Explain the study, obtain voluntary informed consent, permit withdrawal without penalty, and protect confidentiality. Confirm course/instructor human-subject requirements before recruiting; the course notes IRB may be required.
@@ -660,6 +672,7 @@ All `MUST` requirements map to this test suite. Automated tests should run with 
 | AT-30 | Use mobile layout and enlarged text/browser zoom; no essential clipping; calendar has agenda alternative | E2E + manual |
 | AT-31 | Screen reader navigate selected date, then events, then details and edit; accessible date/time names correct | manual |
 | AT-32 | Reduced motion; user preference changes do not rearrange content unexpectedly; no flashing | manual |
+| AT-34 | Load Example data from Welcome and from Settings (with confirmation); Today shows the current week; month view shows multi-week content, a "+ more" overflow day, all-day/multi-day and past-midnight events, a cancelled and a moved occurrence; tasks cover unscheduled, partially scheduled, scheduled and completed; loading twice on the same date gives equivalent data | unit + E2E |
 | AT-33 | Measure target sizes at mobile width; tab through every page with toasts/drawers open and confirm focus never hidden; verify keyboard patterns of segmented controls and plan choices; confirm help/settings location is consistent; no un-disableable single-key shortcuts | E2E + manual |
 
 **Release candidate definition of done**

@@ -22,3 +22,12 @@ Format: date · decision · why · consequence. Newest decisions at the bottom. 
 | ADR-016 | 2026-12-01 | Visual direction "Lavender Calm", Atkinson Hyperlegible Next, Today "time spine" with free-time gaps | User choice; matches team mockups; legibility | Font self-hosted via @fontsource |
 | ADR-017 | 2026-12-01 | DST gap times shift forward by the gap (Temporal "compatible"); ambiguous times resolve to the earlier instant | Library and platform default | 02:30 on spring-forward day becomes 03:30 |
 | ADR-018 | 2026-12-01 | Claude never runs state-changing git commands; user does all git work | User instruction | Each task ends with a suggested commit message |
+| ADR-019 | 2026-12-01 | Shared formatters live in `core/time/format.ts`; EventCard/DateNavigator in `features/event-card` | Keep `shared → shared` boundary unchanged (loosening needs approval) | Features import cards via `features/event-card` index |
+| ADR-020 | 2026-12-01 | Week view = 7 day sections with card lists; agenda = 14 days, days with items only | Simpler screen-reader structure and narrow-screen behavior than an hour grid (A11Y-008) | No drag-to-time grid |
+| ADR-021 | 2026-12-01 | Month cells show at most 3 cards, then "+N more" → Today for that date | Reduce visual density | Full day one activation away |
+| ADR-022 | 2026-12-01 | Event card name = visible text + hidden context (no aria-label) | WCAG 2.5.3 label in name (axe flagged mismatches) | Name format "<day>, <time>, <title>, <category> category[, priority]" |
+| ADR-023 | 2026-12-01 | Free-time gaps ≥15 min, computed from all busy items incl. hidden calendars | Free time must reflect real availability | Hidden events still shrink free rows |
+| ADR-024 | 2026-12-01 | Recurring edit asks scope first ("Only this event" preselected); series edits that change timing reset orphaned occurrence edits with a notice | Prevent ghost occurrences; safest default | Users see how many edits reset before saving |
+| ADR-025 | 2026-12-01 | Detail panel = aside at ≥1024 px, dialog below | SPEC §2.2 layout; mobile reflow | Focus moves to panel heading and back to the card |
+| ADR-026 | 2026-12-01 | Example data workspace anchored to the current week; repositories take injectable `today()` | Always-relevant test data; deterministic tests | Separate from the study fixture |
+| ADR-027 | 2026-12-01 | E2E pins browser zone (America/Chicago) and clock (Playwright `page.clock`) | Deterministic dates on any machine | No production test hooks |

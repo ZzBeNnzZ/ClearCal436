@@ -4,12 +4,26 @@ import { Link, Outlet, useLocation } from 'react-router'
 import { focusFallback } from '../shared/a11y/focus'
 import { useMediaQuery } from '../shared/a11y/useMediaQuery'
 import { SkipLink } from '../shared/ui/SkipLink'
+import { MyCalendars } from '../features/calendars'
+import { EventEditorProvider, useEventEditor } from '../features/event-editor'
+import { PreviewPanel, PreviewProvider } from '../features/event-preview'
 import { NavMenu } from './NavMenu'
 
 const NAV_ID = 'main-nav'
 
-/** Unified shell (FR-001): skip link, header, main navigation, one main region per page. */
+/** Unified shell (FR-001): skip link, header, main navigation, one main region per page, optional detail panel. */
 export function AppShell() {
+  return (
+    <EventEditorProvider>
+      <PreviewProvider>
+        <ShellLayout />
+      </PreviewProvider>
+    </EventEditorProvider>
+  )
+}
+
+function ShellLayout() {
+  const editor = useEventEditor()
   const location = useLocation()
   const narrow = useMediaQuery('(max-width: 767px)')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -66,14 +80,12 @@ export function AppShell() {
             ClearCal
           </Link>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <span className="hidden text-sm text-ink-muted sm:inline" id="add-event-hint">
-              Available in Phase 1
-            </span>
             <button
               type="button"
-              disabled
-              aria-describedby="add-event-hint"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 font-medium text-on-accent disabled:opacity-60"
+              onClick={() => {
+                editor.openCreate()
+              }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover"
             >
               <Plus aria-hidden="true" size={20} />
               Add event
@@ -85,7 +97,7 @@ export function AppShell() {
           </div>
         </div>
       </header>
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 md:flex-row">
+      <div className="mx-auto flex max-w-[90rem] flex-col gap-6 px-4 py-6 md:flex-row">
         {showNav && (
           <div className="md:w-60 md:shrink-0">
             <NavMenu
@@ -95,12 +107,14 @@ export function AppShell() {
                 setMenuOpen(false)
               }}
             />
+            <MyCalendars />
           </div>
         )}
         {/* Bottom padding keeps content clear of the toast region (A11Y-012). */}
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-32 focus:outline-none">
           <Outlet />
         </main>
+        <PreviewPanel />
       </div>
     </div>
   )

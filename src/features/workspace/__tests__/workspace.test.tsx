@@ -9,14 +9,15 @@ describe('AT-24 workspace setup', () => {
     await screen.findByRole('heading', { level: 1, name: 'Welcome to ClearCal' })
     await user.click(screen.getByRole('button', { name: 'Load the sample week' }))
     await screen.findByRole('heading', { level: 1, name: 'Today' })
-    const list = screen.getByRole('list', { name: 'Your calendars' })
-    expect(within(list).getAllByRole('listitem')).toHaveLength(6)
+    const calendars = screen.getByRole('region', { name: 'My calendars' })
+    expect(within(calendars).getAllByRole('checkbox')).toHaveLength(6)
   })
 
   it('starts blank with no calendars', async () => {
     const { user } = renderApp({ repository: new MemoryRepository({ timeZone: TEST_ZONE }) })
     await user.click(await screen.findByRole('button', { name: 'Start with an empty calendar' }))
-    expect(await screen.findByText('No calendars yet.')).toBeInTheDocument()
+    const calendars = await screen.findByRole('region', { name: 'My calendars' })
+    expect(within(calendars).getByText('No calendars yet.')).toBeInTheDocument()
   })
 
   it('resets to empty only after confirmation, and Cancel changes nothing', async () => {
@@ -33,7 +34,7 @@ describe('AT-24 workspace setup', () => {
     await user.click(screen.getByRole('button', { name: 'Reset to empty' }))
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Reset to empty' }))
     await screen.findByRole('heading', { level: 1, name: 'Today' })
-    expect(screen.getByText('No calendars yet.')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'My calendars' })).getByText('No calendars yet.')).toBeInTheDocument()
   })
 
   it('resets to the sample week after confirmation', async () => {
@@ -44,7 +45,7 @@ describe('AT-24 workspace setup', () => {
     await user.click(screen.getByRole('button', { name: 'Reset to sample week' }))
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Reset to sample week' }))
     await screen.findByRole('heading', { level: 1, name: 'Today' })
-    expect(within(screen.getByRole('list', { name: 'Your calendars' })).getAllByRole('listitem')).toHaveLength(6)
+    expect(within(screen.getByRole('region', { name: 'My calendars' })).getAllByRole('checkbox')).toHaveLength(6)
   })
 })
 

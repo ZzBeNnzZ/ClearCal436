@@ -1,7 +1,9 @@
 import { createEmptySnapshot } from '../../core/model/defaults'
 import { parseSnapshot } from '../../core/model/schemas'
-import type { AppSnapshot } from '../../core/model/types'
+import type { AppSnapshot, LocalDate } from '../../core/model/types'
+import { localDateOf } from '../../core/time/dates'
 import { buildDemoSnapshot } from '../fixtures/demoSchedule'
+import { buildExampleSnapshot } from '../fixtures/exampleData'
 import type { WorkspaceSeed } from './CalendarRepository'
 import { CorruptSnapshotError, InvalidSnapshotError } from './errors'
 import { migrate } from './migrations'
@@ -28,8 +30,14 @@ export function validateForWrite(next: AppSnapshot): AppSnapshot {
   return parsed.value
 }
 
-export function buildSeed(seed: WorkspaceSeed, timeZone: string): AppSnapshot {
-  return seed === 'demo' ? buildDemoSnapshot() : createEmptySnapshot(timeZone)
+export function buildSeed(seed: WorkspaceSeed, timeZone: string, today: () => LocalDate): AppSnapshot {
+  if (seed === 'demo') return buildDemoSnapshot()
+  if (seed === 'example') return buildExampleSnapshot(today(), timeZone)
+  return createEmptySnapshot(timeZone)
+}
+
+export function systemToday(timeZone: string): () => LocalDate {
+  return () => localDateOf(new Date().toISOString(), timeZone)
 }
 
 export function encodeSnapshot(snapshot: AppSnapshot): string {

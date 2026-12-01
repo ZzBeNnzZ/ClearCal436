@@ -17,11 +17,25 @@ export function h1(page: Page, name: string): Locator {
   return page.getByRole('heading', { level: 1, name })
 }
 
+/** Wed 2026-12-02 09:00 Chicago: inside the study sample week. */
+export const SAMPLE_NOW = new Date('2026-12-02T15:00:00.000Z')
+
 /** Start the app and load the sample week using the keyboard only. */
-export async function loadSampleWeek(page: Page): Promise<void> {
+export async function loadSampleWeek(page: Page, now: Date = SAMPLE_NOW): Promise<void> {
+  await page.clock.setFixedTime(now)
   await page.goto('/')
   await expect(h1(page, 'Welcome to ClearCal')).toBeVisible()
   await tabTo(page, page.getByRole('button', { name: 'Load the sample week' }))
+  await page.keyboard.press('Enter')
+  await expect(h1(page, 'Today')).toBeVisible()
+}
+
+/** Start the app with the Example data workspace using the keyboard only. */
+export async function loadExampleData(page: Page, now: Date = SAMPLE_NOW): Promise<void> {
+  await page.clock.setFixedTime(now)
+  await page.goto('/')
+  await expect(h1(page, 'Welcome to ClearCal')).toBeVisible()
+  await tabTo(page, page.getByRole('button', { name: 'Explore with example data' }))
   await page.keyboard.press('Enter')
   await expect(h1(page, 'Today')).toBeVisible()
 }

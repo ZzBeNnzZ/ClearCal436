@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${String(PORT)}`,
     trace: 'on-first-retry',
+    // Fixtures are in Chicago time; pin the browser zone so dates match on any machine.
+    timezoneId: 'America/Chicago',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

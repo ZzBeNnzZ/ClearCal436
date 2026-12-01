@@ -13,7 +13,8 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to="/today" replace /> },
       { path: 'today', element: <TodayPage /> },
-      { path: 'calendar', element: <CalendarPage /> },
+      { path: 'calendar', element: <Navigate to="/calendar/month" replace /> },
+      { path: 'calendar/:view', element: <CalendarPage /> },
       { path: 'tasks', element: <TasksPage /> },
       { path: 'focus', element: <FocusPage /> },
       { path: 'settings', element: <SettingsPage /> },
