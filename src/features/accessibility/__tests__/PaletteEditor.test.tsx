@@ -239,3 +239,17 @@ describe('Accessibility page has a single Accessibility heading', () => {
     expect(screen.getByRole('region', { name: 'Accessibility settings' })).toBeInTheDocument()
   })
 })
+
+describe('Colors and categories disclosure chevron', () => {
+  it('points right when collapsed and down when expanded', async () => {
+    const { user } = renderApp({ repository: await demoRepository(), route: '/accessibility' })
+    const summary = await screen.findByText('Colors and categories')
+    const details = summary.closest('details') as HTMLDetailsElement
+    expect(summary.tagName).toBe('SUMMARY')
+    expect(details).toHaveClass('group')
+    expect(summary.querySelector('[data-chevron="collapsed"]')).toHaveClass('lucide-chevron-right')
+    expect(summary.querySelector('[data-chevron="expanded"]')).toHaveClass('lucide-chevron-down')
+    await user.click(summary)
+    expect(details.open).toBe(true)
+  })
+})

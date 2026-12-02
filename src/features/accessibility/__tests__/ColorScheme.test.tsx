@@ -50,16 +50,35 @@ describe('AT-35 dark mode (FR-024)', () => {
     await waitFor(() => { expect(document.documentElement).toHaveAttribute('data-scheme', 'dark') })
   })
 
-  it('high contrast is always light, and dark returns when it is switched off', async () => {
+  it('high contrast keeps the dark appearance (dark high contrast), and switching it off keeps dark', async () => {
     const { group, user } = await openSettings()
     await user.click(group.getByRole('radio', { name: 'Dark' }))
     await user.click(screen.getByRole('switch', { name: 'High contrast' }))
     await waitFor(() => { expect(document.documentElement).toHaveAttribute('data-theme', 'high-contrast') })
-    expect(document.documentElement).not.toHaveAttribute('data-scheme')
+    expect(document.documentElement).toHaveAttribute('data-scheme', 'dark')
     await user.click(screen.getByRole('switch', { name: 'High contrast' }))
-    await waitFor(() => { expect(document.documentElement).toHaveAttribute('data-scheme', 'dark') })
+    await waitFor(() => { expect(document.documentElement).not.toHaveAttribute('data-theme') })
+    expect(document.documentElement).toHaveAttribute('data-scheme', 'dark')
   })
-
+  it('high contrast stays light with Light', async () => {
+    const { user } = await openSettings()
+    await user.click(screen.getByRole('switch', { name: 'High contrast' }))
+    await waitFor(() => { expect(document.documentElement).toHaveAttribute('data-theme', 'high-contrast') })
+    expect(document.documentElement).not.toHaveAttribute('data-scheme')
+  })
+  it('high contrast with Match my device follows a dark device', async () => {
+    setDeviceDark(true)
+    const { group, user } = await openSettings()
+    await user.click(screen.getByRole('switch', { name: 'High contrast' }))
+    await user.click(group.getByRole('radio', { name: 'Match my device' }))
+    await waitFor(() => { expect(document.documentElement).toHaveAttribute('data-scheme', 'dark') })
+    expect(document.documentElement).toHaveAttribute('data-theme', 'high-contrast')
+  })
+  it('the helper text no longer says high contrast is always light', async () => {
+    await openSettings()
+    expect(document.body).not.toHaveTextContent(/always light/i)
+    expect(screen.getByRole('switch', { name: 'High contrast' })).toHaveAccessibleDescription(/in light or dark/)
+  })
   it('uses a lighter custom accent in dark and restores the saved one in light', async () => {
     const { group, user } = await openSettings()
     await user.click(screen.getByText('Colors and categories'))

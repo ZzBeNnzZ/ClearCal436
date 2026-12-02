@@ -204,5 +204,8 @@ test('AT-35 / FR-024: switch to dark mode with the keyboard, keep it after a rel
   await tabTo(page, page.getByRole('switch', { name: 'High contrast' }))
   await page.keyboard.press('Space')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast')
-  await expect(page.locator('html')).not.toHaveAttribute('data-scheme', 'dark')
+  // High contrast keeps the dark appearance (ADR-080).
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
+  await expect(page.locator('html')).not.toHaveClass(/theme-fading/)
+  await expectNoAxeViolations(page, 'dark high contrast')
 })

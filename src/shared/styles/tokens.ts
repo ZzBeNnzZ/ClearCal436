@@ -115,7 +115,7 @@ export type PaletteTokenId = keyof typeof PALETTE_TOKENS
 /**
  * Dark mode colors (FR-024). tokens.css has `[data-scheme='dark']` for the default palette and a
  * `[data-scheme='dark'][data-palette='…']` block for the Colorblind-friendly and Muted palettes; the High contrast preset
- * and a custom palette use the default dark set. High contrast is always light and never sets data-scheme.
+ * and a custom palette use the default dark set. High contrast combines with dark through DARK_HIGH_CONTRAST_TOKENS.
  */
 export const DARK_TOKENS = {
   'default': {
@@ -172,3 +172,20 @@ export type DarkTokenId = keyof typeof DARK_TOKENS
 
 /** How much white is mixed into a category color on dark surfaces so icons and stripes stay ≥4.5:1 (see categoryInk). */
 export const DARK_CATEGORY_LIFT = 55
+/** Dark high contrast (FR-018 with FR-024): `[data-theme='high-contrast'][data-scheme='dark']` in tokens.css. */
+export const DARK_HIGH_CONTRAST_TOKENS: ThemeTokens = {
+  surfacePage: '#000000',
+  surfaceCard: '#000000',
+  surfaceMuted: '#000000',
+  textPrimary: '#FFFFFF',
+  textMuted: '#F2F2F2',
+  accent: '#C4B8FF',
+  accentHover: '#DAD2FF',
+  accentSoft: '#000000',
+  onAccent: '#000000',
+  border: '#FFFFFF',
+  borderControl: '#FFFFFF',
+  focusRing: '#FFFF4D',
+  danger: '#FFA8A0',
+  success: '#8CFFB0',
+}
