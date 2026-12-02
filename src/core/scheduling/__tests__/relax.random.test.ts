@@ -119,7 +119,7 @@ describe('FR-011 the relaxed maximum flow equals the independent Hall deficiency
   })
 })
 
-describe('AT-37 exactly packed free runs are never rounded away', () => {
+describe('AT-39 exactly packed free runs are never rounded away', () => {
   it('a need that fills a free run to its off-grid end is never proven impossible (split and non-split, 300 seeds)', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const rng = mulberry32(seed * 2654435761)

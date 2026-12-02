@@ -130,7 +130,7 @@ describe('AT-10 recurrence expansion', () => {
   })
 })
 
-describe('AT-38 occurrence limit parameter', () => {
+describe('AT-40 occurrence limit parameter', () => {
   it('reports truncation at a custom limit and keeps the default limit unchanged', async () => {
     const { makeEvent, at } = await import('../../../test/builders')
     const daily = makeEvent('d', { start: at('2026-12-01', '10:00'), end: at('2026-12-01', '11:00'), recurrence: { frequency: 'daily', interval: 1 } })

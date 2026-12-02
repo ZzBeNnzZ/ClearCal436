@@ -2,6 +2,19 @@
 
 > **For agentic workers:** NEVER run git commands that change state (CLAUDE.md §8). REQUIRED SUB-SKILL: superpowers:executing-plans (or subagent-driven-development). **Do not start until the user approves this plan.** Written before Phases 1–3 were built: at phase start, re-read `EventCard`, `EventPreview`, `itemsInRange`, `MonthView`, `MyCalendars`, the settings page and the preference commands, and amend names to match, recording each change as a ruling.
 
+> **Amended 2026-12-02 against the Phase 1–3 code** (see "Amendments" below). Where this plan and the amendments disagree, the amendments win.
+
+## Amendments (2026-12-02)
+
+1. **Paths.** `EventCard` lives in `src/features/event-card/EventCard.tsx` (not `src/shared/ui`); card props are built by `cardPropsFor` in `src/features/calendar-views/components/useCardProps.ts`, `TimeSpine` and `TodayPage`. Contrast math is in `src/shared/a11y/contrast.ts` (`parseColor`, `contrastRatio`, `readableTextColor`); move it to `src/core/palette/contrast.ts` and re-export from shared (core may not import shared).
+2. **Details are a centered dialog (ADR-044).** There is no right-hand aside any more. "Expand any card" (FR-014) is met by the details dialog, which already shows every field in any density; Task 1 adds no second per-card "Show details" button unless the user asks for it (fewer tab stops, A11Y-006). Focus Mode hides the left navigation and "My calendars" sidebar; there is no aside to hide.
+3. **Existing commands and views.** `preferences.ts` already has `setDensity`, `setWeekStartsOn`, `setSchedulingWindows`; add the new commands beside them. `Preferences` already has `highContrast`, `paletteId`, `visiblePriorities`, `visibleWeekKeys`, `focusMode`, `focusRestore`. `itemsInRange(..., { visibleOnly })` already applies calendar visibility and `buildDayAgenda` uses it; `applyDisplayFilters` layers priority/week filtering on top for display only. Free-time gaps, busy time and the scheduler keep ignoring all filters.
+4. **Phase 3 features to keep working.** Conflict notices (card text, Today banner) are not hidden by filters: the banner counts every conflicting block. Focus Mode "Next up" cards still show conflicts. The plan preview, BlockDialog and details dialog must pass axe in all three themes.
+5. **Settings page.** It already has "Calendar settings" (week start) and "Scheduling hours" sections. The Accessibility section goes first, with id `accessibility` so the header link `/settings#accessibility` lands on it.
+6. **`tokens.css`** already has a `[data-theme='high-contrast']` block; Task 6 completes it rather than creating it.
+7. **Focus page** is still the Phase 0 placeholder (`UpcomingView`); Task 7 replaces it.
+8. **Toolchain.** Run every command with Node 24 (`nvm use 24`); the default shell Node 20 cannot start Vitest.
+
 **Goal:** Complete the cognitive-load and personalization features the study evaluates (EVAL-3, EVAL-4, EVAL-5):
 - full Minimal/Balanced/Detailed cards with "expand any card"
 - a labelled legend
@@ -51,7 +64,7 @@ All of it persists and is fully keyboard and screen-reader operable.
   - The `/focus` page shows "Next up" (the remaining items today plus the next 3 upcoming items) and "Important tasks" (high priority, or due within 72 h, not completed).
   - It shows a notice: "Focus Mode hides the sidebar, legend and free-time rows. Nothing is deleted."
   - "Exit Focus Mode" restores `focusRestore` and returns to Today.
-  - While on, the header shows a persistent "Focus Mode on · Exit" button. The left navigation and the aside are hidden; the brand link and Exit remain.
+  - While on, the header shows a persistent "Focus Mode on · Exit" button. The left navigation and "My calendars" sidebar are hidden; the brand link, Accessibility link and Exit remain (A11Y-014).
 
 ## Review Focus
 
@@ -70,7 +83,7 @@ src/core/palette/presets.ts            # PALETTES, applyPalette
 src/core/palette/validateColor.ts      # parseUserColor, colorProblems (uses contrast math — move contrast.ts to core/palette or re-export)
 src/core/services/preferences.ts       # + setHighContrast, setVisiblePriorities, setVisibleWeeks, resetFilters, enterFocus, exitFocus, setCategoryColor(s), addCategory
 src/core/agenda/displayFilters.ts      # applyDisplayFilters, describeActiveFilters
-src/shared/ui/EventCard.tsx            # + expandable details, HC styling, Detailed fields
+src/features/event-card/EventCard.tsx  # + HC styling, Detailed fields (expansion = details dialog, Amendment 2)
 src/shared/ui/CategoryStyles.tsx       # injects --cat-<id> custom properties from snapshot
 src/features/legend/                   # CalendarLegend
 src/features/filters/                  # PriorityFilter, WeekFilter, FilterSummary
@@ -86,11 +99,11 @@ e2e/accessibility.spec.ts  e2e/focus.spec.ts
 
 ### Task 1: Density completion and expandable cards
 
-**Files:** Modify `src/shared/ui/EventCard.tsx` and `src/features/event-preview/EventPreview.tsx`. Add tests.
+**Files:** Modify `src/features/event-card/EventCard.tsx` and `src/features/event-preview/EventPreview.tsx`. Add tests. (Amendment 2: no inline "Show details" button; the details dialog is the per-card expansion.)
 
 **Behavior:**
-- Each card gets a small secondary button "Show details for <title>" (`aria-expanded`, `aria-controls`), which reveals the Detailed fields inline in **any** density without changing the global setting.
-- The main card button still opens the preview with Edit and Delete (FR-014 "expand any card in any mode").
+- ~~Each card gets a small secondary button "Show details for <title>"~~ (dropped, Amendment 2).
+- The card button opens the centered details dialog with every field plus Edit and Delete, in any density (FR-014 "expand any card in any mode").
 - Today's density control text: "Information density" with a hint "Changes how much each card shows. Nothing is deleted."
 - The Settings default density uses the same control and command.
 
@@ -98,7 +111,7 @@ e2e/accessibility.spec.ts  e2e/focus.spec.ts
   - Minimal shows only time, title and icon (the location text is absent).
   - Balanced shows the location and ≤2 tags.
   - Detailed shows the description, category, calendar, priority and type; for a block, also "Due Fri…" and the status.
-  - "Show details" in Minimal reveals the description and `aria-expanded` becomes true.
+  - In Minimal, opening a card's details dialog shows its description, category, calendar and priority.
   - Missing fields produce no empty labels.
   - The density persists after a reload.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
@@ -231,7 +244,7 @@ e2e/accessibility.spec.ts  e2e/focus.spec.ts
 
 ### Task 7: Focus Mode
 
-**Files:** Rewrite `src/features/focus-mode/{index.ts,FocusPage.tsx,FocusBanner.tsx,useFocusMode.ts}`. Modify `AppShell` (hide the nav and aside while focused, show the header Exit button). Add the commands `enterFocus()` and `exitFocus()` to `preferences.ts`.
+**Files:** Rewrite `src/features/focus-mode/{index.ts,FocusPage.tsx,FocusBanner.tsx,useFocusMode.ts}`. Modify `AppShell` (hide the nav and "My calendars" sidebar while focused, show the header Exit button). Add the commands `enterFocus()` and `exitFocus()` to `preferences.ts`.
 
 **Behavior:** see the Global Constraints. "Focus Mode" in the nav becomes "Enter Focus Mode" (a button-styled link) or, when active, "Focus Mode (on)". The Focus page `h1` is "Focus Mode". The omission notice is a visible paragraph, and Focus Mode has its own "Exit Focus Mode" button too.
 
@@ -258,6 +271,7 @@ e2e/accessibility.spec.ts  e2e/focus.spec.ts
   - Focus enter, reload and exit.
   - **axe** for every page in three themes: normal, high contrast, and a custom palette (set via the editor).
   - **Reduced motion:** with reduced motion emulated, no transitions remain.
+  - **Phase 3 dialogs in all themes:** axe on the plan preview, no-plan panel, BlockDialog with alternatives and the details dialog in normal, high contrast and custom palette.
   - **Target sizes:** the 375 px target-size check over all pages.
 - [ ] **Step 2: Phase gate.** All commands pass. Tracker:
   - **done:** FR-014–019, FR-021 and AT-15–20, AT-22.

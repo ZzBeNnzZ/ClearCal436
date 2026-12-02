@@ -1,6 +1,7 @@
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { markSlide, slideBetween } from '../../shared/a11y/slide'
 import type { LocalDate } from '../../core/model/types'
-import { addMonths, firstOfMonth, isValidLocalDate, yearMonthOf } from '../../core/time/calendarGrid'
+import { addMonths, firstOfMonth, isValidLocalDate, monthGrid, yearMonthOf } from '../../core/time/calendarGrid'
 import { addDaysToLocalDate, startOfWeek } from '../../core/time/dates'
 import { formatMonthDay, formatMonthYear } from '../../core/time/format'
 import { useAppSnapshot, useToday } from '../../state/hooks'
@@ -9,6 +10,7 @@ import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { DateNavigator } from '../event-card'
 import { usePreview } from '../event-preview'
 import { ViewOptionsToggle } from '../view-options'
+import { FilterPanel } from '../filters'
 import { DayListView } from './components/DayListView'
 import { MonthView } from './components/MonthView'
 
@@ -40,7 +42,10 @@ export function CalendarPage() {
   const requested = params.get('date')
   const date: LocalDate = requested !== null && isValidLocalDate(requested) ? requested : today
   const weekStartsOn = snapshot.preferences.weekStartsOn
-  const go = (nextView: View, nextDate: LocalDate) => void navigate(`/calendar/${nextView}?date=${nextDate}`)
+  const go = (nextView: View, nextDate: LocalDate) => {
+    if (nextView === view && nextDate !== date) markSlide(slideBetween(date, nextDate))
+    void navigate(`/calendar/${nextView}?date=${nextDate}`)
+  }
 
   const { year, month } = yearMonthOf(date)
   const weekStart = startOfWeek(date, weekStartsOn)
@@ -98,6 +103,7 @@ export function CalendarPage() {
           }}
           actions={<ViewOptionsToggle />}
         />
+        <FilterPanel {...(view === 'month' && { weekKeys: monthGrid(year, month, weekStartsOn).flatMap((row) => (row[0] ? [row[0]] : [])) })} />
       </div>
       {view === 'month' && <MonthView snapshot={snapshot} year={year} month={month} today={today} onOpen={preview.open} />}
       {view === 'week' && <DayListView snapshot={snapshot} start={weekStart} days={7} showEmptyDays onOpen={preview.open} />}

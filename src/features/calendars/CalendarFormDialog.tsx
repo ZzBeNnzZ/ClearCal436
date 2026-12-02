@@ -6,7 +6,6 @@ import { Button } from '../../shared/ui/Button'
 import { Dialog } from '../../shared/ui/Dialog'
 import { Field } from '../../shared/ui/Field'
 import { CalendarLabel } from './CalendarLabel'
-import { effectiveCategories } from '../../core/appearance/palettes'
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-line-control bg-card px-3'
 
@@ -33,7 +32,7 @@ export function CalendarFormDialog({
   const [values, setValues] = useState(initial)
   const [error, setError] = useState<string | null>(null)
   const previewId = useId()
-  const category = effectiveCategories(snapshot).find((c) => c.id === values.categoryId)
+  const category = snapshot.categories.find((c) => c.id === values.categoryId)
 
   async function submit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()

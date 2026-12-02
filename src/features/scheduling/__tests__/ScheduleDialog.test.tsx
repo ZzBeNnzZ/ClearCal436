@@ -180,7 +180,7 @@ describe('FR-013 Reorganize', () => {
   })
 })
 
-describe('FR-011 AT-36 partial results and empty results', () => {
+describe('FR-011 AT-38 partial results and empty results', () => {
   it('labels partial schedules and states that the shortfall is proven', async () => {
     const s = withItems(baseSnapshot(), { tasks: [task('Alpha', 240, [win('09:00', '13:00')]), task('Beta', 240, [win('09:00', '13:00')])] })
     const { user } = renderApp({ repository: repositoryWith(s), route: '/tasks', scheduler: inProcess })

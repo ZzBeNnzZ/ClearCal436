@@ -5,8 +5,8 @@ import { ViewOptionsContent } from './ViewOptionsContent'
 import { VIEW_OPTIONS_PANEL_ID } from './layout'
 
 /**
- * Desktop right rail (FR-014, SPEC §2.1). Renders only while it is visible; the shell's shared right column shows
- * either this or the event details, never both. Narrow screens use the dialog owned by the provider instead.
+ * Desktop right rail (FR-014, SPEC §2.1). Renders only while it is visible. Narrow screens use the dialog owned by the
+ * provider instead.
  */
 export function ViewOptionsPanel() {
   const { visible, collapse, consumeFocusRequest } = useViewOptions()

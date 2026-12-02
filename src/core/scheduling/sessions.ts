@@ -1,7 +1,7 @@
 import { SCHEDULING } from './constants'
 
 /**
- * Session distributions for one task (SPEC §4.2, ADR-041, ADR-044). A plan is a list of session lengths in whole
+ * Session distributions for one task (SPEC §4.2, ADR-070, ADR-073). A plan is a list of session lengths in whole
  * minutes that sum to the need exactly. Start times stay on the 15-minute grid, but lengths are NOT restricted to
  * multiples of 15: any whole-minute length within the task's minimum and maximum may be proposed.
  *

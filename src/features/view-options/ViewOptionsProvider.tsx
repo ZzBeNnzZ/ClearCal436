@@ -7,7 +7,6 @@ import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { useAppSnapshot, useCommands } from '../../state/hooks'
 import { describeFailure } from '../../state/messages'
 import { selectViewOptionsExpanded } from '../../state/selectors'
-import { usePreview } from '../event-preview'
 import { VIEW_OPTIONS_RAIL_QUERY } from './layout'
 import { ViewOptionsContent } from './ViewOptionsContent'
 import { ViewOptionsContext, type ViewOptionsApi } from './viewOptionsContext'
@@ -17,14 +16,13 @@ function routeHasViewOptions(handle: unknown): boolean {
 }
 
 /**
- * Owns the View options state. The expanded/collapsed choice is a persisted display preference; whether event
- * details currently cover the rail is session state, so opening details never overwrites the preference.
+ * Owns the View options state. The expanded/collapsed choice is a persisted display preference. Event details open in
+ * a centered dialog (ADR-044), so they never take the rail's place.
  */
 export function ViewOptionsProvider({ children }: { children: ReactNode }) {
   const snapshot = useAppSnapshot()
   const { run } = useCommands()
   const announce = useAnnounce()
-  const preview = usePreview()
   const available = useMatches().some((match) => routeHasViewOptions(match.handle))
   const railWide = useMediaQuery(VIEW_OPTIONS_RAIL_QUERY)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -32,8 +30,7 @@ export function ViewOptionsProvider({ children }: { children: ReactNode }) {
   const focusRequest = useRef(false)
 
   const expanded = selectViewOptionsExpanded(snapshot)
-  const detailsOpen = preview.current !== null
-  const visible = available && railWide && expanded && !detailsOpen
+  const visible = available && railWide && expanded
 
   const persist = useCallback(
     async (next: boolean) => {
@@ -50,16 +47,9 @@ export function ViewOptionsProvider({ children }: { children: ReactNode }) {
       setDialogOpen(true)
       return
     }
-    if (detailsOpen) {
-      // Bring the rail back in place of the details; the details close without changing any preference.
-      focusRequest.current = true
-      preview.close()
-      if (!expanded) void persist(true)
-      return
-    }
     if (!expanded) focusRequest.current = true
     void persist(!expanded)
-  }, [railWide, detailsOpen, expanded, preview, persist])
+  }, [railWide, expanded, persist])
 
   const collapse = useCallback(() => {
     void persist(false).then((saved) => {

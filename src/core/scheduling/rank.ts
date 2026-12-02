@@ -4,7 +4,7 @@ import { analyzeCandidate, scoreTier, type Analyzed } from './scoring'
 import type { GeneratedCandidate, ObjectiveId, ScoredCandidate, SchedulingContext, SelectedCandidate, SelectionReason } from './types'
 
 /**
- * Ranking and selection (ADR-043, ADR-044).
+ * Ranking and selection (ADR-072, ADR-073).
  *  1. Candidates the acceptance check refuses are dropped first (the independent validator plugs in here in a later
  *     step), so an invalid top candidate can never block a valid lower one. Scores are normalized afterwards.
  *  2. Complete candidates always outrank partial ones. When any complete candidate remains, only complete ones are

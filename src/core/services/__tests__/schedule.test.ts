@@ -198,7 +198,7 @@ describe('FR-013 confirmation revalidates against the current state and clock', 
   })
 })
 
-describe('ADR-042 the study fixture schedules end to end', () => {
+describe('ADR-071 the study fixture schedules end to end', () => {
   it('proposes, confirms and leaves a conflict-free calendar, whenever the prototype is opened', () => {
     for (const iso of ['2026-11-30T15:00:00.000Z', '2026-12-02T15:00:00.000Z', '2027-05-12T16:00:00.000Z']) {
       const now = new Date(iso)

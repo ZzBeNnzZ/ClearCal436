@@ -111,7 +111,7 @@ describe('FR-012 session bounds in the context', () => {
   })
 })
 
-describe('FR-013 / AT-35 Reorganize mode: preserved versus movable blocks', () => {
+describe('FR-013 / AT-37 Reorganize mode: preserved versus movable blocks', () => {
   // 09:05 rounds up to 09:15, so a block starting 09:07 is "about to start" and stays put.
   const NOW = clock('2026-12-02', '09:05')
   const s = withItems(baseSnapshot(), {
@@ -245,7 +245,7 @@ describe('SPEC §4.2 busy time: hidden calendars, free events, all-day events, r
   })
 })
 
-describe('AT-38 recurrence truncation never silently omits busy time', () => {
+describe('AT-40 recurrence truncation never silently omits busy time', () => {
   it('returns an error naming the event and produces no context', () => {
     const daily = makeEvent('daily', { start: at('2026-12-02', '10:00'), end: at('2026-12-02', '11:00'), recurrence: { frequency: 'daily', interval: 1 } })
     const s = withItems(baseSnapshot(), { tasks: [makeTask('t', { deadline: at('2026-12-31', '17:00') })], events: [daily] })
@@ -262,7 +262,7 @@ describe('AT-38 recurrence truncation never silently omits busy time', () => {
   })
 })
 
-describe('AT-38 horizon', () => {
+describe('AT-40 horizon', () => {
   it('ends at the latest eligible deadline when that is sooner than 182 days', () => {
     const s = withItems(baseSnapshot(), { tasks: [makeTask('a', { deadline: at('2026-12-03', '10:00') }), makeTask('b', { deadline: at('2026-12-10', '10:00') })] })
     const c = build(s, NOW)

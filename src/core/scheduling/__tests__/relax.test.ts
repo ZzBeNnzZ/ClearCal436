@@ -187,7 +187,7 @@ describe('FR-012 session constraints use minute-exact conditions, not the 15-min
   })
 })
 
-describe('AT-37 exact minutes and off-grid availability', () => {
+describe('AT-39 exact minutes and off-grid availability', () => {
   const free = (id: string, minutes: number, over = {}) =>
     withItems(baseSnapshot(), {
       tasks: [wedTask(id, minutes, [wed('10:00', '11:00')], over)],
@@ -301,7 +301,7 @@ describe('SPEC §4.2 hidden commitments, expired deadlines and horizon', () => {
   })
 })
 
-describe('AT-36 diagnostics separate proven facts from heuristic explanations', () => {
+describe('AT-38 diagnostics separate proven facts from heuristic explanations', () => {
   it('flags tight supply as a heuristic only, never as a proof', () => {
     const a = analyze(withItems(baseSnapshot(), { tasks: [wedTask('t', 180, [wed('09:00', '12:20')], { allowSplit: true })] }))
     const tight = diags(a, 'tight-supply')
@@ -322,7 +322,7 @@ describe('AT-36 diagnostics separate proven facts from heuristic explanations', 
   })
 })
 
-describe('AT-38 determinism, scale and statistics', () => {
+describe('AT-40 determinism, scale and statistics', () => {
   it('is deterministic and independent of the order tasks are stored in', () => {
     const s = withItems(baseSnapshot(), { tasks: [wedTask('a', 240, [wed('09:00', '13:00')]), wedTask('b', 240, [wed('09:00', '13:00')]), wedTask('c', 60, [wed('15:00', '17:00')])] })
     const reversed = { ...s, flexibleTasks: [...s.flexibleTasks].reverse() }

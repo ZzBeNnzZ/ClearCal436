@@ -21,7 +21,7 @@ export function h1(page: Page, name: string): Locator {
 export const SAMPLE_NOW = new Date('2026-12-02T15:00:00.000Z')
 
 /**
- * The sample week is anchored on the first Monday on or after the day it is loaded (ADR-042). The study scenario starts
+ * The sample week is anchored on the first Monday on or after the day it is loaded (ADR-071). The study scenario starts
  * on Monday 2026-11-30, so it is loaded with the clock there and the clock then moves to `now`.
  */
 const SAMPLE_LOAD_TIME = new Date('2026-11-30T15:00:00.000Z')

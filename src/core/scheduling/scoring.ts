@@ -7,7 +7,7 @@ import { overlapMs } from './occupancy'
 import type { CandidateMetrics, DayLoad, GeneratedCandidate, RawScores, ScheduleMode, ScoreComponents, ScoredCandidate, SchedulingContext, TaskCompletion } from './types'
 
 /**
- * Scoring (ADR-043, ADR-044). Everything here reads a candidate and the context and nothing else: it never validates,
+ * Scoring (ADR-072, ADR-073). Everything here reads a candidate and the context and nothing else: it never validates,
  * never rejects, and never claims feasibility. A candidate with a rule violation is scored like any other; the
  * independent validator (a later step) decides validity before selection.
  *

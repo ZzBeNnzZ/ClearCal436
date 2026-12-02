@@ -4,7 +4,7 @@ import { useViewOptions } from './useViewOptions'
 
 /**
  * Control for View options, placed in the date navigation row. The label and icon follow what the button will do:
- * "Hide view options" while the rail is visible, otherwise "View options" (also while event details cover the rail).
+ * "Hide view options" while the rail is visible, otherwise "View options".
  * `aria-expanded` is kept as well. The label is exactly the visible text (WCAG 2.5.3).
  */
 export function ViewOptionsToggle() {

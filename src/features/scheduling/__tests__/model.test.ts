@@ -95,7 +95,7 @@ describe('FR-011 describing candidates', () => {
   })
 })
 
-describe('FR-011 AT-36 outcome messages keep proof and search exhaustion apart', () => {
+describe('FR-011 AT-38 outcome messages keep proof and search exhaustion apart', () => {
   it('says proven only when the analysis proved it, and otherwise says nothing was proven', () => {
     const proven = propose(withItems(baseSnapshot(), { tasks: [task('big', 240, [win('09:00', '11:00')])] }))
     expect(proven.candidates).toEqual([])

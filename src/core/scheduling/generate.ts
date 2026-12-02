@@ -113,7 +113,7 @@ export function outstandingExcluded(excluded: readonly ExcludedTask[], s?: AppSn
 }
 
 /**
- * Bounded, deterministic candidate generation (ADR-040). Several strategies and two task orderings each run an
+ * Bounded, deterministic candidate generation (ADR-069). Several strategies and two task orderings each run an
  * iterative limited-discrepancy search; budgets are node counts. Candidates are raw and unscored: nothing here ranks
  * them, proves feasibility, or validates them, so `claims.feasibleFound` is always false.
  */

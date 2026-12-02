@@ -16,29 +16,123 @@
   --focus-ring: #1748AB;
   --danger: #B42318;
   --success: #137333;
+  --focus-width: 2px;
+  --cat-lift: 0%;
+  --backdrop: rgb(36 36 55 / 0.45);
   color-scheme: light;
 }
 
-/* Dark appearance. <html data-scheme="dark"> is set from the appearance preference (ADR-048). */
-:root[data-scheme='dark'] {
-  --surface-page: #12131C;
-  --surface-card: #1B1D2B;
-  --surface-muted: #262939;
-  --text-primary: #ECEDF4;
-  --text-muted: #B7BBCF;
-  --accent: #A99BF5;
-  --accent-hover: #BFB4F8;
-  --accent-soft: #2D2954;
-  --on-accent: #12112A;
-  --border: #363A52;
-  --border-control: #8A90AB;
-  --focus-ring: #8CB4FF;
-  --danger: #FF8F85;
-  --success: #6FD39A;
+/* Palette presets (FR-017): the whole app changes, not only category colors. Set on <html> by ThemeSync.
+   Must stay above the high contrast block so high contrast always wins. */
+[data-palette='colorblind'] {
+  --surface-page: #F7F8FA;
+  --surface-card: #FFFFFF;
+  --surface-muted: #ECEFF3;
+  --text-primary: #1F2430;
+  --text-muted: #4A5160;
+  --accent: #0F5FA6;
+  --accent-hover: #0B4A83;
+  --accent-soft: #E3EEF8;
+  --on-accent: #FFFFFF;
+  --border: #D3D8E0;
+  --border-control: #6F7785;
+  --focus-ring: #A14A00;
+  --danger: #A8281C;
+  --success: #00664E;
+}
+
+[data-palette='muted'] {
+  --surface-page: #F5F4F1;
+  --surface-card: #FFFFFF;
+  --surface-muted: #EBEAE5;
+  --text-primary: #2D2F36;
+  --text-muted: #555964;
+  --accent: #4A6585;
+  --accent-hover: #3B5270;
+  --accent-soft: #E7ECF1;
+  --on-accent: #FFFFFF;
+  --border: #D9D8D2;
+  --border-control: #7B7F86;
+  --focus-ring: #2F5D8A;
+  --danger: #A8332A;
+  --success: #2F6B4A;
+}
+
+[data-palette='high-contrast'] {
+  --surface-page: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-muted: #F0F0F0;
+  --text-primary: #000000;
+  --text-muted: #262626;
+  --accent: #12326B;
+  --accent-hover: #0A2150;
+  --accent-soft: #E8EDF7;
+  --on-accent: #FFFFFF;
+  --border: #8A8A8A;
+  --border-control: #404040;
+  --focus-ring: #0000C8;
+  --danger: #8A0000;
+  --success: #00560F;
+}
+
+/* Dark mode (FR-024), set as data-scheme on <html> by ThemeSync. Never set together with high contrast. --cat-lift mixes
+   white into category colors (see categoryInk) so they stay visible on dark cards. */
+[data-scheme='dark'] {
+  --surface-page: #14151F;
+  --surface-card: #1E2030;
+  --surface-muted: #272A3D;
+  --text-primary: #ECEDF5;
+  --text-muted: #B4B8CC;
+  --accent: #A99BF2;
+  --accent-hover: #C0B6F6;
+  --accent-soft: #2E2A55;
+  --on-accent: #14151F;
+  --border: #34374A;
+  --border-control: #8A8FA8;
+  --focus-ring: #8FB4FF;
+  --danger: #FF8A80;
+  --success: #6FD08C;
+  --cat-lift: 55%;
+  --backdrop: rgb(0 0 0 / 0.65);
   color-scheme: dark;
 }
-/* High contrast, independent of the appearance: <html data-contrast="high"> (FR-018). */
-:root[data-contrast='high'] {
+
+[data-scheme='dark'][data-palette='colorblind'] {
+  --surface-page: #12161C;
+  --surface-card: #1C222B;
+  --surface-muted: #252C37;
+  --text-primary: #E8ECF2;
+  --text-muted: #AEB6C4;
+  --accent: #6AB0F3;
+  --accent-hover: #8CC4F7;
+  --accent-soft: #1C3550;
+  --on-accent: #12161C;
+  --border: #2E3642;
+  --border-control: #7F8A9B;
+  --focus-ring: #FFB454;
+  --danger: #FF8F85;
+  --success: #5FD0A8;
+}
+
+[data-scheme='dark'][data-palette='muted'] {
+  --surface-page: #19191B;
+  --surface-card: #232326;
+  --surface-muted: #2C2C30;
+  --text-primary: #E6E6E8;
+  --text-muted: #B0B0B6;
+  --accent: #94B3D6;
+  --accent-hover: #AECAE6;
+  --accent-soft: #28323E;
+  --on-accent: #19191B;
+  --border: #36363B;
+  --border-control: #86868E;
+  --focus-ring: #8DB4E0;
+  --danger: #F0948A;
+  --success: #8CCBA0;
+}
+
+/* High contrast theme (FR-018), set on <html> by ThemeSync. */
+[data-theme='high-contrast'] {
   --surface-page: #FFFFFF;
   --surface-card: #FFFFFF;
   --surface-muted: #FFFFFF;
@@ -53,21 +147,7 @@
   --focus-ring: #0000EE;
   --danger: #8A0000;
   --success: #00560F;
-}
-
-:root[data-scheme='dark'][data-contrast='high'] {
-  --surface-page: #000000;
-  --surface-card: #000000;
-  --surface-muted: #000000;
-  --text-primary: #FFFFFF;
-  --text-muted: #F2F2F2;
-  --accent: #C4B8FF;
-  --accent-hover: #DAD2FF;
-  --accent-soft: #000000;
-  --on-accent: #000000;
-  --border: #FFFFFF;
-  --border-control: #FFFFFF;
-  --focus-ring: #FFFF4D;
-  --danger: #FFA8A0;
-  --success: #8CFFB0;
+  --focus-width: 3px;
+  --cat-lift: 0%;
+  --backdrop: rgb(0 0 0 / 0.7);
 }

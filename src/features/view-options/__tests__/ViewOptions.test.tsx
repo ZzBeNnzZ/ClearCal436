@@ -40,12 +40,12 @@ describe('FR-014 information density lives in the View options panel', () => {
     const { repository, storage } = await storageRepository()
     const { user, unmount } = renderApp({ repository, route: MONDAY })
     await ready()
-    expect(screen.queryByText('Fixed event')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryByText('Fixed event')).not.toBeInTheDocument()
     await user.click(within(panel()).getByRole('radio', { name: 'Detailed' }))
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('Information density set to Detailed')
     })
-    expect(screen.getAllByText('Fixed event').length).toBeGreaterThan(0)
+    expect(within(screen.getByRole('main')).getAllByText('Fixed event').length).toBeGreaterThan(0)
     unmount()
     renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' }), route: MONDAY })
     await ready()
@@ -103,23 +103,6 @@ describe('FR-019 expanding and collapsing the panel', () => {
     expect(toggle()).not.toHaveTextContent('Hide')
     expect(iconOf(toggle())).toContain('panel-right-open')
     expect(toggle()).toHaveFocus()
-  })
-
-  it('shows "View options" with the expand icon while event details are displayed, even if the preference is expanded', async () => {
-    const repository = await demoRepository()
-    const { user } = renderApp({ repository, route: MONDAY })
-    await ready()
-    expect((await repository.load())?.preferences.viewOptionsExpanded).toBe(true)
-    await user.click(screen.getByRole('button', { name: /Class 1, 2/ }))
-    await screen.findByRole('complementary', { name: 'Event details' })
-    expect(toggle()).toHaveAccessibleName('View options')
-    expect(iconOf(toggle())).toContain('panel-right-open')
-    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
-    await user.click(within(screen.getByRole('complementary', { name: 'Event details' })).getByRole('button', { name: 'Close event details' }))
-    await waitFor(() => {
-      expect(toggle()).toHaveAccessibleName('Hide view options')
-    })
-    expect(iconOf(toggle())).toContain('panel-right-close')
   })
 
   it('keeps the plain "View options" label on narrow screens, where the toggle opens a dialog', async () => {
@@ -214,39 +197,24 @@ describe('FR-019 expanding and collapsing the panel', () => {
   })
 })
 
-describe('shared right column: View options and event details are mutually exclusive', () => {
-  it('replaces View options with event details and restores it when the details close', async () => {
+describe('event details open in a centered dialog (main ADR-044) and leave the View options rail alone', () => {
+  it('keeps the rail and its state while details are open, and selecting an event writes nothing', async () => {
     const repository = await demoRepository()
     const before = await repository.load()
     const { user } = renderApp({ repository, route: MONDAY })
     await ready()
     await user.click(screen.getByRole('button', { name: /Class 1, 2/ }))
-    const details = await screen.findByRole('complementary', { name: 'Event details' })
-    expect(screen.queryByRole('complementary', { name: 'View options' })).not.toBeInTheDocument()
-    await user.click(within(details).getByRole('button', { name: 'Close event details' }))
+    const details = await screen.findByRole('dialog', { name: 'Class 1, 2' })
+    expect(panel()).toBeInTheDocument()
+    expect(toggle()).toHaveAccessibleName('Hide view options')
+    await user.keyboard('{Escape}')
     await waitFor(() => {
-      expect(screen.queryByRole('complementary', { name: 'Event details' })).not.toBeInTheDocument()
+      expect(details).not.toBeInTheDocument()
     })
     expect(panel()).toBeInTheDocument()
-    // Selecting an event never writes the preference.
     expect(await repository.load()).toEqual(before)
   })
-
-  it('lets the toggle bring View options back in place of the details', async () => {
-    const { user } = renderApp({ repository: await demoRepository(), route: MONDAY })
-    await ready()
-    await user.click(screen.getByRole('button', { name: /Class 1, 2/ }))
-    await screen.findByRole('complementary', { name: 'Event details' })
-    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
-    await user.click(toggle())
-    await waitFor(() => {
-      expect(within(panel()).getByRole('heading', { level: 2, name: 'View options' })).toHaveFocus()
-    })
-    expect(screen.queryByRole('complementary', { name: 'Event details' })).not.toBeInTheDocument()
-    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
-  })
-
-  it('keeps a collapsed panel collapsed after the details close, so the main content gets the full width', async () => {
+  it('keeps a collapsed rail collapsed while details open and close', async () => {
     const repository = await demoRepository()
     const { user } = renderApp({ repository, route: MONDAY })
     await ready()
@@ -256,18 +224,15 @@ describe('shared right column: View options and event details are mutually exclu
     })
     const saved = await repository.load()
     await user.click(screen.getByRole('button', { name: /Class 1, 2/ }))
-    const details = await screen.findByRole('complementary', { name: 'Event details' })
-    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
-    await user.click(within(details).getByRole('button', { name: 'Close event details' }))
+    await screen.findByRole('dialog', { name: 'Class 1, 2' })
+    await user.keyboard('{Escape}')
     await waitFor(() => {
-      expect(screen.queryByRole('complementary', { name: 'Event details' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
-    expect((await repository.load())?.preferences.viewOptionsExpanded).toBe(false)
+    expect(screen.queryByRole('complementary', { name: 'View options' })).not.toBeInTheDocument()
     expect(await repository.load()).toEqual(saved)
   })
 })
-
 describe('narrow screens use the modal dialog pattern', () => {
   it('opens View options in a dialog, applies density, closes with Escape and returns focus to the toggle', async () => {
     setViewportNarrow(true)
@@ -295,7 +260,7 @@ describe('narrow screens use the modal dialog pattern', () => {
 describe('FR-022 undo stays correct while view options change', () => {
   async function deleteClubMeeting(user: ReturnType<typeof renderApp>['user']) {
     await user.click(screen.getByRole('button', { name: /Club Meeting/ }))
-    const details = await screen.findByRole('complementary', { name: 'Event details' })
+    const details = await screen.findByRole('dialog', { name: 'Club Meeting' })
     await user.click(within(details).getByRole('button', { name: /^Delete$/ }))
     const confirm = await screen.findByRole('alertdialog', { name: 'Delete Club Meeting?' })
     await user.click(within(confirm).getByRole('button', { name: /^Delete$/ }))

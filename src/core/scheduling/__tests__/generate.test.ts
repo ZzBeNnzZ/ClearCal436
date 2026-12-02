@@ -142,7 +142,7 @@ describe('FR-011 backtracking and constraint-driven ordering', () => {
   })
 })
 
-describe('AT-37 exact durations and session bounds', () => {
+describe('AT-39 exact durations and session bounds', () => {
   it('keeps exact durations that are not multiples of 15, with off-grid end times and grid-aligned next starts', () => {
     const s = withItems(baseSnapshot(), {
       tasks: [wedTask('a', 50, [wed('10:00', '12:00')]), wedTask('b', 40, [wed('10:00', '12:00')])],
@@ -231,7 +231,7 @@ describe('AT-37 exact durations and session bounds', () => {
   })
 })
 
-describe('AT-36 partial candidates', () => {
+describe('AT-38 partial candidates', () => {
   it('returns partial candidates with unscheduled work when two non-splittable tasks cannot both fit', () => {
     const s = withItems(baseSnapshot(), { tasks: [wedTask('a', 240, [wed('09:00', '13:00')]), wedTask('b', 240, [wed('09:00', '13:00')])] })
     const r = gen(s)
@@ -357,7 +357,7 @@ describe('FR-013 Keep versus Reorganize', () => {
   })
 })
 
-describe('AT-35 existing non-splittable tasks with several manual blocks', () => {
+describe('AT-37 existing non-splittable tasks with several manual blocks', () => {
   const s = () =>
     withItems(baseSnapshot(), {
       tasks: [wedTask('t', 120, [wed('09:00', '12:00')]), wedTask('c', 60, [wed('09:00', '12:00')])],
@@ -447,7 +447,7 @@ describe('SPEC §4.2 hidden calendars, recurrence, horizon and expired tasks', (
   })
 })
 
-describe('AT-38 search budgets, determinism and trivial workloads', () => {
+describe('AT-40 search budgets, determinism and trivial workloads', () => {
   const crowded = () => withItems(baseSnapshot(), { tasks: Array.from({ length: 12 }, (_, i) => wedTask(`t${String(i).padStart(2, '0')}`, 60, [wed('09:00', '17:00')])) })
 
   it('reports per-run budget exhaustion accurately and still returns only valid candidates', () => {

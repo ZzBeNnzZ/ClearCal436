@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { h1, loadExampleData, loadSampleWeek } from './helpers'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -24,6 +24,7 @@ for (const [path, title] of [
   ['/tasks', 'Tasks'],
   ['/focus', 'Focus Mode'],
   ['/settings', 'Settings'],
+  ['/accessibility', 'Accessibility'],
   ['/missing-page', 'Page not found'],
 ] as const) {
   test(`AT-26: ${path} (${title}) has no axe violations`, async ({ page }) => {
@@ -45,7 +46,7 @@ test('AT-26: open confirm dialog has no axe violations', async ({ page }) => {
 test('AT-33 / A11Y-011: interactive targets are at least 24×24 px at mobile width', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await loadSampleWeek(page)
-  for (const path of ['/today', '/settings']) {
+  for (const path of ['/today', '/calendar/month', '/calendar/week', '/calendar/agenda', '/tasks?show=all', '/focus', '/settings', '/accessibility']) {
     await page.goto(path)
     const tooSmall = await page.evaluate(() => {
       const targets = [...document.querySelectorAll<HTMLElement>('button, a[href], label:has(input[type="radio"]), input:not([type="radio"]), select')]
@@ -59,20 +60,23 @@ test('AT-33 / A11Y-011: interactive targets are at least 24×24 px at mobile wid
   }
 })
 
-test('A11Y-009: reduced motion turns off transitions', async ({ page }) => {
+test('A11Y-009: the device reduced-motion setting replaces slides with fades', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await loadSampleWeek(page)
-  const duration = await page.getByRole('link', { name: 'Calendar' }).evaluate((el) => getComputedStyle(el).transitionDuration)
-  expect(['0s', '1e-05s']).toContain(duration)
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+  const card = page.locator('.event-card').first()
+  await expect(card).toBeVisible()
+  expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('fade-in')
+  expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe('none')
 })
 
 test('AT-26: Phase 1 dialogs and panels have no axe violations', async ({ page }) => {
   await loadExampleData(page)
   await expectNoAxeViolations(page, 'Today with example data')
   await page.getByRole('button', { name: /Team standup/ }).first().click()
-  await expect(page.getByRole('complementary', { name: 'Event details' })).toBeVisible()
-  await expectNoAxeViolations(page, 'Event details panel')
-  await page.getByRole('complementary', { name: 'Event details' }).getByRole('button', { name: 'Edit' }).click()
+  await expect(page.getByRole('dialog', { name: /Team standup/ })).toBeVisible()
+  await expectNoAxeViolations(page, 'Event details dialog')
+  await page.getByRole('dialog', { name: /Team standup/ }).getByRole('button', { name: 'Edit' }).click()
   await expect(page.getByRole('dialog', { name: 'Edit event' })).toBeVisible()
   await expectNoAxeViolations(page, 'Edit event dialog')
   await page.keyboard.press('Escape')

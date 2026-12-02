@@ -47,7 +47,7 @@ export function SettingsPage() {
           <h2 id="accessibility-link-heading" className="mb-2 text-xl font-semibold">
             Accessibility
           </h2>
-          <p className="mb-3">Appearance, high contrast and category colors have their own page.</p>
+          <p className="mb-3">Density, appearance, high contrast, reduced motion, colors and categories have their own page.</p>
           <Link to="/accessibility" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-4 font-medium text-ink hover:bg-muted-surface">
             <Accessibility aria-hidden="true" size={20} />
             Open Accessibility

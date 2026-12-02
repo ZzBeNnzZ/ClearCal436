@@ -2,7 +2,7 @@ import { buildDemoSnapshot } from '../../../data/fixtures/demoSchedule'
 import type { AppSnapshot } from '../../model/types'
 import { deleteCalendar } from '../calendars'
 import type { SnapshotCommand } from '../command'
-import { completeTask, createTask, deleteTask, emptyTaskDraft, reopenTask, taskDraftFrom, updateTask, validateTaskDraft } from '../tasks'
+import { allowTaskSplit, completeTask, createTask, deleteTask, emptyTaskDraft, reopenTask, taskDraftFrom, updateTask, validateTaskDraft } from '../tasks'
 
 const demo = buildDemoSnapshot()
 const ctx = { id: 'task-new', now: '2026-12-02T15:00:00.000Z', timeZone: 'America/Chicago' }
@@ -81,5 +81,18 @@ describe('AT-08 flexible tasks', () => {
     const removed = apply(deleteCalendar(d.calendarId, { kind: 'delete-items' }), s)
     expect(removed.taskBlocks).toEqual([])
     expect(removed.flexibleTasks.some((task) => task.id === ctx.id)).toBe(false)
+  })
+})
+
+describe('AT-13 allow splitting from a no-plan explanation', () => {
+  it('turns on splitting without touching other fields or blocks', () => {
+    const s = buildDemoSnapshot()
+    s.taskBlocks.push({ id: 'b1', taskId: 'demo-task-study', start: '2026-11-30T17:00:00.000Z', end: '2026-11-30T18:00:00.000Z' })
+    const result = allowTaskSplit('demo-task-study', '2026-11-30T12:00:00.000Z')(s)
+    if (!result.ok) throw new Error('expected ok')
+    const task = result.value.flexibleTasks.find((t) => t.id === 'demo-task-study')
+    expect(task).toMatchObject({ allowSplit: true, durationMinutes: 180, updatedAt: '2026-11-30T12:00:00.000Z' })
+    expect(result.value.taskBlocks).toEqual(s.taskBlocks)
+    expect(allowTaskSplit('missing', '2026-11-30T12:00:00.000Z')(s).ok).toBe(false)
   })
 })

@@ -98,7 +98,7 @@ describe('AT-09 task blocks in the agenda', () => {
   })
 })
 
-describe('AT-38 expandAgenda reports truncated events', () => {
+describe('AT-40 expandAgenda reports truncated events', () => {
   it('returns the same items as agendaItems plus the truncated event ids', async () => {
     const { makeEvent, at, baseSnapshot, withItems } = await import('../../../test/builders')
     const { agendaItems, expandAgenda } = await import('../items')

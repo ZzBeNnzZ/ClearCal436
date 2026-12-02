@@ -1,6 +1,6 @@
 import { GRID_MS, SCHEDULING } from '../constants'
 
-describe('AT-38 centralized, documented scheduling constants', () => {
+describe('AT-40 centralized, documented scheduling constants', () => {
   it('defines the approved grid, horizon, session defaults and task cap', () => {
     expect(SCHEDULING.gridMinutes).toBe(15)
     expect(GRID_MS).toBe(15 * 60_000)

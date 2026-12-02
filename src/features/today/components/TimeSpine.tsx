@@ -1,8 +1,7 @@
 import { buildDayAgenda, type AgendaItem } from '../../../core/agenda/agenda'
 import type { AppSnapshot, LocalDate } from '../../../core/model/types'
 import { formatDayHeading, formatTime, formatTimeRange } from '../../../core/time/format'
-import { EventCard } from '../../event-card'
-import { effectiveCategories } from '../../../core/appearance/palettes'
+import { EventCard, useCardProps } from '../../event-card'
 
 type Row = { kind: 'item'; at: number; item: AgendaItem } | { kind: 'gap'; at: number; start: string; end: string } | { kind: 'now'; at: number }
 
@@ -29,12 +28,12 @@ export function TimeSpine({
   const day = buildDayAgenda(snapshot, date)
   const rows: Row[] = [
     ...day.timed.map((item): Row => ({ kind: 'item', at: Date.parse(item.start), item })),
-    ...day.freeGaps.map((g): Row => ({ kind: 'gap', at: Date.parse(g.start), start: g.start, end: g.end })),
+    // Focus Mode hides free-time rows to reduce clutter (FR-021); free time itself is unchanged.
+    ...(snapshot.preferences.focusMode ? [] : day.freeGaps.map((g): Row => ({ kind: 'gap', at: Date.parse(g.start), start: g.start, end: g.end }))),
     ...(isToday ? [{ kind: 'now' as const, at: now.getTime() }] : []),
   ].sort((a, b) => a.at - b.at || ORDER[a.kind] - ORDER[b.kind])
 
-  const calendarName = (id: string) => snapshot.calendars.find((c) => c.id === id)?.name ?? 'Unknown'
-  const category = (id: string) => effectiveCategories(snapshot).find((c) => c.id === id)
+  const card = useCardProps(onOpen)
 
   return (
     <ol aria-label={`Schedule for ${formatDayHeading(date)}`} className="relative flex flex-col gap-2 border-l-2 border-line pl-4 sm:ml-20">
@@ -59,14 +58,7 @@ export function TimeSpine({
             <time aria-hidden="true" dateTime={row.item.start} className="absolute top-2 -left-24 hidden w-16 text-right text-sm text-ink-muted tabular-nums sm:block">
               {formatTime(row.item.start, zone)}
             </time>
-            <EventCard
-              item={row.item}
-              category={category(row.item.categoryId)}
-              calendarName={calendarName(row.item.calendarId)}
-              density={snapshot.preferences.density}
-              timeZone={zone}
-              onOpen={onOpen}
-            />
+            <EventCard {...card(row.item)} />
           </li>
         )
       })}

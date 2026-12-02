@@ -83,7 +83,7 @@ function ToastItem({ toast, onDismiss }: { toast: ActiveToast; onDismiss: () => 
   return (
     <div
       ref={container}
-      className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-line-control bg-ink px-4 py-3 text-page sm:w-auto"
+      className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-line-control bg-ink px-4 py-3 text-page sm:w-auto"
     >
       <p className="flex-1">{toast.message}</p>
       {toast.actionLabel && toast.onAction && (

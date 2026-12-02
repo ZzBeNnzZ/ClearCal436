@@ -2,7 +2,7 @@ import { buildWorkload, WORKLOAD_NOW } from './workloads'
 import { generateCandidatesFor } from '../generate'
 import { SCHEDULING } from '../constants'
 
-describe('AT-38 node caps hold on larger, overloaded workloads (benchmark sizes run only on request)', () => {
+describe('AT-40 node caps hold on larger, overloaded workloads (benchmark sizes run only on request)', () => {
   it.each([
     ['overloaded', 20],
     ['adversarial', 40],

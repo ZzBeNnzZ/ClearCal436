@@ -5,7 +5,6 @@ import { alignUp } from '../../core/scheduling/grid'
 import type { DiagnosticCode, GeneratedCandidate, ProposalResult, SelectedCandidate, SelectionReason } from '../../core/scheduling/types'
 import { addDaysToLocalDate, instantFromLocal, localDateOf } from '../../core/time/dates'
 import { formatShortDate, formatTime } from '../../core/time/format'
-import { effectiveCategories } from '../../core/appearance/palettes'
 
 // ---- What can be scheduled (reuses the task status and progress calculations) ----
 
@@ -219,7 +218,7 @@ export function buildPreview(s: AppSnapshot, candidate: GeneratedCandidate, now:
   const zone = s.preferences.timeZone
   const nowRounded = alignUp(now.getTime())
   const tasks = new Map(s.flexibleTasks.map((t) => [t.id, t]))
-  const colorOf = (taskId: Id) => effectiveCategories(s).find((c) => c.id === tasks.get(taskId)?.categoryId)?.color ?? null
+  const colorOf = (taskId: Id) => s.categories.find((c) => c.id === tasks.get(taskId)?.categoryId)?.color ?? null
   const counts = { added: 0, kept: 0, moved: 0, replaced: 0 }
   const rows: PreviewRow[] = []
   const replacedIds = new Set<Id>()
@@ -265,7 +264,7 @@ export function buildPreview(s: AppSnapshot, candidate: GeneratedCandidate, now:
     if (item.kind === 'block' && replacedIds.has(item.blockId)) continue
     const date = localDateOf(item.start, zone)
     if (!shown.has(date)) continue
-    const category = effectiveCategories(s).find((c) => c.id === item.categoryId)
+    const category = s.categories.find((c) => c.id === item.categoryId)
     rows.push({ key: `old|${item.id}`, start: item.start, end: item.end, allDay: item.allDay, title: item.title, kind: 'existing', note: null, color: category?.color ?? null })
   }
   const days = [...shown].sort().map((date) => ({

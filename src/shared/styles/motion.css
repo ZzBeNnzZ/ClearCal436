@@ -1,0 +1,74 @@
+/*
+ * Motion (FR-025). Pages cross-fade and slide with the browser's View Transitions API (no animation library); cards,
+ * dialogs, toasts and disclosures animate in with plain CSS. `data-motion="reduced"` on <html> is set by ThemeSync from the
+ * "Reduce motion" setting or the device preference. Like iOS Reduce Motion it replaces every slide, rise and zoom with a
+ * short cross-fade; nothing moves. No animation is required to use the app: state, focus and announcements never wait for it.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 260ms;
+  --dur-fast: 150ms;
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes drop-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes slide-in-from-right { from { opacity: 0; transform: translateX(40px); } }
+@keyframes slide-out-to-left { to { opacity: 0; transform: translateX(-40px); } }
+@keyframes slide-in-from-left { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes slide-out-to-right { to { opacity: 0; transform: translateX(40px); } }
+
+/* Page changes: only <main> animates; the header and sidebar stay still. */
+/* <main> is wrapped in React's <ViewTransition name="page"> (AppShell), which names it only while a transition runs. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(page) { animation: drop-out var(--dur) var(--ease-out) both; }
+::view-transition-new(page) { animation: rise-in var(--dur) var(--ease-out) both; }
+/* Previous / Next slide the way you are moving (set by markSlide). */
+html[data-slide='next']::view-transition-old(page) { animation-name: slide-out-to-left; }
+html[data-slide='next']::view-transition-new(page) { animation-name: slide-in-from-right; }
+html[data-slide='prev']::view-transition-old(page) { animation-name: slide-out-to-right; }
+html[data-slide='prev']::view-transition-new(page) { animation-name: slide-in-from-left; }
+
+/* Cards rise in, one after another (first eight). */
+.event-card { animation: rise-in 300ms var(--ease-out) backwards; }
+*:nth-child(2) > .event-card { animation-delay: 40ms; }
+*:nth-child(3) > .event-card { animation-delay: 80ms; }
+*:nth-child(4) > .event-card { animation-delay: 120ms; }
+*:nth-child(5) > .event-card { animation-delay: 160ms; }
+*:nth-child(6) > .event-card { animation-delay: 200ms; }
+*:nth-child(7) > .event-card { animation-delay: 240ms; }
+*:nth-child(n + 8) > .event-card { animation-delay: 280ms; }
+
+dialog[open] { animation: pop-in var(--dur) var(--ease-out); }
+dialog[open]::backdrop { animation: fade-in var(--dur) linear; }
+.toast-in { animation: rise-in var(--dur) var(--ease-out) backwards; }
+details[open] > :not(summary) { animation: rise-in 220ms var(--ease-out) backwards; }
+
+/* Hover and press feedback (movement, so not in reduced motion). */
+html:not([data-motion='reduced']) .event-card { transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+html:not([data-motion='reduced']) .event-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(0 0 0 / 0.1); }
+html:not([data-motion='reduced']) :is(button, a[href]) { transition: color 150ms, background-color 150ms, border-color 150ms, transform 120ms var(--ease-out); }
+html:not([data-motion='reduced']) :is(button, a[href]):active:not(:disabled) { transform: scale(0.97); }
+
+/* Changing appearance or palette fades colors instead of snapping (ThemeSync adds the class briefly). */
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
+}
+
+/* Reduce motion: the same moments, but a quick cross-fade and no movement. Must stay last. */
+html[data-motion='reduced'] { scroll-behavior: auto; }
+html[data-motion='reduced']::view-transition-old(page) { animation: fade-out var(--dur-fast) linear both; }
+html[data-motion='reduced']::view-transition-new(page) { animation: fade-in var(--dur-fast) linear both; }
+html[data-motion='reduced'] .event-card,
+html[data-motion='reduced'] .toast-in,
+html[data-motion='reduced'] dialog[open],
+html[data-motion='reduced'] details[open] > :not(summary) { animation: fade-in var(--dur-fast) linear backwards; animation-delay: 0ms; }
+html[data-motion='reduced'] *:nth-child(n) > .event-card { animation-delay: 0ms; }

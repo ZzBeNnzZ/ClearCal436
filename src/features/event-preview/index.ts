@@ -1,2 +1,2 @@
-export { PreviewPanel, PreviewProvider } from './PreviewProvider'
+export { PreviewProvider } from './PreviewProvider'
 export { usePreview } from './usePreview'

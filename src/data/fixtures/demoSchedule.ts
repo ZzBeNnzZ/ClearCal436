@@ -62,7 +62,7 @@ function task(stamp: string, id: string, title: string, calendar: Calendar, dura
   }
 }
 
-/** The first Monday on or after `today` (ADR-042): the sample week always lies ahead, so no task is already overdue. */
+/** The first Monday on or after `today` (ADR-071): the sample week always lies ahead, so no task is already overdue. */
 export function demoAnchorFor(today: LocalDate): LocalDate {
   return addDaysToLocalDate(today, (8 - weekdayOf(today)) % 7)
 }

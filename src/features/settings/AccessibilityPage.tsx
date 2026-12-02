@@ -1,17 +1,17 @@
 import { Link } from 'react-router'
 import { PageHeading } from '../../shared/ui/PageHeading'
-import { AppearanceSection } from './components/AppearanceSection'
+import { AccessibilitySettings } from '../accessibility'
 
-/** Accessibility: appearance presets, high contrast and the custom palette (FR-017, FR-018). Reached from the header. */
+/** Accessibility (SPEC §5.2): density, appearance, high contrast, reduced motion, palette and categories. Reached from the header. */
 export function AccessibilityPage() {
   return (
     <>
-      <PageHeading title="Accessibility">Colors, contrast and your own category palette.</PageHeading>
+      <PageHeading title="Accessibility">Density, colors, contrast, motion and your own category palette.</PageHeading>
       <div className="flex flex-col gap-8">
-        <AppearanceSection />
+        <AccessibilitySettings />
         <p>
           Week start, scheduling hours and workspace data are in{' '}
-          <Link to="/settings" className="text-accent underline">
+          <Link to="/settings" className="inline-flex min-h-6 items-center text-accent underline">
             Settings
           </Link>
           .

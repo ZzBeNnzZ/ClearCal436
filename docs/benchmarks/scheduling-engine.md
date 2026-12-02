@@ -40,7 +40,7 @@ Columns are medians in ms. prepare = `buildContext`, max-flow = `analyzeFeasibil
 
 Dedupe takes 0.1 to 10 ms and score + rank 0.5 to 28 ms, which is 4 to 6 percent of the total at 40 and 60 tasks and 20 to 30 percent at 4 tasks (where everything takes under 20 ms). The pool is capped by the per-run leaf cap (at most 25 complete and 25 partial per run), so this cost grows slowly with the number of tasks. "tight, 40 tasks" scores in 0.6 ms because only 3 complete candidates exist and partial ones are not scored once a complete one is accepted.
 
-## Impact of whole-minute session lengths (ADR-044)
+## Impact of whole-minute session lengths (ADR-073)
 
 Same workloads and limits, before (step 3 results) and after:
 
@@ -84,5 +84,5 @@ Same workloads and limits, before (step 3 results) and after:
 
 ## Main thread and Web Worker
 
-The 40-task results (about 0.2 to 0.4 s) and 60-task results (0.55 to 0.75 s, p95 up to 0.75 s) exceed a 100 ms responsiveness budget, and slower devices will be slower. Decision (ADR-045): schedule generation runs in a Web Worker for every request, not only large ones. The engine takes and returns plain data and uses no browser APIs, so it moves unchanged. The worker is not implemented yet.
+The 40-task results (about 0.2 to 0.4 s) and 60-task results (0.55 to 0.75 s, p95 up to 0.75 s) exceed a 100 ms responsiveness budget, and slower devices will be slower. Decision (ADR-074): schedule generation runs in a Web Worker for every request, not only large ones. The engine takes and returns plain data and uses no browser APIs, so it moves unchanged. The worker is not implemented yet.
 

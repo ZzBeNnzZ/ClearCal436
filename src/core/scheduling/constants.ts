@@ -1,6 +1,6 @@
 /**
  * Every tunable number of the batch scheduling engine lives here, documented, so it can be reviewed and tuned in
- * one place and tested on its own (SPEC §4, ADR-039 to ADR-041). The values are initial heuristics, not research
+ * one place and tested on its own (SPEC §4, ADR-068 to ADR-070). The values are initial heuristics, not research
  * findings. The object is deeply frozen: nothing can change them at run time.
  */
 function deepFreeze<T extends object>(value: T): T {
@@ -80,7 +80,7 @@ export const SCHEDULING = deepFreeze({
   /**
    * Two candidates are different alternatives only if their distance is at least max(minMinutes, fraction x the larger
    * schedule's placed minutes). Distance is the minutes of scheduled time that differ, plus `sessionCountMinutes` for
-   * every session more or fewer a task has, so continuous and split arrangements stay distinct (ADR-044).
+   * every session more or fewer a task has, so continuous and split arrangements stay distinct (ADR-073).
    */
   diversity: { minMinutes: 60, fraction: 0.1, sessionCountMinutes: 30 },
 })

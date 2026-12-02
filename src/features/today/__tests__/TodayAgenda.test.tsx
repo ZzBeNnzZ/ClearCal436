@@ -54,9 +54,9 @@ describe('AT-02 Today agenda', () => {
     const { user } = renderApp({ repository: await demoRepository(), now: MONDAY_6AM })
     await screen.findByRole('heading', { level: 1, name: 'Today' })
     await user.click(screen.getByRole('button', { name: /Club Meeting/ }))
-    const details = screen.getByRole('complementary', { name: 'Event details' })
+    const details = screen.getByRole('dialog', { name: 'Club Meeting' })
     expect(details).toHaveTextContent('6:00 – 8:00 PM')
-    await user.click(within(details).getByRole('button', { name: 'Close event details' }))
+    await user.click(within(details).getByRole('button', { name: 'Close Club Meeting' }))
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Club Meeting/ })).toHaveFocus()
     })

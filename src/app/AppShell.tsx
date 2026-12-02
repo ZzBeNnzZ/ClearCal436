@@ -1,12 +1,14 @@
 import { Accessibility, Menu, Plus, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, ViewTransition } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { focusFallback } from '../shared/a11y/focus'
 import { useMediaQuery } from '../shared/a11y/useMediaQuery'
 import { SkipLink } from '../shared/ui/SkipLink'
 import { MyCalendars } from '../features/calendars'
 import { EventEditorProvider, useEventEditor } from '../features/event-editor'
-import { PreviewPanel, PreviewProvider } from '../features/event-preview'
+import { PreviewProvider } from '../features/event-preview'
+import { useFocusMode } from '../features/focus-mode'
+import { CalendarLegend } from '../features/legend'
 import { ViewOptionsPanel, ViewOptionsProvider } from '../features/view-options'
 import { NavMenu } from './NavMenu'
 
@@ -27,6 +29,7 @@ export function AppShell() {
 
 function ShellLayout() {
   const editor = useEventEditor()
+  const focus = useFocusMode()
   const location = useLocation()
   const narrow = useMediaQuery('(max-width: 767px)')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -57,14 +60,15 @@ function ShellLayout() {
     }
   }, [menuOpen])
 
-  const showNav = !narrow || menuOpen
+  // Focus Mode hides the navigation, calendars and legend; the brand link, Accessibility and Exit stay (FR-021, A11Y-014).
+  const showNav = !focus.active && (!narrow || menuOpen)
 
   return (
     <div className="min-h-dvh">
       <SkipLink targetId="main-content" />
       <header className="sticky top-0 z-30 border-b border-line bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-          {narrow && (
+          {narrow && !focus.active && (
             <button
               ref={menuButtonRef}
               type="button"
@@ -83,6 +87,18 @@ function ShellLayout() {
             ClearCal
           </Link>
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            {focus.active && (
+              <>
+                <span className="font-medium">Focus Mode on</span>
+                <button
+                  type="button"
+                  onClick={() => void focus.exit()}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface"
+                >
+                  Exit Focus Mode
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -111,15 +127,18 @@ function ShellLayout() {
               }}
             />
             <MyCalendars />
+            <CalendarLegend />
           </div>
         )}
         {/* Bottom padding keeps content clear of the toast region (A11Y-012). */}
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-32 focus:outline-none">
-          <Outlet />
-        </main>
-        {/* One shared 288 px right column: event details or View options, never both. Empty means no column. */}
+        {/* React's ViewTransition names <main> only while a page transition runs; motion.css styles it (FR-025). */}
+        <ViewTransition name="page">
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-32 focus:outline-none">
+            <Outlet />
+          </main>
+        </ViewTransition>
+        {/* The 288 px right column holds View options; event details open in a centered dialog (ADR-044). */}
         <div className="min-w-0 empty:hidden lg:w-72 lg:shrink-0 lg:self-start">
-          <PreviewPanel />
           <ViewOptionsPanel />
         </div>
       </div>

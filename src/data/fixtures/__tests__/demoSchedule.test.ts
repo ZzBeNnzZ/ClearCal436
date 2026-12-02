@@ -64,7 +64,7 @@ describe('AT-24 demo workspace', () => {
   })
 })
 
-describe('ADR-042 study fixture anchoring', () => {
+describe('ADR-071 study fixture anchoring', () => {
   it('anchors on the first Monday on or after today', () => {
     expect(demoAnchorFor('2026-11-30')).toBe('2026-11-30') // a Monday is its own anchor
     expect(demoAnchorFor('2026-12-01')).toBe('2026-12-07') // Tuesday

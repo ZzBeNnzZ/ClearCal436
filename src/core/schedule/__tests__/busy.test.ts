@@ -26,7 +26,7 @@ describe('SPEC §4.2 busy time with block exclusions', () => {
   })
 })
 
-describe('AT-38 checked busy time reports truncated recurrence', () => {
+describe('AT-40 checked busy time reports truncated recurrence', () => {
   const daily = makeEvent('daily', { start: at('2026-12-01', '10:00'), end: at('2026-12-01', '11:00'), recurrence: { frequency: 'daily', interval: 1 } })
   const s = withItems(baseSnapshot(), { events: [daily, makeEvent('single', { start: at('2026-12-02', '15:00'), end: at('2026-12-02', '16:00') })] })
 

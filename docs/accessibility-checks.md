@@ -26,3 +26,34 @@ Automated axe scans do **not** prove accessibility (SPEC §11). Record each manu
 | Narrow width 320 px | | | | | |
 | Reduced motion | | | | | |
 | Focus not obscured | | | | | |
+
+### Phase 3 — scheduling (suggestions, split, confirm, conflicts)
+
+Flows to cover: Find times → choose a plan (arrow keys) → Add to calendar → Undo; Show more options; Allow splitting; Try times outside your usual hours; Schedule manually; stale-plan alert; Today conflict banner → Review conflicts → Find a new time; manual block dialog "Suggested alternatives".
+
+Automated so far: keyboard-only Playwright flows and axe scans of the plan preview, the no-plan panel and the conflict banner (`e2e/scheduling.spec.ts`). Manual checks below are **not yet performed**.
+
+| Check | Date | Tester | Setup | Result | Notes |
+|---|---|---|---|---|---|
+| Keyboard only | | | | | |
+| Screen reader | | | | | Check that each option's description is read, and that the stale-plan alert and "Splitting allowed" are announced once |
+| Zoom 200% / 400% | | | | | Long plan descriptions must wrap inside the dialog |
+| Narrow width 320 px | | | | | |
+| Reduced motion | | | | | |
+| Focus not obscured | | | | | Undo toast after Add to calendar |
+
+### Phase 4 — density, legend, filters, palette, high contrast, Focus Mode
+
+Flows to cover: density switch on Today and in Settings; Legend disclosure; Filters (priority with mixed "All", month weeks, Reset); Colors and categories (preset radios, HEX/RGB rows, error summary, Save/Cancel/Reset, Add category); High contrast switch on every page and dialog; Focus Mode enter, reload, exit.
+
+Automated so far: keyboard-only flows and axe scans of every page plus the filters, legend, details, plan preview and block dialogs in normal, high contrast and a custom palette (`e2e/accessibility.spec.ts`, `e2e/focus.spec.ts`); target sizes at 375 px on every page. Manual checks below are **not yet performed**.
+
+| Check | Date | Tester | Setup | Result | Notes |
+|---|---|---|---|---|---|
+| Keyboard only | | | | | |
+| Screen reader | | | | | Mixed "All priorities" state; color errors with ratio; Focus Mode notice; filter announcements once per change |
+| Zoom 200% / 400% | | | | | Color rows (HEX + 3 numbers) must wrap |
+| Narrow width 320 px | | | | | Focus Mode header with Exit |
+| Reduced motion | | | | | |
+| Focus not obscured | | | | | |
+| High contrast | | | | | Every page, dialog, legend, focus ring; with a custom palette |

@@ -1,6 +1,7 @@
 import type { AppSnapshot } from '../../core/model/types'
 import type { SelectedCandidate } from '../../core/scheduling/types'
 import { formatDayHeading, formatTimeRange } from '../../core/time/format'
+import { categoryInk } from '../../shared/styles/categoryInk'
 import { Button } from '../../shared/ui/Button'
 import { describeCandidate, buildPreview, type PreviewRow } from './model'
 import { StepHeading } from './StepHeading'
@@ -71,7 +72,7 @@ export function SchedulePreview({
                     <li
                       key={row.key}
                       className={`rounded-lg border px-3 py-2 ${row.kind === 'proposed' ? 'border-2 border-dashed border-accent bg-card' : row.kind === 'removed' ? 'border-line bg-muted-surface' : 'border-line bg-card'}`}
-                      style={row.color ? { borderInlineStartColor: row.color, borderInlineStartWidth: 4 } : undefined}
+                      style={row.color ? { borderInlineStartColor: categoryInk(row.color), borderInlineStartWidth: 4 } : undefined}
                     >
                       <p className={`flex flex-wrap items-center gap-x-2 ${row.kind === 'removed' ? 'line-through' : ''}`}>
                         <span className="tabular-nums text-sm text-ink-muted">{row.allDay ? 'All day' : formatTimeRange(row.start, row.end, zone)}</span>

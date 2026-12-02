@@ -11,6 +11,8 @@ export interface SegmentedControlProps<T extends string> {
   legend: string
   /** Hide the legend visually while keeping it as the group's accessible name. */
   hideLegend?: boolean
+  /** Short visible explanation, also the group's accessible description. */
+  hint?: string
   options: readonly SegmentOption<T>[]
   value: T
   onChange: (value: T) => void
@@ -20,11 +22,13 @@ export interface SegmentedControlProps<T extends string> {
  * Single-choice segmented control built on native radios (A11Y-013): arrow keys move the selection,
  * Tab enters and leaves the group, and only the checked option is in the Tab order.
  */
-export function SegmentedControl<T extends string>({ legend, hideLegend = false, options, value, onChange }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ legend, hideLegend = false, hint, options, value, onChange }: SegmentedControlProps<T>) {
   const name = useId()
+  const hintId = `${name}-hint`
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0" aria-describedby={hint ? hintId : undefined}>
       <legend className={hideLegend ? 'sr-only' : 'mb-2 font-medium text-ink'}>{legend}</legend>
+      {hint && <p id={hintId} className="mb-2 text-sm text-ink-muted">{hint}</p>}
       <div className="inline-flex flex-wrap gap-1 rounded-xl border border-line-control bg-card p-1">
         {options.map((option) => {
           const Icon = option.icon

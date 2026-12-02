@@ -1,4 +1,4 @@
-> **Superseded (2026-12-01).** Increment 3 replaced this single-task plan with the batch scheduling engine (SPEC §4.3, ADR-039 to ADR-042). Kept for history; Tasks 1 to 2 (windows, slot grid) and 6 to 7 (confirm, conflicts) inform the new design but their rules changed (splitting, ordering, candidate count, staleness).
+> **Superseded (2026-12-01).** Increment 3 replaced this single-task plan with the batch scheduling engine (SPEC §4.3, ADR-068 to ADR-071). Kept for history; Tasks 1 to 2 (windows, slot grid) and 6 to 7 (confirm, conflicts) inform the new design but their rules changed (splitting, ordering, candidate count, staleness).
 
 # Phase 3 — Scheduling Engine Implementation Plan
 

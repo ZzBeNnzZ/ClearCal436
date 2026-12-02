@@ -120,7 +120,10 @@ const focusRestore = z.object({
 const preferences = z.object({
   density,
   highContrast: z.boolean(),
+  colorScheme: z.enum(['light', 'dark', 'system']).optional(),
+  reduceMotion: z.boolean().optional(),
   paletteId: z.string().min(1),
+  customAccent: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   visibleCalendarIds: z.array(id),
   visiblePriorities: z.array(priority),
   visibleWeekKeys: z.array(z.string()),
@@ -131,8 +134,6 @@ const preferences = z.object({
   focusRestore: focusRestore.optional(),
   viewOptionsExpanded: z.boolean().optional(),
   calendarsExpanded: z.boolean().optional(),
-  appearance: z.enum(['light', 'dark', 'colorblind', 'custom']).optional(),
-  customPalette: z.object({ base: z.enum(['light', 'dark']), colors: z.record(z.string(), z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected a color as #RRGGBB')) }).optional(),
 })
 
 export const appSnapshotSchema = z.object({

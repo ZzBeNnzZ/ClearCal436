@@ -112,7 +112,7 @@ describe('FR-010 / FR-011 usable time of a task', () => {
   })
 })
 
-describe('AT-38 scheduling horizon', () => {
+describe('AT-40 scheduling horizon', () => {
   it('ends at local midnight 182 days after today, using calendar days so DST cannot shift it', () => {
     // 2026-11-01 + 182 days = 2027-05-02 (a DST change lies inside the span).
     expect(horizonCapMs(ms('2026-11-01', '09:00'), ZONE)).toBe(ms('2027-05-02', '00:00'))

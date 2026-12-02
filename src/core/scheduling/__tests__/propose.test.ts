@@ -91,7 +91,7 @@ describe('FR-011 AT-12 final candidate sets', () => {
   })
 })
 
-describe('FR-011 AT-36 partial candidates and coverage trade-offs', () => {
+describe('FR-011 AT-38 partial candidates and coverage trade-offs', () => {
   const tradeOff = () =>
     withItems(baseSnapshot(), {
       tasks: [wedTask('big', 90, [wed('09:00', '11:00')], { priority: 'high' }), wedTask('s1', 60, [wed('09:00', '11:00')], { priority: 'low' }), wedTask('s2', 60, [wed('09:00', '11:00')], { priority: 'low' })],
@@ -243,7 +243,7 @@ describe('FR-011 selected candidates are valid on generated benchmark workloads'
   })
 })
 
-describe('FR-011 AT-36 validation status: proven, found or unknown', () => {
+describe('FR-011 AT-38 validation status: proven, found or unknown', () => {
   const tight = () => withItems(baseSnapshot(), { tasks: [wedTask('a', 240, [wed('09:00', '13:00')]), wedTask('b', 240, [wed('09:00', '13:00')])] })
 
   it('feasible-found requires a validated complete candidate', () => {

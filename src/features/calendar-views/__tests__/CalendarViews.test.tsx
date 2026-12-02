@@ -117,6 +117,6 @@ describe('AT-09 shared task block rendering', () => {
     s.taskBlocks = [{ id: 'morning', taskId: 'demo-task-study', start: '2026-12-05T15:00:00.000Z', end: '2026-12-05T16:00:00.000Z' }]
     renderApp({ repository: new MemoryRepository({ timeZone: TEST_ZONE, initial: s }), route: route + '?date=2026-12-05' })
     expect(await screen.findByRole('button', { name: /9:00 – 10:00 AM.*Study for a test.*flexible task block 1 of 1/i })).toBeInTheDocument()
-    expect(screen.getByText('Flexible task')).toBeVisible()
+    expect(within(screen.getByRole('main')).getByText('Flexible task')).toBeVisible()
   })
 })

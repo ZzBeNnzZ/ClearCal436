@@ -140,18 +140,18 @@ export interface FocusRestore {
   visibleWeekKeys: string[]
 }
 
-export type Appearance = 'light' | 'dark' | 'colorblind' | 'custom'
-export type Scheme = 'light' | 'dark'
-/** The user's own category colors. Kept while another appearance is selected. Missing entries use the base preset. */
-export interface CustomPalette {
-  base: Scheme
-  colors: Record<Id, string>
-}
+export type ColorScheme = 'light' | 'dark' | 'system'
 
 export interface Preferences {
   density: Density
   highContrast: boolean
+  /** Light, dark, or follow the device (FR-024). Missing means light. High contrast is always light. */
+  colorScheme?: ColorScheme
+  /** Replaces slides and zooms with short fades (FR-025). The device's reduced-motion setting also turns this on. */
+  reduceMotion?: boolean
   paletteId: string
+  /** App accent color of the custom palette (#RRGGBB); only used while paletteId is 'custom'. */
+  customAccent?: string
   visibleCalendarIds: Id[]
   visiblePriorities: Priority[]
   /** Empty array means all weeks are visible. */
@@ -165,10 +165,6 @@ export interface Preferences {
   viewOptionsExpanded?: boolean
   /** Whether the "My calendars" sidebar section is expanded. Missing means expanded (older saved data). */
   calendarsExpanded?: boolean
-  /** Display only. Missing means light (older saved data). */
-  appearance?: Appearance
-  /** Display only. Never touched by choosing another appearance. */
-  customPalette?: CustomPalette
 }
 
 export const SCHEMA_VERSION = 1

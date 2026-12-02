@@ -6,7 +6,7 @@ import { FlowNetwork } from './maxflow'
 import type { CriticalSet, EligibleTask, FeasibilityAnalysis, FeasibilityDiagnostic, SchedulingContext, TaskFeasibility } from './types'
 
 /**
- * Feasibility analysis by a SOUND RELAXATION (ADR-039).
+ * Feasibility analysis by a SOUND RELAXATION (ADR-068).
  *
  * Soundness: every valid schedule satisfies each condition below, so a violated condition proves that no valid schedule
  * exists. The converse is never claimed: a relaxation that passes proves nothing, and only an independently validated

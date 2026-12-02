@@ -156,3 +156,29 @@ describe('FR-004 / FR-019 calendar section and visibility are display-only', () 
     expect(applyDisplayChanges(target, { calendarVisibility: { 'nope': false } })).toBe(target)
   })
 })
+
+describe('FR-022 merged appearance preferences stay display-only (ADR-079)', () => {
+  it('high contrast, color scheme and reduce motion are display-only; Undo keeps them', async () => {
+    const { setColorScheme, setHighContrast, setReduceMotion, displayPreferenceChanges, applyDisplayChanges } = await import('../preferences')
+    const start = buildDemoSnapshot()
+    let next = start
+    for (const command of [setHighContrast(true), setColorScheme('dark'), setReduceMotion(true)]) {
+      const r = command(next)
+      if (!r.ok) throw new Error('command failed')
+      next = r.value
+    }
+    const changes = displayPreferenceChanges(start, next)
+    expect(changes).toEqual({ highContrast: true, colorScheme: 'dark', reduceMotion: true })
+    expect(applyDisplayChanges(start, changes ?? {}).preferences).toMatchObject({ highContrast: true, colorScheme: 'dark', reduceMotion: true })
+  })
+  it('palette changes rewrite categories, so they stay undoable, and never make a scheduling plan stale', async () => {
+    const { applyPalette } = await import('../palette')
+    const { displayPreferenceChanges } = await import('../preferences')
+    const { schedulingFingerprint } = await import('../../scheduling/fingerprint')
+    const start = buildDemoSnapshot()
+    const r = applyPalette('colorblind')(start)
+    if (!r.ok) throw new Error('palette failed')
+    expect(displayPreferenceChanges(start, r.value)).toBeNull()
+    expect(schedulingFingerprint(r.value)).toBe(schedulingFingerprint(start))
+  })
+})

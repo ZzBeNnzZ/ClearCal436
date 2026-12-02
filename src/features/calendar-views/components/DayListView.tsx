@@ -1,9 +1,10 @@
 import { itemsInRange, type AgendaItem } from '../../../core/agenda/agenda'
+import { applyDisplayFilters } from '../../../core/agenda/displayFilters'
 import type { AppSnapshot, LocalDate } from '../../../core/model/types'
 import { addDaysToLocalDate } from '../../../core/time/dates'
 import { formatDayHeading } from '../../../core/time/format'
-import { EventCard } from '../../event-card'
-import { cardPropsFor } from './useCardProps'
+import { EventCard, useCardProps } from '../../event-card'
+import { FilterSummary } from '../../filters'
 
 /**
  * Week view (7 day sections, every day shown) and agenda view (days with items only). Simple lists instead of an
@@ -22,14 +23,31 @@ export function DayListView({
   showEmptyDays: boolean
   onOpen: (item: AgendaItem, opener: HTMLElement) => void
 }) {
-  const items = itemsInRange(snapshot, start, addDaysToLocalDate(start, days), { visibleOnly: true })
-  const card = cardPropsFor(snapshot, onOpen)
+  const all = itemsInRange(snapshot, start, addDaysToLocalDate(start, days), { visibleOnly: false })
+  const hidden = new Set<string>()
+  const items = new Map([...all.entries()].map(([date, list]) => {
+    const filtered = applyDisplayFilters(list, snapshot, { date })
+    for (const item of list) if (!filtered.shown.includes(item)) hidden.add(item.id)
+    return [date, filtered.shown] as const
+  }))
+  const card = useCardProps(onOpen)
   const shown = [...items.entries()].filter(([, list]) => showEmptyDays || list.length > 0)
 
-  if (shown.length === 0) return <p className="text-ink-muted">Nothing scheduled in these {days} days.</p>
+  const summary = <FilterSummary hiddenCount={hidden.size} />
+  if (shown.length === 0) {
+    return (
+      <div className="flex flex-col gap-4">
+        {summary}
+        <p className="text-ink-muted">
+          {hidden.size > 0 ? `All ${String(hidden.size)} items in these ${String(days)} days are hidden by filters.` : `Nothing scheduled in these ${String(days)} days.`}
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
+      {summary}
       {shown.map(([date, list]) => {
         const id = `day-${date}`
         return (

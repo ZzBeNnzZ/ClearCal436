@@ -11,7 +11,7 @@ import { useAppStore } from '../../../state/hooks'
 import type { ReactNode } from 'react'
 import { setViewportNarrow } from '../../../test/setup'
 import { EventEditorProvider } from '../../event-editor'
-import { PreviewPanel, PreviewProvider } from '../PreviewProvider'
+import { PreviewProvider } from '../PreviewProvider'
 import { usePreview } from '../usePreview'
 
 const demo = buildDemoSnapshot()
@@ -51,7 +51,6 @@ async function setup(wide: boolean) {
                 <h1>Today</h1>
                 <Opener />
               </main>
-              <PreviewPanel />
             </PreviewProvider>
           </EventEditorProvider>
           </WhenReady>
@@ -66,14 +65,14 @@ async function setup(wide: boolean) {
 }
 
 describe('event preview', () => {
-  it('shows details in an aside on wide screens and returns focus on Escape', async () => {
+  it('shows details in a centered dialog on wide screens and returns focus on Escape (ADR-044)', async () => {
     const user = await setup(true)
-    const aside = screen.getByRole('complementary', { name: 'Event details' })
-    expect(aside).toHaveTextContent('Class 1, 2')
-    expect(aside).toHaveTextContent('Repeats weekly on Mon, Wed, Fri')
-    expect(screen.getByRole('heading', { name: 'Class 1, 2' })).toHaveFocus()
+    const dialog = screen.getByRole('dialog', { name: 'Class 1, 2' })
+    expect(dialog).toHaveTextContent('Repeats weekly on Mon, Wed, Fri')
+    expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('complementary', { name: 'Event details' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open class' })).toHaveFocus()
   })
 

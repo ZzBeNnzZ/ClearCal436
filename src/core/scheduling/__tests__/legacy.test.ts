@@ -13,7 +13,7 @@ const wed = (start: string, end: string) => ({ daysOfWeek: [3], startTime: start
 const task = (id: string, over = {}) => makeTask(id, { durationMinutes: 120, deadline: at('2026-12-02', '23:00'), preferredWindows: [wed('09:00', '13:00')], ...over })
 const blk = (id: string, taskId: string, a: string, b: string) => makeBlock(id, taskId, at('2026-12-02', a), at('2026-12-02', b))
 
-describe('AT-35 legacy blocks: valid positions can move, invalid ones are retained and flagged', () => {
+describe('AT-37 legacy blocks: valid positions can move, invalid ones are retained and flagged', () => {
   it('treats blocks at valid positions as movable', () => {
     const c = classify(withItems(baseSnapshot(), { tasks: [task('t')], blocks: [blk('a', 't', '09:00', '10:00'), blk('b', 't', '11:00', '12:00')] }))
     expect(c.valid.get('t')?.map((b) => b.id)).toEqual(['a', 'b'])

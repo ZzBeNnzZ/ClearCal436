@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { h1, loadSampleWeek, tabTo } from './helpers'
 
 // Keyboard only: no click() anywhere in the flow tests (AT-25).
@@ -55,14 +55,14 @@ test('AT-15 / AT-20 / AT-25: collapse, expand and choose density with the keyboa
   await expect(toggle(page)).toBeFocused()
 })
 
-test('FR-014: event details replace View options and the previous state returns when they close', async ({ page }) => {
+test('FR-014: event details open in a centered dialog and the View options rail stays (ADR-044, ADR-079)', async ({ page }) => {
   await loadSampleWeek(page)
   await tabTo(page, page.getByRole('button', { name: /Class 1, 2/ }))
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('complementary', { name: 'Event details' })).toBeVisible()
-  await expect(rail(page)).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'Class 1, 2' })).toBeVisible()
+  await expect(rail(page)).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('complementary', { name: 'Event details' })).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'Class 1, 2' })).toBeHidden()
   await expect(rail(page)).toBeVisible()
   await expect(page.getByRole('button', { name: /Class 1, 2/ })).toBeFocused()
 })
@@ -116,7 +116,7 @@ test('AT-22 / FR-022: Undo after deleting an event still works after changing Vi
   await page.goto('/today?date=2026-11-30')
   await tabTo(page, page.getByRole('button', { name: /Club Meeting/ }))
   await page.keyboard.press('Enter')
-  const details = page.getByRole('complementary', { name: 'Event details' })
+  const details = page.getByRole('dialog', { name: 'Club Meeting' })
   await tabTo(page, details.getByRole('button', { name: 'Delete', exact: true }))
   await page.keyboard.press('Enter')
   const confirm = page.getByRole('alertdialog', { name: 'Delete Club Meeting?' })

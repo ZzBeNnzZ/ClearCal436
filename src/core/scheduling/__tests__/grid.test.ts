@@ -5,7 +5,7 @@ import { alignDown, alignedRuns, alignUp, canHost, isOnGrid, latestStartIn } fro
 const t = (date: string, time: string, zone = 'America/Chicago') => Date.parse(instantFromLocal(date, time, zone))
 const minutes = (n: number) => n * 60_000
 
-describe('AT-37 the 15-minute epoch grid', () => {
+describe('AT-39 the 15-minute epoch grid', () => {
   it('aligns up and down, leaving grid points unchanged', () => {
     expect(alignUp(0)).toBe(0)
     expect(alignUp(1)).toBe(GRID_MS)

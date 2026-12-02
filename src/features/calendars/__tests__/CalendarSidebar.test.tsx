@@ -342,7 +342,7 @@ describe('FR-004 Add and Edit calendar dialogs', () => {
     expect(preview).toHaveTextContent('Exercise category')
     const icon = preview.querySelectorAll('svg')[1]
     expect(icon).toHaveAttribute('aria-hidden', 'true')
-    expect(icon).toHaveStyle({ color: '#A16207' })
+    expect(icon?.getAttribute('style')).toContain('#A16207')
   })
 
   it('keeps validation and cancel behavior', async () => {

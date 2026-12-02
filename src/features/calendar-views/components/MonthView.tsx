@@ -1,11 +1,12 @@
 import { Link, useNavigate } from 'react-router'
 import { itemsInRange, type AgendaItem } from '../../../core/agenda/agenda'
+import { applyDisplayFilters } from '../../../core/agenda/displayFilters'
 import type { AppSnapshot, LocalDate } from '../../../core/model/types'
 import { monthGrid } from '../../../core/time/calendarGrid'
 import { addDaysToLocalDate, weekdayOf } from '../../../core/time/dates'
 import { formatDayHeading, formatMonthYear, WEEKDAY_NAMES, WEEKDAY_SHORT } from '../../../core/time/format'
-import { EventCard } from '../../event-card'
-import { cardPropsFor } from './useCardProps'
+import { EventCard, useCardProps } from '../../event-card'
+import { FilterSummary } from '../../filters'
 
 const MAX_CARDS = 3
 
@@ -27,14 +28,23 @@ export function MonthView({
   const rows = monthGrid(year, month, snapshot.preferences.weekStartsOn)
   const first = rows[0]?.[0] ?? today
   const lastRow = rows.at(-1) ?? []
-  const items = itemsInRange(snapshot, first, addDaysToLocalDate(lastRow.at(-1) ?? first, 1), { visibleOnly: true })
+  const all = itemsInRange(snapshot, first, addDaysToLocalDate(lastRow.at(-1) ?? first, 1), { visibleOnly: false })
+  const hidden = new Set<string>()
+  const items = new Map([...all.entries()].map(([date, list]) => {
+    const filtered = applyDisplayFilters(list, snapshot, { weeks: true, date })
+    for (const item of list) if (!filtered.shown.includes(item)) hidden.add(item.id)
+    return [date, { shown: filtered.shown, hiddenCount: filtered.hiddenCount }] as const
+  }))
+  const weekFiltered = snapshot.preferences.visibleWeekKeys.length > 0
+  const weekShown = (week: readonly LocalDate[]) => !weekFiltered || snapshot.preferences.visibleWeekKeys.includes(week[0] ?? '')
   const monthPrefix = `${String(year)}-${String(month).padStart(2, '0')}`
-  const card = cardPropsFor(snapshot, onOpen)
+  const card = useCardProps(onOpen)
   const headers = (rows[0] ?? []).map((d) => weekdayOf(d))
   const openDay = (date: LocalDate) => void navigate(`/today?date=${date}`)
 
   return (
     <div className="flex flex-col gap-2">
+      <FilterSummary hiddenCount={hidden.size} weeks />
       {/* Keyboard users scroll this region by moving through the day buttons inside it. */}
       {/* `relative` keeps absolutely positioned screen-reader text inside the scroll area (otherwise the page scrolls sideways). */}
       <div role="region" aria-label="Month grid, scroll sideways if needed" className="relative overflow-x-auto rounded-xl border border-line bg-card">
@@ -53,13 +63,15 @@ export function MonthView({
           <tbody>
             {rows.map((week) => (
               <tr key={week[0]}>
-                {week.map((date) => {
-                  const dayItems = items.get(date) ?? []
+                {week.map((date, column) => {
+                  const day = items.get(date)
+                  const dayItems = day?.shown ?? []
+                  const hiddenHere = day?.hiddenCount ?? 0
                   const inMonth = date.startsWith(monthPrefix)
                   const isToday = date === today
                   const extra = dayItems.length - MAX_CARDS
                   const heading = formatDayHeading(date)
-                  const count = `${String(dayItems.length)} ${dayItems.length === 1 ? 'event' : 'events'}`
+                  const count = `${String(dayItems.length)} ${dayItems.length === 1 ? 'event' : 'events'}${hiddenHere > 0 ? `, ${String(hiddenHere)} hidden by filters` : ''}`
                   return (
                     <td key={date} className={`h-32 border border-line p-1 align-top ${inMonth ? '' : 'bg-muted-surface'}`}>
                       <div className="flex flex-col gap-1">
@@ -84,6 +96,7 @@ export function MonthView({
                             </span>
                           )}
                         </div>
+                        {column === 0 && !weekShown(week) && <p className="text-xs font-medium text-ink-muted">Hidden by week filter</p>}
                         {dayItems.slice(0, MAX_CARDS).map((item) => (
                           <EventCard key={item.id} {...card(item)} compact />
                         ))}
@@ -109,7 +122,7 @@ export function MonthView({
         </table>
       </div>
       <p className="text-sm md:hidden">
-        <Link to={`/calendar/agenda?date=${first}`} className="font-medium text-accent underline underline-offset-2">
+        <Link to={`/calendar/agenda?date=${first}`} className="inline-flex min-h-6 items-center font-medium text-accent underline underline-offset-2">
           Switch to agenda view
         </Link>{' '}
         for an easier list on small screens.

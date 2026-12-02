@@ -1,7 +1,7 @@
 import type { AppSnapshot } from '../model/types'
 
 /**
- * A stable fingerprint of everything that decides whether a schedule is still valid (ADR-040).
+ * A stable fingerprint of everything that decides whether a schedule is still valid (ADR-069).
  *
  * Included: fixed events (id, span, busy, recurrence), exceptions (cancelled, and span/busy overrides), flexible
  * tasks' scheduling fields including priority, task blocks, scheduling windows and the time zone.
