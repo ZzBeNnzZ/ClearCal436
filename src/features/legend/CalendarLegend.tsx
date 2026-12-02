@@ -1,4 +1,4 @@
-import { ListTodo } from 'lucide-react'
+import { ChevronDown, ChevronRight, ListTodo } from 'lucide-react'
 import { useId } from 'react'
 import { PRIORITY_LABEL } from '../../core/agenda/describe'
 import { categoryInk } from '../../shared/styles/categoryInk'
@@ -17,8 +17,13 @@ export function CalendarLegend() {
   const usedBy = (categoryId: string) => snapshot.calendars.filter((c) => c.categoryId === categoryId).map((c) => c.name)
 
   return (
-    <details className="mt-6 rounded-xl border border-line bg-card">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">Legend: icons, colors and labels</summary>
+    <details className="group mt-6 rounded-xl border border-line bg-card">
+      {/* Native disclosure keeps its keyboard and expanded state; the chevron matches My calendars (right closed, down open). */}
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden="true" size={18} data-chevron="collapsed" className="shrink-0 group-open:hidden" />
+        <ChevronDown aria-hidden="true" size={18} data-chevron="expanded" className="hidden shrink-0 group-open:block" />
+        Legend: icons, colors and labels
+      </summary>
       <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-4 px-4 pb-4">
         <h2 id={`${id}-heading`} className="sr-only">Legend</h2>
 
