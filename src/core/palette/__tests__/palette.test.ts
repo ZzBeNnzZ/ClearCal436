@@ -3,10 +3,11 @@ import { parseSnapshot } from '../../model/schemas'
 import type { AppSnapshot } from '../../model/types'
 import { addCategory, applyPalette, setCategoryColors } from '../../services/palette'
 import { contrastRatio } from '../contrast'
+import { PALETTE_TOKENS, LIGHT_TOKENS } from '../../../shared/styles/tokens'
+import { accentProblems, deriveAccentTokens, parseAccent } from '../accent'
 import { PALETTES } from '../presets'
 import { colorProblems, parseUserColor, safeTextOn } from '../validateColor'
 
-const PAGE = '#F6F7FB'
 function ok(s: AppSnapshot, cmd: (x: AppSnapshot) => { ok: boolean; value?: AppSnapshot }): AppSnapshot {
   const r = cmd(s)
   if (!r.ok || !r.value) throw new Error('command failed')
@@ -20,10 +21,14 @@ describe('AT-28 contrast audit of every preset', () => {
       for (const [id, hex] of Object.entries(palette.colors)) {
         expect(colorProblems(hex).ok, `${palette.id}/${id}`).toBe(true)
         expect(contrastRatio(hex, '#FFFFFF')).toBeGreaterThanOrEqual(4.5)
-        expect(contrastRatio(hex, PAGE)).toBeGreaterThanOrEqual(4.5)
+        expect(contrastRatio(hex, (palette.id === 'default' ? LIGHT_TOKENS : PALETTE_TOKENS[palette.id]).surfacePage)).toBeGreaterThanOrEqual(4.5)
       }
     })
   }
+
+  it('names every category color of every preset in words', () => {
+    for (const p of PALETTES) for (const id of Object.keys(p.colors)) expect(p.colorNames[id as keyof typeof p.colorNames], `${p.id}/${id}`).toMatch(/\w/)
+  })
 
   it('describes no preset as clinically beneficial', () => {
     for (const p of PALETTES) expect(p.description).not.toMatch(/clinic|therap|treat|cure/i)
@@ -84,4 +89,55 @@ describe('AT-18 palette core', () => {
     const broken = { ...s, categories: s.categories.map((c, i) => (i === 0 ? { ...c, color: 'red' } : c)) }
     expect(parseSnapshot(broken).ok).toBe(false)
   })
+})
+
+describe('AT-18 custom accent (app-wide color)', () => {
+  it('derives a darker hover, a light tint and white button text', () => {
+    const t = deriveAccentTokens('#0F5FA6')
+    expect(t.onAccent).toBe('#FFFFFF')
+    expect(contrastRatio(t.onAccent, t.accentHover)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(t.accent, t.accentSoft)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('accepts readable accents and explains too-light ones with the ratio', () => {
+    expect(accentProblems('#0F5FA6')).toMatchObject({ ok: true, message: null })
+    expect(parseAccent('#0f5fa6')).toBe('#0F5FA6')
+    const bad = accentProblems('#7DA6D9')
+    expect(bad.ok).toBe(false)
+    expect(bad.message).toBe('This color is too light for buttons and links. Choose a darker shade.')
+    expect(bad.detail).toMatch(/^Contrast \d\.\d:1, needs 4\.5:1$/)
+    expect(parseAccent('#7DA6D9')).toBeNull()
+    expect(parseAccent('blue')).toBeNull()
+  })
+
+  it('saves the accent with the custom palette and a preset clears it', () => {
+    const s = buildDemoSnapshot()
+    const custom = ok(s, setCategoryColors({}, 'custom', '#0f5fa6'))
+    expect(custom.preferences).toMatchObject({ paletteId: 'custom', customAccent: '#0F5FA6' })
+    expect(ok(custom, setCategoryColors({ 'cat-class': '#003A8C' })).preferences.customAccent).toBe('#0F5FA6')
+    const preset = ok(custom, applyPalette('muted'))
+    expect(preset.preferences.paletteId).toBe('muted')
+    expect(preset.preferences.customAccent).toBeUndefined()
+    expect(parseSnapshot(custom).ok).toBe(true)
+  })
+
+  it('rejects an unreadable accent without changing anything', () => {
+    const s = buildDemoSnapshot()
+    expect(setCategoryColors({}, 'custom', '#7DA6D9')(s)).toMatchObject({ ok: false, error: [{ path: 'accent' }] })
+  })
+})
+
+describe('FR-024 custom accent in dark mode', () => {
+  const DARK_PAGE = '#14151F'
+  const DARK_CARD = '#1E2030'
+  for (const accent of ['#0F5FA6', '#5B46C5', '#003A8C', '#7A2E00', '#1F2937', '#087F5B']) {
+    it(`derives readable dark tokens from ${accent}`, () => {
+      const t = deriveAccentTokens(accent, 'dark')
+      expect(contrastRatio(t.accent, DARK_PAGE)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(t.accent, DARK_CARD)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(t.accent, t.accentSoft)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(t.onAccent, t.accent)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(t.onAccent, t.accentHover)).toBeGreaterThanOrEqual(4.5)
+    })
+  }
 })

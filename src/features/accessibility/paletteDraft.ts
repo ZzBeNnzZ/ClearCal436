@@ -1,5 +1,6 @@
 import type { Category, Id } from '../../core/model/types'
 import { colorProblems, parseUserColor, rgbOf } from '../../core/palette/validateColor'
+import { accentProblems } from '../../core/palette/accent'
 import { PALETTES, type PaletteId } from '../../core/palette/presets'
 
 /** What the user typed for one category; kept as text so nothing typed is ever lost (A11Y-005). */
@@ -23,10 +24,10 @@ export function draftFrom(categories: readonly Category[]): PaletteDraft {
 export const BAD_FORMAT = 'Enter a color as #RRGGBB or three numbers from 0 to 255'
 
 /** The normalized color, or why it cannot be used. */
-export function checkDraft(d: ColorDraft): { hex: string | null; error: string | null; status: string | null } {
+export function checkDraft(d: ColorDraft, kind: 'category' | 'accent' = 'category'): { hex: string | null; error: string | null; status: string | null } {
   const hex = parseUserColor(d.hex)
   if (!hex) return { hex: null, error: BAD_FORMAT, status: null }
-  const check = colorProblems(hex)
+  const check = kind === 'accent' ? accentProblems(hex) : colorProblems(hex)
   return check.ok ? { hex, error: null, status: check.detail } : { hex: null, error: `${check.message ?? ''} ${check.detail}`, status: null }
 }
 

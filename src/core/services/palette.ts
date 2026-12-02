@@ -1,13 +1,22 @@
 import type { ValidationIssue } from '../model/schemas'
 import type { Id } from '../model/types'
 import { paletteById, type PaletteId } from '../palette/presets'
+import { accentProblems } from '../palette/accent'
 import { colorProblems, parseUserColor } from '../palette/validateColor'
+import type { Preferences } from '../model/types'
 import type { SnapshotCommand } from './command'
 import { err, ok } from './result'
 
 // Category.color is the single color source (ADR-006); these commands are the only way it changes.
 
-/** Rewrites the seven default categories; user-created categories keep their colors. */
+/** Preferences for a preset or custom palette; the custom accent only lives with the custom palette. */
+function withPalette(p: Preferences, paletteId: string, customAccent?: string): Preferences {
+  const rest = { ...p }
+  delete rest.customAccent
+  return customAccent ? { ...rest, paletteId, customAccent } : { ...rest, paletteId }
+}
+
+/** Rewrites the seven default categories; user-created categories keep their colors. The whole app's theme follows paletteId. */
 export function applyPalette(id: PaletteId): SnapshotCommand {
   return (s) => {
     const palette = paletteById(id)
@@ -16,15 +25,23 @@ export function applyPalette(id: PaletteId): SnapshotCommand {
     return ok({
       ...s,
       categories: s.categories.map((c) => (colors[c.id] ? { ...c, color: colors[c.id] as string } : c)),
-      preferences: { ...s.preferences, paletteId: id },
+      preferences: withPalette(s.preferences, id),
     })
   }
 }
 
-/** Save edited colors (FR-017). Every color must pass the contrast check; nothing changes if any fails. */
-export function setCategoryColors(changes: Record<Id, string>, paletteId: PaletteId | 'custom' = 'custom'): SnapshotCommand {
+/**
+ * Save the custom palette (FR-017): category colors and optionally the app accent. Every color must pass the contrast
+ * check; nothing changes if any fails.
+ */
+export function setCategoryColors(changes: Record<Id, string>, paletteId: PaletteId | 'custom' = 'custom', accent?: string): SnapshotCommand {
   return (s) => {
     const issues: ValidationIssue[] = []
+    const accentHex = accent === undefined ? undefined : parseUserColor(accent)
+    if (accent !== undefined) {
+      if (!accentHex) issues.push({ path: 'accent', message: 'Enter a color as #RRGGBB or three numbers from 0 to 255' })
+      else if (!accentProblems(accentHex).ok) issues.push({ path: 'accent', message: accentProblems(accentHex).message ?? '' })
+    }
     const normalized: Record<Id, string> = {}
     for (const [id, input] of Object.entries(changes)) {
       if (!s.categories.some((c) => c.id === id)) {
@@ -40,7 +57,7 @@ export function setCategoryColors(changes: Record<Id, string>, paletteId: Palett
     return ok({
       ...s,
       categories: s.categories.map((c) => (normalized[c.id] ? { ...c, color: normalized[c.id] as string } : c)),
-      preferences: { ...s.preferences, paletteId },
+      preferences: withPalette(s.preferences, paletteId, paletteId === 'custom' ? (accentHex ?? s.preferences.customAccent) : undefined),
     })
   }
 }

@@ -1,5 +1,5 @@
-import type { Density } from '../../core/model/types'
-import { setDensity, setHighContrast } from '../../core/services/preferences'
+import type { ColorScheme, Density } from '../../core/model/types'
+import { setColorScheme, setDensity, setHighContrast } from '../../core/services/preferences'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { useAppSnapshot, useCommands } from '../../state/hooks'
@@ -13,6 +13,12 @@ const DENSITY_OPTIONS = [
   { value: 'detailed', label: 'Detailed' },
 ] as const satisfies readonly { value: Density; label: string }[]
 
+const SCHEME_OPTIONS = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'Match my device' },
+] as const satisfies readonly { value: ColorScheme; label: string }[]
+
 /** Accessibility settings (SPEC §5.2): density, high contrast and colors, first on the Settings page (A11Y-014). */
 export function AccessibilitySettings() {
   const snapshot = useAppSnapshot()
@@ -23,6 +29,13 @@ export function AccessibilitySettings() {
     const result = await run(setDensity(density))
     const label = DENSITY_OPTIONS.find((o) => o.value === density)?.label ?? density
     if (result.ok) announce(`Information density set to ${label}`)
+    else announce(describeFailure(result.error), 'assertive')
+  }
+
+  async function changeScheme(scheme: ColorScheme) {
+    const result = await run(setColorScheme(scheme))
+    const label = SCHEME_OPTIONS.find((o) => o.value === scheme)?.label ?? scheme
+    if (result.ok) announce(`Appearance set to ${label}`)
     else announce(describeFailure(result.error), 'assertive')
   }
 
@@ -41,6 +54,13 @@ export function AccessibilitySettings() {
         options={DENSITY_OPTIONS}
         value={snapshot.preferences.density}
         onChange={(d) => void changeDensity(d)}
+      />
+      <SegmentedControl<ColorScheme>
+        legend="Appearance"
+        hint="Light or dark colors. High contrast is always light. Match my device follows your system setting."
+        options={SCHEME_OPTIONS}
+        value={snapshot.preferences.colorScheme ?? 'light'}
+        onChange={(s) => void changeScheme(s)}
       />
       <div>
         <label className="flex min-h-11 items-center gap-3 font-medium">

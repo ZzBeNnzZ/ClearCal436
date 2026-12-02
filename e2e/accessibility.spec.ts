@@ -11,31 +11,43 @@ async function expectNoAxeViolations(page: Page, label: string) {
   expect(summary, `axe violations on ${label}`).toEqual([])
 }
 
-type Theme = 'normal' | 'high contrast' | 'custom palette'
+type Theme = 'normal' | 'high contrast' | 'custom palette' | 'colorblind palette' | 'muted palette' | 'high contrast palette'
+  | 'dark' | 'dark custom palette' | 'dark colorblind palette' | 'dark muted palette'
+const PRESET_IDS: Partial<Record<Theme, string>> = {
+  'colorblind palette': 'colorblind', 'muted palette': 'muted', 'high contrast palette': 'high-contrast',
+  'dark colorblind palette': 'colorblind', 'dark muted palette': 'muted',
+}
 /** Test setup only: write the theme straight into saved data, then reload (the flows below use the real UI). */
 async function useTheme(page: Page, theme: Theme) {
   if (theme === 'normal') return
   await page.evaluate((t) => {
     const key = 'clearcal.state.v1'
-    const s = JSON.parse(localStorage.getItem(key) ?? '{}') as { revision: number; preferences: { highContrast: boolean; paletteId: string }; categories: { id: string; color: string }[] }
-    if (t === 'high contrast') s.preferences.highContrast = true
-    else {
+    const s = JSON.parse(localStorage.getItem(key) ?? '{}') as { revision: number; preferences: { highContrast: boolean; colorScheme?: string; paletteId: string; customAccent?: string }; categories: { id: string; color: string }[] }
+    if (t.name.startsWith('dark')) s.preferences.colorScheme = 'dark'
+    if (t.preset) s.preferences.paletteId = t.preset
+    else if (t.name === 'high contrast') s.preferences.highContrast = true
+    else if (t.name.includes('custom')) {
       s.categories = s.categories.map((c) => (c.id === 'cat-homework' ? { ...c, color: '#0B6E4F' } : c.id === 'cat-personal' ? { ...c, color: '#7A2E00' } : c))
       s.preferences.paletteId = 'custom'
+      s.preferences.customAccent = '#0F5FA6'
     }
     s.revision += 1
     localStorage.setItem(key, JSON.stringify(s))
-  }, theme)
+  }, { name: theme, preset: PRESET_IDS[theme] })
   await page.reload()
 }
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 
-for (const theme of ['normal', 'high contrast', 'custom palette'] as const) {
+for (const theme of [
+  'normal', 'high contrast', 'custom palette', 'colorblind palette', 'muted palette', 'high contrast palette',
+  'dark', 'dark custom palette', 'dark colorblind palette', 'dark muted palette',
+] as const) {
   test(`AT-26 / AT-19: every page and Phase 3–4 dialog passes axe in ${theme}`, async ({ page }) => {
     await loadExampleData(page)
     await useTheme(page, theme)
     if (theme === 'high contrast') await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast')
+    if (theme.startsWith('dark')) await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
     for (const [path, title] of [
       ['/today', 'Today'], ['/calendar/month', 'Calendar'], ['/calendar/week', 'Calendar'], ['/calendar/agenda', 'Calendar'],
       ['/tasks?show=all', 'Tasks'], ['/focus', 'Focus Mode'], ['/settings', 'Settings'],
@@ -84,10 +96,14 @@ test('EVAL-3: choose the colorblind-friendly palette and high contrast with the 
   await tabTo(page, palette.getByRole('radio', { name: 'Default' }))
   await page.keyboard.press('ArrowDown')
   await expect(palette.getByRole('radio', { name: 'Colorblind-friendly' })).toBeChecked()
-  await expect(palette.getByRole('textbox', { name: 'Homework color, HEX' })).toHaveValue('#A14A00')
+  // Presets are read-only: the colors are text, with no inputs.
+  await expect(palette.getByRole('list', { name: 'Colorblind-friendly colors' })).toContainText('Homework: Burnt orange')
+  await expect(palette.getByRole('textbox')).toHaveCount(0)
   await tabTo(page, palette.getByRole('button', { name: 'Save colors' }))
   await page.keyboard.press('Enter')
   await expect(page.getByRole('status').filter({ hasText: 'Palette saved' })).toBeAttached()
+  // The whole app follows the palette, not only the category colors.
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'colorblind')
   await tabTo(page, page.getByRole('switch', { name: 'High contrast' }), { backwards: true })
   await page.keyboard.press('Space')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast')
@@ -165,4 +181,26 @@ test('AT-16 / AT-17: week and priority filters say what they hide and reset with
   await page.keyboard.press('Enter')
   await expect(summary).toBeHidden()
   await expect(page.getByText('Hidden by week filter')).toHaveCount(0)
+})
+
+test('AT-35 / FR-024: switch to dark mode with the keyboard, keep it after a reload, and high contrast overrides it', async ({ page }) => {
+  await loadSampleWeek(page)
+  await tabTo(page, page.getByRole('link', { name: 'Accessibility settings' }))
+  await page.keyboard.press('Enter')
+  await expect(h1(page, 'Settings')).toBeFocused()
+  const appearance = page.getByRole('group', { name: 'Appearance' })
+  await tabTo(page, appearance.getByRole('radio', { name: 'Light' }))
+  await page.keyboard.press('ArrowRight')
+  await expect(appearance.getByRole('radio', { name: 'Dark' })).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
+  await expect(page.getByRole('status').filter({ hasText: 'Appearance set to Dark' })).toBeAttached()
+  await expectNoAxeViolations(page, 'settings in dark mode')
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
+
+  await tabTo(page, page.getByRole('switch', { name: 'High contrast' }))
+  await page.keyboard.press('Space')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast')
+  await expect(page.locator('html')).not.toHaveAttribute('data-scheme', 'dark')
 })

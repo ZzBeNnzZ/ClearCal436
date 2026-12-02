@@ -79,3 +79,24 @@ describe('AT-34 example tasks', () => {
     expect(snapshot.taskBlocks.map((block) => block.taskId)).toEqual([byTitle('Write lab report')?.id, byTitle('Grocery run')?.id])
   })
 })
+
+describe('AT-15 example data is rich enough to compare density levels', () => {
+  const snapshot = buildExampleSnapshot(TODAY, CHI)
+  const items = [...snapshot.fixedEvents, ...snapshot.flexibleTasks]
+
+  it('gives every item but the holiday a location or description, tags and a description', () => {
+    for (const item of items.filter((i) => i.title !== 'Campus holiday')) {
+      expect(item.tags.length, `${item.title} tags`).toBeGreaterThan(0)
+      expect(item.description, `${item.title} description`).toBeTruthy()
+    }
+  })
+
+  it('gives every item but the holiday and one task a named priority', () => {
+    const unlisted = items.filter((i) => i.priority === 'unlisted').map((i) => i.title)
+    expect(unlisted).toEqual(['Campus holiday'])
+  })
+
+  it('has a long description that the Detailed card clamps to two lines', () => {
+    expect(items.some((i) => (i.description?.length ?? 0) > 100)).toBe(true)
+  })
+})

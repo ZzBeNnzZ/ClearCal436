@@ -136,10 +136,16 @@ export interface FocusRestore {
   visibleWeekKeys: string[]
 }
 
+export type ColorScheme = 'light' | 'dark' | 'system'
+
 export interface Preferences {
   density: Density
   highContrast: boolean
+  /** Light, dark, or follow the device (FR-024). Missing means light. High contrast is always light. */
+  colorScheme?: ColorScheme
   paletteId: string
+  /** App accent color of the custom palette (#RRGGBB); only used while paletteId is 'custom'. */
+  customAccent?: string
   visibleCalendarIds: Id[]
   visiblePriorities: Priority[]
   /** Empty array means all weeks are visible. */

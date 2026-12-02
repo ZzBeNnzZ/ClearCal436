@@ -1,6 +1,6 @@
 # Requirements tracker
 
-Last updated: 2026-12-02 (end of Phase 4).
+Last updated: 2026-12-02 (Phase 4 follow-up: app-wide palettes, richer example data, dark mode).
 
 Status values: `not started`, `in progress`, `partial`, `done` (acceptance test passes in the integrated app), `blocked`.
 A requirement is `done` only when its acceptance test passes in the integrated app (SPEC §0).
@@ -25,13 +25,14 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-014 | Information density and event detail | 4 | done | AT-15 | Minimal/Balanced/Detailed (block status in Detailed); any card opens the full details dialog (ADR-044/045) |
 | FR-015 | Week filters | 4 | done | AT-16 | Month view week checkboxes, "Hidden by week filter" rows, dates stay; active-filter summary + Reset everywhere |
 | FR-016 | Calendar and priority legend | 4 | done | AT-17 | Sidebar legend (categories + used-by, item types, priority labels); priority filter with All/mixed |
-| FR-017 | Editable palette | 4 | done | AT-18 | 4 presets, HEX + RGB inputs, contrast check with ratio text, draft/save/cancel/reset, add category |
+| FR-017 | Editable palette | 4 | done | AT-18 | 4 read-only presets that restyle the whole app (data-palette tokens) with named colors in text; Custom = HEX + RGB per category + app accent with contrast check; save/cancel/reset/undo; add category (ADR-055/056) |
 | FR-018 | High contrast | 4 | done | AT-19 | Persistent switch; data-theme on <html>; cards, dialogs, backdrop, disabled, 3px focus; axe in HC on every page |
 | FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density, filters, high contrast, palette, focus, week start, windows persist across reload; "reset settings only" not built (Phase 6) |
 | FR-020 | Data persistence and recovery | 0 | partial | AT-21 | Repository contract, LocalStorage/Memory, corruption/quota/unavailable recovery; backup export/import UI in Phase 6 |
 | FR-021 | Focus Mode | 4 | done | AT-22 | Enter/exit, persists on reload, hides nav/sidebar/legend/free rows, Next up + Important tasks, restores prior density and filters |
 | FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete, block cancel and plan confirm; error summaries in task, block and windows forms; scheduling failures in role=alert |
 | FR-023 | Demo and study mode | 0 | done | AT-24 | Blank / study sample / Example data (§10.4) with confirmed resets |
+| FR-024 | Dark mode | 4 | done | AT-35 | Appearance: Light / Dark / Match my device; dark tokens per palette; category ink lift; custom accent derived; high contrast stays light (ADR-058–060). Manual screen pass pending |
 
 ## Accessibility requirements
 
@@ -51,7 +52,7 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | A11Y-012 | Focus not obscured (WCAG 2.4.11) | partial | AT-33 | Toast after main, reserved padding; manual check pending |
 | A11Y-013 | Keyboard models and shortcuts (WCAG 2.1.4) | partial | AT-25 | Segmented control = native radios |
 | A11Y-014 | Consistent help and settings (WCAG 3.2.6) | done | AT-33 | Accessibility link in header on every page |
-| A11Y-015 | Redundant entry and color input (WCAG 3.3.7) | partial | AT-18 | Colors by HEX or RGB text, no pointer-only picker; redundant-entry review across all forms pending |
+| A11Y-015 | Redundant entry and color input (WCAG 3.3.7) | partial | AT-18 | Custom colors by HEX or RGB text, no pointer-only picker; redundant-entry review across all forms pending |
 
 ## Acceptance tests
 
@@ -74,7 +75,7 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-15 | Switch all density modes: Minimal only time icon title; Balanced short details; Detailed full fields; preview  | E2E | done | EventCard.test, TodayPage.test, accessibility.spec (EVAL-5) |
 | AT-16 | Month with five/six rows; select subset weeks; outside event cards hidden, dates visible; reset restores cards | unit + E2E | done | displayFilters.test, Filters.test, accessibility.spec |
 | AT-17 | Use all priority/category filters and combination; icon legend has names; priority labels readable; scheduler  | E2E | done | displayFilters.test (scheduler unchanged), Filters.test, CalendarLegend.test, accessibility.spec (EVAL-4) |
-| AT-18 | Set HEX/RGB color via editor, preview then save; invalid input rejected; cancel/reset correct; category change | unit + E2E | done | palette.test, PaletteEditor.test, accessibility.spec (EVAL-3) |
+| AT-18 | Set HEX/RGB color via editor, preview then save; invalid input rejected; cancel/reset correct; category change | unit + E2E | done | palette.test, PaletteEditor.test (presets read-only, app-wide, custom accent), tokens.test (every palette contrast + CSS sync), accessibility.spec (EVAL-3; axe in 6 themes) |
 | AT-19 | Enable contrast in all views/dialogs; persist refresh; verify computed contrasts; no custom category color bre | E2E + manual | partial | HighContrast.test, tokens.test, accessibility.spec axe in HC; manual check pending |
 | AT-20 | Save nondefault density, visibility, palette, windows; reload; reset settings only; schedule intact | repository + E2E | partial | Reload tests for density, filters, HC, focus, palette; settings-only reset in Phase 6 |
 | AT-21 | Persist data, reload, export/restore backup, handle corrupt snapshot and simulated quota error, migration from | repository contract + E2E | partial | Contract + recovery tests; old-schema migration pending v2; backup UI Phase 6 |
@@ -90,4 +91,5 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-31 | Screen reader navigate selected date, then events, then details and edit; accessible date/time names correct | manual | not started | |
 | AT-32 | Reduced motion; user preference changes do not rearrange content unexpectedly; no flashing | manual | partial | Reduced motion automated; manual pending |
 | AT-33 | Measure target sizes at mobile width; tab through every page with toasts/drawers open and confirm focus never | E2E + manual | partial | Targets, header settings link |
-| AT-34 | Example data workspace: rich, current-week sample events and tasks for exploring every feature | unit + E2E | done | Example events + tasks (exampleData.test, TasksPage.test) |
+| AT-34 | Example data workspace: rich, current-week sample events and tasks for exploring every feature | unit + E2E | done | Example events + tasks with priority, location, tags and description on every item (ADR-057) (exampleData.test, TasksPage.test) |
+| AT-35 | Dark mode: keyboard switch, persistence, axe in 4 dark themes, high contrast override | unit + E2E + manual | done | ColorScheme.test, tokens.test (dark contrast + CSS sync + lift), categoryInk.test, palette.test, accessibility.spec (axe ×4 dark, keyboard flow); manual check pending |

@@ -5,6 +5,7 @@ import type { AgendaItem } from '../../core/agenda/agenda'
 import type { Category, Density } from '../../core/model/types'
 import { localDateOf } from '../../core/time/dates'
 import { formatShortDate, formatTime } from '../../core/time/format'
+import { categoryInk, categoryTint } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
 
 export interface EventCardProps {
@@ -45,7 +46,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
   return (
     <div
       className={`event-card relative flex flex-col rounded-xl border text-ink ${isBlock ? 'border-dashed border-line-control' : 'border-line'} ${compact ? 'px-2 py-1 text-sm' : 'gap-1 px-3 py-2'}`}
-      style={{ borderInlineStartColor: color, borderInlineStartWidth: 4, borderInlineStartStyle: 'solid', background: `color-mix(in srgb, ${color} ${isBlock ? '6' : '12'}%, white)` }}
+      style={{ borderInlineStartColor: categoryInk(color), borderInlineStartWidth: 4, borderInlineStartStyle: 'solid', background: categoryTint(color, isBlock ? 6 : 12) }}
     >
       <button
         type="button"
@@ -58,7 +59,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
           {itemTimeText(item, timeZone)}
           <span className="sr-only">,</span>
         </time>{' '}
-        <CategoryIcon name={category?.icon ?? 'Calendar'} size={compact ? 14 : 18} className="shrink-0" style={{ color }} />
+        <CategoryIcon name={category?.icon ?? 'Calendar'} size={compact ? 14 : 18} className="shrink-0" style={{ color: categoryInk(color) }} />
         <span className={`font-medium ${compact ? 'truncate' : ''}`}>
           {item.title}
           <span className="sr-only">

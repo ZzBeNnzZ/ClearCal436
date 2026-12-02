@@ -59,7 +59,7 @@ describe('AT-22 Focus Mode (FR-021)', () => {
     expect(within(next).getAllByRole('button').length).toBeGreaterThan(0)
     const important = screen.getByRole('region', { name: 'Important tasks' })
     expect(within(important).getAllByRole('listitem').map((li) => li.querySelector('[data-task-title]')?.textContent)).toEqual([
-      'Renew library book', 'Read chapter 5', 'Prepare presentation',
+      'Renew library book', 'Read chapter 5', 'Write lab report', 'Prepare presentation',
     ])
     expect(important).toHaveTextContent('Overdue')
     expect(important).toHaveTextContent('High priority')

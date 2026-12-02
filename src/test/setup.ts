@@ -25,14 +25,20 @@ let narrowViewport = false
 export function setViewportNarrow(narrow: boolean): void {
   narrowViewport = narrow
 }
+// The test device prefers light unless a test calls setDeviceDark(true) before rendering (FR-024).
+let deviceDark = false
+export function setDeviceDark(dark: boolean): void {
+  deviceDark = dark
+}
 afterEach(() => {
   narrowViewport = false
+  deviceDark = false
 })
 if (typeof window !== 'undefined') Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: (query: string) =>
     ({
-      matches: query.includes('max-width') ? narrowViewport : !narrowViewport,
+      matches: query.includes('prefers-color-scheme') ? query.includes('dark') === deviceDark : query.includes('max-width') ? narrowViewport : !narrowViewport,
       media: query,
       onchange: null,
       addEventListener: () => undefined,
