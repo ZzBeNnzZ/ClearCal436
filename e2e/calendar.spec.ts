@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { h1, loadExampleData, loadSampleWeek, tabTo } from './helpers'
 
 // Keyboard only (AT-25): no click() in this file.

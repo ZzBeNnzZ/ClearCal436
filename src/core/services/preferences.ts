@@ -1,5 +1,5 @@
 import { timeWindowSchema } from '../model/schemas'
-import { PRIORITIES, type Density, type Preferences, type Priority, type TimeWindow, type WeekStart } from '../model/types'
+import { PRIORITIES, type ColorScheme, type Density, type Preferences, type Priority, type TimeWindow, type WeekStart } from '../model/types'
 import { isValidLocalDate } from '../time/calendarGrid'
 import type { SnapshotCommand } from './command'
 import { err, ok } from './result'
@@ -66,6 +66,16 @@ export function resetFilters(): SnapshotCommand {
 /** High contrast applies and persists immediately: a clear, user-initiated toggle (FR-018, SPEC §5.2). */
 export function setHighContrast(highContrast: boolean): SnapshotCommand {
   return updatePreferences({ highContrast })
+}
+
+/** Light, dark or follow the device; applies and persists immediately (FR-024). */
+export function setColorScheme(colorScheme: ColorScheme): SnapshotCommand {
+  return updatePreferences({ colorScheme })
+}
+
+/** Reduce motion applies and persists immediately (FR-025). */
+export function setReduceMotion(reduceMotion: boolean): SnapshotCommand {
+  return updatePreferences({ reduceMotion })
 }
 
 /**

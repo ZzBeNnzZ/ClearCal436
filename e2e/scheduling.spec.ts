@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { h1, loadSampleWeek, tabTo } from './helpers'
 
 // Keyboard only (AT-25): no click() in this file. fill() is used for number/date/time fields, as a keyboard user types them.

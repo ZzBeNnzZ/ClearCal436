@@ -1,6 +1,7 @@
 import { ListTodo } from 'lucide-react'
 import { useId } from 'react'
 import { PRIORITY_LABEL } from '../../core/agenda/describe'
+import { categoryInk } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
 import { useAppSnapshot } from '../../state/hooks'
 
@@ -28,8 +29,8 @@ export function CalendarLegend() {
               const calendars = usedBy(category.id)
               return (
                 <li key={category.id} className="flex items-start gap-2">
-                  <span aria-hidden="true" className="mt-1 size-4 shrink-0 rounded border border-line-control" style={{ background: category.color }} />
-                  <CategoryIcon name={category.icon} size={18} className="mt-0.5 shrink-0" style={{ color: category.color }} />
+                  <span aria-hidden="true" className="mt-1 size-4 shrink-0 rounded border border-line-control" style={{ background: categoryInk(category.color) }} />
+                  <CategoryIcon name={category.icon} size={18} className="mt-0.5 shrink-0" style={{ color: categoryInk(category.color) }} />
                   <span>
                     <span data-category-name className="font-medium">{category.name}</span>
                     <span className="block text-sm text-ink-muted">

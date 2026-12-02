@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { h1, loadExampleData, loadSampleWeek } from './helpers'
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -59,11 +59,14 @@ test('AT-33 / A11Y-011: interactive targets are at least 24×24 px at mobile wid
   }
 })
 
-test('A11Y-009: reduced motion turns off transitions', async ({ page }) => {
+test('A11Y-009: the device reduced-motion setting replaces slides with fades', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await loadSampleWeek(page)
-  const duration = await page.getByRole('link', { name: 'Calendar' }).evaluate((el) => getComputedStyle(el).transitionDuration)
-  expect(['0s', '1e-05s']).toContain(duration)
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+  const card = page.locator('.event-card').first()
+  await expect(card).toBeVisible()
+  expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('fade-in')
+  expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe('none')
 })
 
 test('AT-26: Phase 1 dialogs and panels have no axe violations', async ({ page }) => {

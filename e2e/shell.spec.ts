@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 import { expectFocusNotOnBody, h1, loadSampleWeek, tabTo } from './helpers'
 
 // Keyboard only: no click() anywhere in this file (AT-25).

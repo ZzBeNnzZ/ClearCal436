@@ -9,6 +9,7 @@ import { useAppSnapshot, useCommands } from '../../state/hooks'
 import { describeFailure } from '../../state/messages'
 import { selectCategoryById } from '../../state/selectors'
 import { focusFallback } from '../../shared/a11y/focus'
+import { categoryInk } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { useToast } from '../../shared/ui/useToast'
@@ -110,7 +111,7 @@ export function MyCalendars() {
                     onChange={(e) => void toggle(calendar.id, calendar.name, e.target.checked)}
                     className="size-6 accent-accent"
                   />
-                  <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} style={{ color: category?.color }} />
+                  <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} style={{ color: category ? categoryInk(category.color) : undefined }} />
                   <span>{calendar.name}</span>
                   <span className="text-sm text-ink-muted">({category?.name ?? 'Other'})</span>
                 </label>

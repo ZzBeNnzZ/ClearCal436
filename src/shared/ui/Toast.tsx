@@ -83,7 +83,7 @@ function ToastItem({ toast, onDismiss }: { toast: ActiveToast; onDismiss: () => 
   return (
     <div
       ref={container}
-      className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-line-control bg-ink px-4 py-3 text-page sm:w-auto"
+      className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-line-control bg-ink px-4 py-3 text-page sm:w-auto"
     >
       <p className="flex-1">{toast.message}</p>
       {toast.actionLabel && toast.onAction && (
@@ -93,7 +93,7 @@ function ToastItem({ toast, onDismiss }: { toast: ActiveToast; onDismiss: () => 
             toast.onAction?.()
             onDismiss()
           }}
-          className="min-h-11 rounded-lg px-3 font-semibold underline underline-offset-2 hover:bg-white/10"
+          className="min-h-11 rounded-lg px-3 font-semibold underline underline-offset-2 hover:bg-page/20"
         >
           {toast.actionLabel}
         </button>
@@ -102,7 +102,7 @@ function ToastItem({ toast, onDismiss }: { toast: ActiveToast; onDismiss: () => 
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-page/20"
       >
         <X aria-hidden="true" size={18} />
       </button>

@@ -15,6 +15,8 @@ export function DEFAULT_PREFERENCES(timeZone: string): Preferences {
   return {
     density: 'minimal',
     highContrast: false,
+    colorScheme: 'light',
+    reduceMotion: false,
     paletteId: 'default',
     visibleCalendarIds: [],
     visiblePriorities: [...PRIORITIES],

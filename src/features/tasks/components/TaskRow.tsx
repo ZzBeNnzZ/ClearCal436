@@ -7,6 +7,7 @@ import { completeTask, deleteTask, reopenTask } from '../../../core/services/tas
 import { localDateOf } from '../../../core/time/dates'
 import { formatShortDate, formatTime, formatTimeRange } from '../../../core/time/format'
 import { Button } from '../../../shared/ui/Button'
+import { categoryInk } from '../../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../../shared/ui/CategoryIcon'
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog'
 import { useAppSnapshot, useNow } from '../../../state/hooks'
@@ -39,7 +40,7 @@ export function TaskRow({ row }: { row: TaskListItem }) {
       <p className="my-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1"><ListTodo aria-hidden="true" size={18} /> Flexible task</span>
         <span className="inline-flex items-center gap-1">
-          <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} style={{ color: category?.color }} />{category?.name ?? 'Other'}
+          <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} style={{ color: category ? categoryInk(category.color) : undefined }} />{category?.name ?? 'Other'}
         </span>
         <span>{PRIORITY_LABEL[task.priority] ?? 'Unlisted priority'}</span>
       </p>

@@ -1,5 +1,5 @@
 import { Accessibility, Menu, Plus, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, ViewTransition } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { focusFallback } from '../shared/a11y/focus'
 import { useMediaQuery } from '../shared/a11y/useMediaQuery'
@@ -128,9 +128,12 @@ function ShellLayout() {
           </div>
         )}
         {/* Bottom padding keeps content clear of the toast region (A11Y-012). */}
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-32 focus:outline-none">
-          <Outlet />
-        </main>
+        {/* React's ViewTransition names <main> only while a page transition runs; motion.css styles it (FR-025). */}
+        <ViewTransition name="page">
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-32 focus:outline-none">
+            <Outlet />
+          </main>
+        </ViewTransition>
       </div>
     </div>
   )
