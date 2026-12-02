@@ -3,6 +3,7 @@ import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-r
 import { localDateOf } from '../core/time/dates'
 import type { CalendarRepository } from '../data/repository/CalendarRepository'
 import { createRepository } from '../data/repository/createRepository'
+import { SchedulerContext, workerScheduler, type Scheduler } from '../features/scheduling'
 import { WorkspaceGate } from '../features/workspace'
 import { AnnouncerProvider } from '../shared/ui/Announcer'
 import { ToastProvider } from '../shared/ui/Toast'
@@ -19,6 +20,8 @@ export interface AppProps {
   initialEntries?: string[]
   /** Injectable clock; tests pin it. */
   now?: () => Date
+  /** Runs schedule generation. Defaults to a Web Worker; tests pass an in-process one. */
+  scheduler?: Scheduler
 }
 
 const systemNow = () => new Date()
@@ -27,7 +30,7 @@ function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone
 }
 
-export function App({ repository: given, timeZone = browserTimeZone(), initialEntries, now = systemNow }: AppProps) {
+export function App({ repository: given, timeZone = browserTimeZone(), initialEntries, now = systemNow, scheduler = workerScheduler }: AppProps) {
   const today = () => localDateOf(now().toISOString(), timeZone)
   const [repository, setRepository] = useState<CalendarRepository>(() => given ?? createRepository({ kind: 'local' }, { timeZone, today }))
   const [router] = useState(() => (initialEntries ? createMemoryRouter(routes, { initialEntries }) : createBrowserRouter(routes)))
@@ -42,7 +45,9 @@ export function App({ repository: given, timeZone = browserTimeZone(), initialEn
                 setRepository(createRepository({ kind: 'memory' }, { timeZone, today }))
               }}
             >
-              <RouterProvider router={router} />
+              <SchedulerContext.Provider value={scheduler}>
+                <RouterProvider router={router} />
+              </SchedulerContext.Provider>
             </WorkspaceGate>
           </AppStoreProvider>
         </ToastProvider>

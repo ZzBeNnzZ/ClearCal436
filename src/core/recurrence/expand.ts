@@ -84,9 +84,14 @@ function overlaps(o: Occurrence, range: Range): boolean {
 
 /**
  * Expand one fixed event into occurrences overlapping `range` (half-open), applying cancelled and moved exceptions.
- * Bounded: at most MAX_OCCURRENCES per call, reported via `truncated`.
+ * Bounded: at most `limit` (default MAX_OCCURRENCES) per call, reported via `truncated`.
  */
-export function expandEvent(event: FixedEvent, exceptions: readonly RecurrenceException[], range: Range): { occurrences: Occurrence[]; truncated: boolean } {
+export function expandEvent(
+  event: FixedEvent,
+  exceptions: readonly RecurrenceException[],
+  range: Range,
+  limit: number = MAX_OCCURRENCES,
+): { occurrences: Occurrence[]; truncated: boolean } {
   const recurrence = event.recurrence
   if (!recurrence) {
     const single = occurrenceFromSpan(event, event.span.allDay ? event.span.startDate : event.span.start, false)
@@ -125,7 +130,7 @@ export function expandEvent(event: FixedEvent, exceptions: readonly RecurrenceEx
     if (exception?.cancelled) continue
     const occurrence = occurrenceFromSpan(applyException(base.event, exception), base.key, exception !== undefined)
     if (!overlaps(occurrence, range)) continue
-    if (occurrences.length >= MAX_OCCURRENCES) {
+    if (occurrences.length >= limit) {
       truncated = true
       break
     }

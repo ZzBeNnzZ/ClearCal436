@@ -97,3 +97,18 @@ describe('AT-09 task blocks in the agenda', () => {
     expect(hidden.freeGaps).toContainEqual({ start: end, end: '2026-12-01T00:00:00.000Z' })
   })
 })
+
+describe('AT-38 expandAgenda reports truncated events', () => {
+  it('returns the same items as agendaItems plus the truncated event ids', async () => {
+    const { makeEvent, at, baseSnapshot, withItems } = await import('../../../test/builders')
+    const { agendaItems, expandAgenda } = await import('../items')
+    const daily = makeEvent('daily', { start: at('2026-12-01', '10:00'), end: at('2026-12-01', '11:00'), recurrence: { frequency: 'daily', interval: 1 } })
+    const snapshot = withItems(baseSnapshot(), { events: [daily] })
+    const range = { start: at('2026-12-01', '00:00'), end: at('2026-12-31', '00:00') }
+    const normal = expandAgenda(snapshot, range)
+    expect(normal.truncatedEventIds).toEqual([])
+    expect(normal.items).toEqual(agendaItems(snapshot, range))
+    expect(expandAgenda(snapshot, range, { maxOccurrences: 4 }).truncatedEventIds).toEqual(['daily'])
+  })
+})
+

@@ -82,6 +82,18 @@ describe('AT-21 snapshot validation', () => {
     expect(parseSnapshot({ ...saved, preferences: older }).ok).toBe(true)
     expect(parseSnapshot({ ...saved, preferences: { ...saved.preferences, calendarsExpanded: 1 } }).ok).toBe(false)
   })
+  it('accepts optional task session bounds, saved data without them, and rejects invalid values', () => {
+    const base = createEmptySnapshot('UTC')
+    const task = { id: 't', type: 'flexible', calendarId: 'c', categoryId: 'cat-other', title: 'T', priority: 'unlisted', tags: [], createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', durationMinutes: 120, deadline: '2026-12-05T00:00:00.000Z', allowSplit: true }
+    const withCalendar = { ...base, calendars: [{ id: 'c', name: 'C', categoryId: 'cat-other', source: 'local' as const }], preferences: { ...base.preferences, visibleCalendarIds: ['c'] } }
+    const parse = (t: object) => parseSnapshot({ ...withCalendar, flexibleTasks: [t] })
+    expect(parse(task).ok).toBe(true)
+    const bounded = parse({ ...task, minSessionMinutes: 45, maxSessionMinutes: 90 })
+    expect(bounded.ok && bounded.value.flexibleTasks[0]).toMatchObject({ minSessionMinutes: 45, maxSessionMinutes: 90 })
+    expect(parse({ ...task, minSessionMinutes: 0 }).ok).toBe(false)
+    expect(parse({ ...task, maxSessionMinutes: -5 }).ok).toBe(false)
+    expect(parse({ ...task, minSessionMinutes: 1.5 }).ok).toBe(false)
+  })
   it('rejects a non-boolean view options preference', () => {
     const saved = createEmptySnapshot('UTC')
     expect(parseSnapshot({ ...saved, preferences: { ...saved.preferences, viewOptionsExpanded: 'yes' } }).ok).toBe(false)

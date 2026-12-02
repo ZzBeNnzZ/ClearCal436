@@ -18,7 +18,7 @@ function setup(repository: CalendarRepository) {
 
 describe('app store', () => {
   it('asks for setup when nothing is saved, then loads the sample week', async () => {
-    const { result } = setup(new MemoryRepository({ timeZone: zone }))
+    const { result } = setup(new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' }))
     await waitFor(() => {
       expect(result.current.status).toBe('needs-setup')
     })
@@ -28,7 +28,7 @@ describe('app store', () => {
   })
 
   it('commits a command through the repository and increments the revision', async () => {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('empty')
     const { result } = setup(repository)
     await waitFor(() => {
@@ -44,7 +44,7 @@ describe('app store', () => {
   })
 
   it('keeps the previous state when another tab saved first', async () => {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('empty')
     repository.commit = () => Promise.reject(new RevisionConflictError(0, 4))
     const { result } = setup(repository)
@@ -62,7 +62,7 @@ describe('app store', () => {
   })
 
   it('undoes the last change through a new commit', async () => {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('empty')
     const { result } = setup(repository)
     await waitFor(() => {
@@ -77,7 +77,7 @@ describe('app store', () => {
   })
 
   it('AT-09 rejects a task toast undo after a later change', async () => {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('demo')
     const { result } = setup(repository)
     await waitFor(() => { expect(result.current.status).toBe('ready') })
@@ -88,7 +88,7 @@ describe('app store', () => {
   })
 
   it('reports corrupt saved data as an error state', async () => {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     repository.load = () => Promise.reject(new CorruptSnapshotError('{bad', []))
     const { result } = setup(repository)
     await waitFor(() => {
@@ -98,7 +98,7 @@ describe('app store', () => {
   })
 
   it('reloads when another tab changes the saved data', async () => {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('empty')
     let notify: () => void = () => undefined
     repository.subscribe = (listener) => {
@@ -123,7 +123,7 @@ describe('app store', () => {
 
 describe('undo with display-only commits (FR-019, FR-022)', () => {
   async function ready() {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('demo')
     const view = setup(repository)
     await waitFor(() => {
@@ -240,7 +240,7 @@ describe('undo with display-only commits (FR-019, FR-022)', () => {
   })
 
   it('refuses undo after another tab reloaded newer data and does not write the stale snapshot', async () => {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('demo')
     let notify: () => void = () => undefined
     repository.subscribe = (listener) => {
@@ -277,7 +277,7 @@ describe('undo with display-only commits (FR-019, FR-022)', () => {
 describe('undo with calendar visibility changes (FR-004, FR-022)', () => {
   const displayOnly = { undoable: false }
   async function ready() {
-    const repository = new MemoryRepository({ timeZone: zone })
+    const repository = new MemoryRepository({ timeZone: zone, today: () => '2026-11-30' })
     await repository.reset('demo')
     const view = setup(repository)
     await waitFor(() => {

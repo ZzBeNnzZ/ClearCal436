@@ -34,12 +34,15 @@ function byTime(a: AgendaItem, b: AgendaItem): number {
   return Date.parse(a.start) - Date.parse(b.start) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
 }
 
-/** Expand fixed occurrences and join accepted blocks to their task before applying display filters. */
-export function agendaItems(s: AppSnapshot, range: Range): AgendaItem[] {
+/** Like `agendaItems`, plus the ids of events whose expansion hit the occurrence limit (so items may be missing). */
+export function expandAgenda(s: AppSnapshot, range: Range, opts: { maxOccurrences?: number } = {}): { items: AgendaItem[]; truncatedEventIds: Id[] } {
   const sources = new Map(s.calendars.map((c) => [c.id, c.source]))
   const items: AgendaItem[] = []
+  const truncatedEventIds: Id[] = []
   for (const fixed of s.fixedEvents) {
-    for (const occurrence of expandEvent(fixed, s.recurrenceExceptions, range).occurrences) {
+    const expanded = expandEvent(fixed, s.recurrenceExceptions, range, opts.maxOccurrences)
+    if (expanded.truncated) truncatedEventIds.push(fixed.id)
+    for (const occurrence of expanded.occurrences) {
       const { calendarId, categoryId, title, priority, busy } = occurrence.event
       items.push({
         kind: 'event', id: occurrence.eventId + '|' + occurrence.key, occurrence,
@@ -69,5 +72,10 @@ export function agendaItems(s: AppSnapshot, range: Range): AgendaItem[] {
       })
     })
   }
-  return items.sort(byTime)
+  return { items: items.sort(byTime), truncatedEventIds }
+}
+
+/** Expand fixed occurrences and join accepted blocks to their task before applying display filters. */
+export function agendaItems(s: AppSnapshot, range: Range): AgendaItem[] {
+  return expandAgenda(s, range).items
 }

@@ -1,6 +1,6 @@
 # Requirements tracker
 
-Last updated: 2026-12-01 (end of Phase 2, plus the View options panel increment).
+Last updated: 2026-12-01 (end of Phase 2, View options and calendar sidebar increments, Increment 3 step 1 in progress).
 
 Status values: `not started`, `in progress`, `partial`, `done` (acceptance test passes in the integrated app), `blocked`.
 A requirement is `done` only when its acceptance test passes in the integrated app (SPEC §0).
@@ -18,10 +18,10 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-007 | Flexible task CRUD | 2 | done |  | Flexible task create/edit/delete: duration, deadline, split, earliest start, own hours; type switch keeps shared fields |
 | FR-008 | Task management | 2 | done |  | Tasks page filters + counts, derived status, remaining time, complete/undo, delete with blocks; Today summary; blocks in every view |
 | FR-009 | Recurring commitments | 1 | done |  | Daily/weekly, interval, count/until; single-occurrence vs series edit/delete |
-| FR-010 | Preferred scheduling windows | 2 | partial |  | Default + per-task windows editable and validated; solver use in Phase 3 |
-| FR-011 | Scheduling suggestions | 3 | not started | | |
-| FR-012 | Optional task splitting | 3 | not started | | |
-| FR-013 | Confirm and manually rearrange | 3 | partial |  | Manual place/move via keyboard dialog with named warnings + Save anyway; alternative times in Phase 3 |
+| FR-010 | Preferred scheduling windows | 2 | in progress |  | Windows validated and used for manual warnings; availability calculation for the solver in Increment 3 step 1 |
+| FR-011 | Scheduling suggestions | 3 | in progress | | Batch candidates (Increment 3). Steps 1 (inputs, availability, fingerprint), 2 (sound max-flow feasibility analysis), 3 (bounded candidate generation, benchmarks) 4 (scoring, ranking, deduplication, diversity), 5 (independent validator) 6 (atomic confirmation and Undo, fixture anchoring) and the scheduling UI (Tasks page dialog, Web Worker) done |
+| FR-012 | Optional task splitting | 3 | in progress | | Continuous and split arrangements explored together in generation (step 3); session rules (ADR-041), exact whole-minute lengths (ADR-044) |
+| FR-013 | Confirm and manually rearrange | 3 | in progress |  | Manual place/move done; Keep/Reorganize generation, atomic batch confirmation and one-step Undo done (steps 3, 6); UI later |
 | FR-014 | Information density and event detail | 4 | partial |  | Card density levels done; density control now lives in the View options panel (Today and Calendar); per-card expand in Phase 4 |
 | FR-015 | Week filters | 4 | not started | | |
 | FR-016 | Calendar and priority legend | 4 | not started | | |
@@ -67,10 +67,10 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-08 | Create flexible task with 180 minutes and deadline; save unscheduled, edit duration/preferences; invalid field | E2E | done | tasks.test, TaskEditor.test, tasks.spec |
 | AT-09 | Schedule, cancel block, mark complete, undo; all statuses and remaining minutes correctly derived | unit + E2E | done | taskStatus.test, TasksPage.test, EventPreview block test, tasks.spec |
 | AT-10 | Daily/weekly recurrence, selected weekdays, series ending; override/cancel isolated occurrence without changin | unit + E2E | done | expand.test, events.test, EventEditor.test, events.spec |
-| AT-11 | Configure 7 AM–midnight, narrow task windows; candidates honor effective date/day/time ranges and deadline, in | unit + E2E | partial | Windows validation + settings editor (SchedulingWindows.test, tasks.spec); solver part Phase 3 |
-| AT-12 | Generate three candidate plans for sample study task, all feasible; no future suggestions before now; exact fi | unit + E2E | not started | |
-| AT-13 | Create task that cannot fit continuously but can be split; show distinct valid blocks total exact minutes; can | unit + E2E | not started | |
-| AT-14 | Confirm plan, then add/modify competing commitment; detect conflict and offer reschedule; prevent stale plans/ | unit + E2E | partial | blocks.test, BlockDialog.test, tasks.spec; alternatives + confirm in Phase 3 |
+| AT-11 | Configure 7 AM–midnight, narrow task windows; candidates honor effective date/day/time ranges and deadline, in | unit + E2E | partial | Windows validation + settings editor; solver availability tests in Increment 3 step 1 |
+| AT-12 | Batch candidates: up to 5 distinct, valid, labeled; complete above partial; no writes before confirmation | unit + E2E | in progress | Steps 4-6 and UI: scoring, ranking, dedupe, diversity, validation, confirmation, compare, preview and apply with Undo, unit and E2E tested |
+| AT-13 | Split distributions, session rules, non-multiple durations, proven vs unknown infeasibility | unit + E2E | in progress | Rewritten for split distributions and session rules; step 4 adds exact whole-minute lengths (100 minutes as 50 + 50) |
+| AT-14 | Confirm atomically; fingerprint staleness; revalidation; one revision-aware Undo | unit + E2E | in progress | Rewritten: fingerprint staleness, revalidation, one Undo; manual edit part done |
 | AT-15 | Switch all density modes: Minimal only time icon title; Balanced short details; Detailed full fields; preview  | E2E | not started | |
 | AT-16 | Month with five/six rows; select subset weeks; outside event cards hidden, dates visible; reset restores cards | unit + E2E | not started | |
 | AT-17 | Use all priority/category filters and combination; icon legend has names; priority labels readable; scheduler  | E2E | not started | |
@@ -91,3 +91,7 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-32 | Reduced motion; user preference changes do not rearrange content unexpectedly; no flashing | manual | partial | Reduced motion automated; manual pending |
 | AT-33 | Measure target sizes at mobile width; tab through every page with toasts/drawers open and confirm focus never | E2E + manual | partial | Targets, header settings link |
 | AT-34 | Example data workspace: rich, current-week sample events and tasks for exploring every feature | unit + E2E | done | Example events + tasks (exampleData.test, TasksPage.test) |
+| AT-35 | Reorganize mode safety and diff | unit + E2E | in progress | Steps 3-6: retain-or-replace, pinned legacy blocks, validation, atomic apply and Undo done; diff view and E2E later |
+| AT-36 | Infeasibility: proven vs unknown, partial candidates | unit | in progress | Steps 2-3: proofs, coverage bounds and partial candidates done |
+| AT-37 | Time grid, non-multiple durations, DST and offset zones | unit | in progress | Steps 1-4: grid, exact fits and whole-minute session lengths (ADR-044) |
+| AT-38 | Horizon, limits, recurrence truncation, benchmarks | unit + benchmark | in progress | Steps 1-3: horizon, limits, recurrence truncation, node-cap tests, benchmarks (`npm run bench:scheduling`) |

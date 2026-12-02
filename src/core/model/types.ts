@@ -111,6 +111,10 @@ export interface FlexibleTask extends CommonItem {
   earliestStart?: ISOInstant
   preferredWindows?: TimeWindow[]
   allowSplit: boolean
+  /** Shortest allowed session when splitting, in minutes. Missing means the engine default (30). */
+  minSessionMinutes?: number
+  /** Longest allowed session in minutes. Missing means no maximum. */
+  maxSessionMinutes?: number
   completedAt?: ISOInstant
 }
 

@@ -1,1 +1,5 @@
 export { BlockDialog } from './BlockDialog'
+export { ScheduleDialog } from './ScheduleDialog'
+export { schedulable } from './model'
+export { SchedulerContext, workerScheduler, type Scheduler, type SchedulerHandle } from './schedulerContext'
+export { handleSchedulerRequest, type SchedulerInput, type SchedulerOutput } from './schedulerProtocol'

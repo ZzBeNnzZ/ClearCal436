@@ -129,3 +129,18 @@ describe('AT-10 recurrence expansion', () => {
     expect(result.occurrences).toHaveLength(1000)
   })
 })
+
+describe('AT-38 occurrence limit parameter', () => {
+  it('reports truncation at a custom limit and keeps the default limit unchanged', async () => {
+    const { makeEvent, at } = await import('../../../test/builders')
+    const daily = makeEvent('d', { start: at('2026-12-01', '10:00'), end: at('2026-12-01', '11:00'), recurrence: { frequency: 'daily', interval: 1 } })
+    const range = { start: at('2026-12-01', '00:00'), end: at('2026-12-31', '00:00') }
+    const limited = expandEvent(daily, [], range, 5)
+    expect(limited.truncated).toBe(true)
+    expect(limited.occurrences).toHaveLength(5)
+    const full = expandEvent(daily, [], range)
+    expect(full.truncated).toBe(false)
+    expect(full.occurrences).toHaveLength(30)
+  })
+})
+

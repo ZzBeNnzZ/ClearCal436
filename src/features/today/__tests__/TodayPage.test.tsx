@@ -6,7 +6,7 @@ import { TEST_ZONE, renderApp } from '../../../test/render'
 describe('AT-15 / AT-21 density preference on Today', () => {
   it('persists the chosen density across a reload', async () => {
     const storage = new FakeStorage()
-    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
+    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' })
     await first.reset('demo')
     const { user, unmount } = renderApp({ repository: first })
     await screen.findByRole('heading', { level: 1, name: 'Today' })
@@ -17,14 +17,14 @@ describe('AT-15 / AT-21 density preference on Today', () => {
     })
     unmount()
 
-    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage }) })
+    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' }) })
     await screen.findByRole('heading', { level: 1, name: 'Today' })
     expect(screen.getByRole('radio', { name: 'Detailed' })).toBeChecked()
   })
 
   it('announces the density change', async () => {
     const storage = new FakeStorage()
-    const repository = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
+    const repository = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' })
     await repository.reset('demo')
     const { user } = renderApp({ repository })
     await screen.findByRole('heading', { level: 1, name: 'Today' })

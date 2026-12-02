@@ -108,7 +108,7 @@ src/
     recurrence/   # expandEvent (occurrences + exceptions)
     agenda/       # itemsInRange, buildDayAgenda (free gaps), describe (labels)
     services/     # pure SnapshotCommands: preferences, events, calendars (+ result, command)
-    scheduling/   # Phase 3
+    scheduling/   # batch scheduling engine (Increment 3). schedule/ = calendar facts (busy, status, windows); scheduling/ = the solver
   data/       # repository/ (contract, Memory, LocalStorage, codec, migrations, errors, createRepository)
               # fixtures/ (demoSchedule = study fixture, exampleData = Example data); import/ (Phase 5)
   state/      # AppStore provider, reducer, context, hooks (useAppStore, useCommands, useNow, useToday), clock, selectors, messages

@@ -16,7 +16,7 @@ const toggle = () => screen.getByRole('button', { name: TOGGLE_NAME })
 const iconOf = (button: HTMLElement) => button.querySelector('svg')?.getAttribute('class') ?? ''
 
 async function storageRepository(storage = new FakeStorage()) {
-  const repository = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
+  const repository = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' })
   await repository.reset('demo')
   return { storage, repository }
 }
@@ -47,7 +47,7 @@ describe('FR-014 information density lives in the View options panel', () => {
     })
     expect(screen.getAllByText('Fixed event').length).toBeGreaterThan(0)
     unmount()
-    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage }), route: MONDAY })
+    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' }), route: MONDAY })
     await ready()
     expect(within(panel()).getByRole('radio', { name: 'Detailed' })).toBeChecked()
   })
@@ -176,7 +176,7 @@ describe('FR-019 expanding and collapsing the panel', () => {
       expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     })
     unmount()
-    const second = renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage }), route: MONDAY })
+    const second = renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' }), route: MONDAY })
     await ready()
     expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('complementary', { name: 'View options' })).not.toBeInTheDocument()

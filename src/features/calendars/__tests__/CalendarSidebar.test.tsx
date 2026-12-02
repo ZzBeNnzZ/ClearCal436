@@ -93,7 +93,7 @@ describe('FR-004 / FR-019 collapsing the section', () => {
 
   it('persists across a reload', async () => {
     const storage = new FakeStorage()
-    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
+    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' })
     await first.reset('demo')
     const { user, unmount } = renderApp({ repository: first, route: MONDAY })
     await ready()
@@ -102,7 +102,7 @@ describe('FR-004 / FR-019 collapsing the section', () => {
       expect(sectionHeadingButton()).toHaveAttribute('aria-expanded', 'false')
     })
     unmount()
-    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage }), route: MONDAY })
+    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' }), route: MONDAY })
     await ready()
     expect(sectionHeadingButton()).toHaveAttribute('aria-expanded', 'false')
     expect(within(calendarsSection()).queryByRole('checkbox')).not.toBeInTheDocument()
@@ -197,7 +197,7 @@ describe('FR-004 Select all and Deselect all', () => {
   })
 
   it('handles an empty calendar list gracefully', async () => {
-    const repository = new MemoryRepository({ timeZone: TEST_ZONE })
+    const repository = new MemoryRepository({ timeZone: TEST_ZONE, today: () => '2026-11-30' })
     await repository.reset('empty')
     renderApp({ repository, route: '/today' })
     await screen.findByRole('heading', { level: 1, name: 'Today' })
