@@ -59,7 +59,7 @@ ClearCal is a scheduling tool, not a diagnostic or therapeutic tool. It makes no
 
 ### 2.1 Integrated navigation
 
-The desktop shell consists of a left navigation/filter sidebar, center content, and an optional right contextual details panel. On a narrow screen use a collapsible navigation drawer and an accessible dialog or bottom sheet for details. The exact styling can evolve, but the structure and functionality must remain consistent.
+The desktop shell consists of a left navigation/filter sidebar and center content. Event and task-block details open in a centered modal dialog above the page at every screen width, so opening details never changes the calendar layout (user-confirmed 2026-12-02, ADR-044). On a narrow screen use a collapsible navigation drawer. The exact styling can evolve, but the structure and functionality must remain consistent.
 
 | Navigation item | Destination / behavior | Requirement |
 |---|---|---|
@@ -99,7 +99,7 @@ Original visual reference: `HCI Designing Alternatives.pptx`, slides 8 and 11; a
 └──────────────────┴───────────────────────────────────────┴────────────────────┘
 ```
 
-The right panel opens when a user selects a card or requests accessibility options; it can close to reduce clutter. At desktop widths target about 230–260 px left sidebar, flexible center, 300–340 px optional detail panel; adapt to available width. No horizontal page scrolling on mobile except an intentionally scrollable calendar grid with an accessible agenda alternative.
+Selecting a card opens its details in a centered modal dialog (close with ✕, Escape, or its actions; focus returns to the card). At desktop widths target about 230–260 px left sidebar and a flexible center; adapt to available width. No horizontal page scrolling on mobile except an intentionally scrollable calendar grid with an accessible agenda alternative.
 
 ### 2.3 Layout example — Calendar (month)
 

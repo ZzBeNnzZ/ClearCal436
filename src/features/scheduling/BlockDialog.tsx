@@ -1,6 +1,8 @@
 import { useId, useRef, useState, type SyntheticEvent } from 'react'
 import { newId } from '../../core/model/ids'
 import type { Id } from '../../core/model/types'
+import { formatPlanBlock } from '../../core/scheduling/explain'
+import { suggestPlans } from '../../core/scheduling/suggest'
 import { formatMinutes, taskProgress } from '../../core/schedule/taskStatus'
 import { addBlock, blockWarnings, moveBlock, type BlockWarning } from '../../core/services/blocks'
 import { isValidLocalDate } from '../../core/time/calendarGrid'
@@ -133,6 +135,21 @@ export function BlockDialog({ taskId, blockId, onClose }: { taskId: Id; blockId?
 
   const warningLines = warnings.flatMap(describe)
 
+  // Up to three same-length times from the chosen date on, when the typed time has problems (FR-013, SPEC §4.3).
+  const alternatives = (() => {
+    if (!valid || warnings.length === 0 || minutes <= 0) return []
+    const from = new Date(Math.max(now.getTime(), Date.parse(instantFromLocal(form.date, '00:00', zone))))
+    const result = suggestPlans(snapshot, taskId, from, { durationMinutes: minutes, limit: 6, ...(blockId && { excludeBlockId: blockId }) })
+    return result.kind === 'plans' ? result.plans.flatMap((p) => (p.blocks.length === 1 && p.blocks[0] ? [p.blocks[0]] : [])).slice(0, 3) : []
+  })()
+
+  function chooseAlternative(block: { start: string; end: string }) {
+    const date = localDateOf(block.start, zone)
+    update({ date, startTime: localTimeOf(block.start, zone), endTime: localTimeOf(block.end, zone), endsNextDay: localDateOf(block.end, zone) > date })
+    announce(`Filled in ${formatPlanBlock(block, zone)}`)
+    startRef.current?.focus()
+  }
+
   return (
     <Dialog open title={blockId ? 'Move block' : `Schedule time for ${task.title}`} onClose={onClose} initialFocusRef={startRef}>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
@@ -172,6 +189,21 @@ export function BlockDialog({ taskId, blockId, onClose }: { taskId: Id; blockId?
             </>
           )}
         </div>
+
+        {alternatives.length > 0 && (
+          <div>
+            <p id={`${idPrefix}-alternatives`} className="font-medium">Suggested alternatives</p>
+            <ul aria-labelledby={`${idPrefix}-alternatives`} className="mt-2 flex flex-col gap-2">
+              {alternatives.map((block) => (
+                <li key={block.start}>
+                  <Button className="w-full justify-start text-left" onClick={() => { chooseAlternative(block) }}>
+                    Use {formatPlanBlock(block, zone)}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="flex flex-wrap justify-end gap-3">
           <Button onClick={onClose}>Cancel</Button>

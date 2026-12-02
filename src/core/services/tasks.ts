@@ -170,3 +170,10 @@ export function reopenTask(id: Id): SnapshotCommand {
     }) })
   }
 }
+
+/** "Allow splitting" from a no-plan explanation (SPEC §4.4); keeps every other field and block. */
+export function allowTaskSplit(id: Id, now: ISOInstant): SnapshotCommand {
+  return (s) => s.flexibleTasks.some((t) => t.id === id)
+    ? ok({ ...s, flexibleTasks: s.flexibleTasks.map((t) => t.id === id ? { ...t, allowSplit: true, updatedAt: now } : t) })
+    : missingTask()
+}

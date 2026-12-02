@@ -201,12 +201,12 @@ Source of truth for status is `docs/requirements-tracker.md`; this is the summar
 |---|---|---|
 | 0 Foundation | Done, committed | Toolchain, domain model + Zod validation, async repository (LocalStorage/Memory) with conflict/corruption/quota/unavailable handling, store with single-level undo, accessible primitives, app shell + routing, welcome/recovery screens, study fixture |
 | 1 Calendar & events | Done, committed | Today agenda (time spine, free gaps, now marker, date nav), month/week/agenda views, fixed event CRUD with recurrence + occurrence/series scope + overlap confirm + undo, event details panel, calendar management, Example data workspace |
-| 2 Flexible tasks | Done, awaiting user commit | Flexible task form (type switch, duration, deadline, split, earliest start, own hours), Tasks page (filters, complete/undo, delete), manual block place/move dialog with warnings, block cards + preview, Today summary, default scheduling hours in Settings, example tasks |
-| 3 Scheduling engine | Planned | — |
+| 2 Flexible tasks | Done, committed | Flexible task form (type switch, duration, deadline, split, earliest start, own hours), Tasks page (filters, complete/undo, delete), manual block place/move dialog with warnings, block cards + preview, Today summary, default scheduling hours in Settings, example tasks |
+| 3 Scheduling engine | Done, awaiting user commit | Deterministic solver (effective windows, quarter-hour grid, ranked explained plans, split, no-plan diagnosis, whole-day relaxation), plan preview with revalidated atomic confirm + undo + stale-plan recovery, "Save and find times", conflict banner/notices + "Find a new time", manual-dialog alternatives. Batch planning skipped |
 | 4 Density / a11y / filters | Planned | — |
 | 5–6 Imports, integration, deploy | Not planned yet | — |
 
-Test counts at end of Phase 2: 273 unit/component (Vitest), 29 E2E (Playwright, keyboard-only + axe). All of typecheck, lint, test, build, test:e2e pass.
+Test counts at end of Phase 3: 329 unit/component (Vitest), 33 E2E (Playwright, keyboard-only + axe). All of typecheck, lint, test, build, test:e2e pass.
 
 ## 11. Codebase conventions (follow these when adding code)
 

@@ -1,5 +1,5 @@
 import { buildDayAgenda, type AgendaItem } from '../../../core/agenda/agenda'
-import type { AppSnapshot, LocalDate } from '../../../core/model/types'
+import type { AppSnapshot, Id, LocalDate } from '../../../core/model/types'
 import { formatDayHeading, formatTime, formatTimeRange } from '../../../core/time/format'
 import { EventCard } from '../../event-card'
 
@@ -17,12 +17,14 @@ export function TimeSpine({
   now,
   isToday,
   onOpen,
+  conflicts,
 }: {
   snapshot: AppSnapshot
   date: LocalDate
   now: Date
   isToday: boolean
   onOpen: (item: AgendaItem, opener: HTMLElement) => void
+  conflicts?: ReadonlyMap<Id, readonly AgendaItem[]>
 }) {
   const zone = snapshot.preferences.timeZone
   const day = buildDayAgenda(snapshot, date)
@@ -65,6 +67,7 @@ export function TimeSpine({
               density={snapshot.preferences.density}
               timeZone={zone}
               onOpen={onOpen}
+              conflictWith={row.item.kind === 'block' ? conflicts?.get(row.item.blockId)?.map((c) => c.title) : undefined}
             />
           </li>
         )

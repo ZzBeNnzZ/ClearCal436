@@ -1,4 +1,4 @@
-import { CalendarPlus } from 'lucide-react'
+import { CalendarPlus, TriangleAlert } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { buildDayAgenda } from '../../core/agenda/agenda'
 import type { Density, LocalDate } from '../../core/model/types'
@@ -15,6 +15,7 @@ import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { DateNavigator, EventCard } from '../event-card'
 import { useEventEditor } from '../event-editor'
 import { usePreview } from '../event-preview'
+import { useBlockConflicts } from '../scheduling'
 import { selectTaskRows } from '../tasks'
 import { TimeSpine } from './components/TimeSpine'
 
@@ -34,6 +35,7 @@ export function TodayPage() {
   const preview = usePreview()
   const editor = useEventEditor()
   const [params, setParams] = useSearchParams()
+  const conflicts = useBlockConflicts()
 
   const requested = params.get('date')
   const date: LocalDate = requested !== null && isValidLocalDate(requested) ? requested : today
@@ -79,6 +81,18 @@ export function TodayPage() {
         <SegmentedControl<Density> legend="Information density" options={DENSITY_OPTIONS} value={snapshot.preferences.density} onChange={(d) => void changeDensity(d)} />
       </div>
 
+      {conflicts.size > 0 && (
+        <section aria-labelledby="conflicts-heading" className="mb-6 rounded-xl border-2 border-danger bg-card p-4">
+          <h2 id="conflicts-heading" className="flex items-center gap-2 text-lg font-semibold">
+            <TriangleAlert aria-hidden="true" size={20} className="shrink-0 text-danger" />
+            Task blocks with conflicts: {conflicts.size}
+          </h2>
+          <p>
+            {conflicts.size === 1 ? 'A scheduled task block overlaps' : `${String(conflicts.size)} scheduled task blocks overlap`} other commitments. Nothing was moved.
+          </p>
+          <Link to="/tasks?show=all" className="inline-flex min-h-11 items-center text-accent underline">Review conflicts</Link>
+        </section>
+      )}
       {day.allDay.length > 0 && (
         <section aria-labelledby="all-day-heading" className="mb-6">
           <h2 id="all-day-heading" className="mb-2 text-lg font-semibold">
@@ -94,6 +108,7 @@ export function TodayPage() {
                   density={snapshot.preferences.density}
                   timeZone={zone}
                   onOpen={preview.open}
+                  conflictWith={item.kind === 'block' ? conflicts.get(item.blockId)?.map((c) => c.title) : undefined}
                 />
               </li>
             ))}
@@ -120,7 +135,7 @@ export function TodayPage() {
           <h2 id="schedule-heading" className="sr-only">
             Schedule
           </h2>
-          <TimeSpine snapshot={snapshot} date={date} now={now} isToday={isToday} onOpen={preview.open} />
+          <TimeSpine snapshot={snapshot} date={date} now={now} isToday={isToday} onOpen={preview.open} conflicts={conflicts} />
         </section>
       )}
       {needingTime > 0 && (

@@ -1,4 +1,4 @@
-import { ListTodo } from 'lucide-react'
+import { ListTodo, TriangleAlert } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { itemDayLabel, itemTimeText, PRIORITY_LABEL } from '../../core/agenda/describe'
 import type { AgendaItem } from '../../core/agenda/agenda'
@@ -16,6 +16,8 @@ export interface EventCardProps {
   onOpen: (item: AgendaItem, opener: HTMLElement) => void
   /** Month cells: time and title on one line. */
   compact?: boolean
+  /** Titles of commitments that now overlap this task block (SPEC §4.3). */
+  conflictWith?: readonly string[] | undefined
 }
 
 /**
@@ -23,7 +25,7 @@ export interface EventCardProps {
  * name is its visible text plus hidden context (A11Y-008, WCAG 2.5.3); extra details sit outside the button but inside
  * its stretched click area. Item type is shown as text, never by color alone (SPEC §5.1).
  */
-export function EventCard({ item, category, calendarName, density, timeZone, onOpen, compact = false }: EventCardProps) {
+export function EventCard({ item, category, calendarName, density, timeZone, onOpen, compact = false, conflictWith }: EventCardProps) {
   const color = category?.color ?? '#6B7280'
   const categoryName = category?.name ?? 'Other'
   const priority = PRIORITY_LABEL[item.priority]
@@ -32,6 +34,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
   const blockLabel = isBlock ? `flexible task block ${String(item.blockIndex)} of ${String(item.blockCount)}` : null
   const showBalanced = !compact && density !== 'minimal'
   const showDetailed = !compact && density === 'detailed'
+  const conflict = conflictWith?.length ? `Conflicts with ${conflictWith.join(' and ')}` : null
 
   function open(e: MouseEvent<HTMLButtonElement>) {
     onOpen(item, e.currentTarget)
@@ -59,6 +62,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
           <span className="sr-only">
             , {categoryName} category{priority ? `, ${priority}` : ''}
             {blockLabel ? `, ${blockLabel}` : ''}
+            {conflictWith?.length ? `, conflicts with ${conflictWith.join(' and ')}` : ''}
           </span>
         </span>
       </button>
@@ -72,6 +76,13 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
               · Block {item.blockIndex} of {item.blockCount}
             </span>
           )}
+        </p>
+      )}
+
+      {conflict && (
+        <p aria-hidden="true" className={`flex items-center gap-1 font-medium text-danger ${compact ? 'text-xs' : 'text-sm'}`}>
+          <TriangleAlert size={compact ? 12 : 16} className="shrink-0" />
+          <span className={compact ? 'sr-only' : ''}>{conflict}</span>
         </p>
       )}
 

@@ -10,6 +10,8 @@ import { Button } from '../../shared/ui/Button'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
 import { useEventEditor } from '../event-editor'
 import { useUndoableCommand } from '../tasks'
+import { ConflictNotice, useBlockConflicts } from '../scheduling'
+import type { MoveMode } from './previewContext'
 
 function Row({ term, children }: { term: string; children: React.ReactNode }) {
   return (
@@ -27,7 +29,7 @@ function scheduledText(scheduled: number, total: number): string {
 }
 
 /** Full details of one item (FR-014 "expand any card"): fixed events and flexible task blocks. */
-export function EventPreviewBody({ item, onDone, onMoveBlock }: { item: AgendaItem; onDone: () => void; onMoveBlock: (item: BlockAgendaItem) => void }) {
+export function EventPreviewBody({ item, onDone, onMoveBlock }: { item: AgendaItem; onDone: () => void; onMoveBlock: (item: BlockAgendaItem, mode?: MoveMode) => void }) {
   return item.kind === 'event' ? <EventBody item={item} onDone={onDone} /> : <BlockBody item={item} onDone={onDone} onMoveBlock={onMoveBlock} />
 }
 
@@ -95,7 +97,7 @@ function EventBody({ item, onDone }: { item: EventAgendaItem; onDone: () => void
   )
 }
 
-function BlockBody({ item, onDone, onMoveBlock }: { item: BlockAgendaItem; onDone: () => void; onMoveBlock: (item: BlockAgendaItem) => void }) {
+function BlockBody({ item, onDone, onMoveBlock }: { item: BlockAgendaItem; onDone: () => void; onMoveBlock: (item: BlockAgendaItem, mode?: MoveMode) => void }) {
   const snapshot = useAppSnapshot()
   const editor = useEventEditor()
   const runUndoable = useUndoableCommand()
@@ -103,6 +105,7 @@ function BlockBody({ item, onDone, onMoveBlock }: { item: BlockAgendaItem; onDon
   const task = snapshot.flexibleTasks.find((t) => t.id === item.taskId) ?? item.task
   const progress = taskProgress(snapshot, task.id)
   const status = taskStatus(task, progress)
+  const conflicts = useBlockConflicts().get(item.blockId)
 
   return (
     <div className="flex flex-col gap-4">
@@ -129,6 +132,16 @@ function BlockBody({ item, onDone, onMoveBlock }: { item: BlockAgendaItem; onDon
         {task.location !== undefined && <Row term="Location">{task.location}</Row>}
       </dl>
       {task.description !== undefined && <p className="whitespace-pre-line">{task.description}</p>}
+      {conflicts && (
+        <ConflictNotice
+          items={conflicts}
+          timeZone={zone}
+          onFindNewTime={() => {
+            onDone()
+            onMoveBlock(item, 'find')
+          }}
+        />
+      )}
       <div className="flex flex-wrap gap-3">
         <Button
           variant="primary"

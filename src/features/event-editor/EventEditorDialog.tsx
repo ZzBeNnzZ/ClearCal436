@@ -57,7 +57,7 @@ const splitTags = (text: string) => text.split(',').map((t) => t.trim()).filter(
  * Add or edit a fixed event or a flexible task (FR-006, FR-007, FR-009, SPEC §2.4). Only the active type's fields are
  * shown; shared fields keep their values when switching. Typed input is never lost on validation failure.
  */
-export function EventEditorDialog({ target, onClose }: { target: EditorTarget; onClose: () => void }) {
+export function EventEditorDialog({ target, onClose, onFindTimes }: { target: EditorTarget; onClose: () => void; onFindTimes?: (taskId: Id) => void }) {
   const snapshot = useAppSnapshot()
   const { run } = useCommands()
   const announce = useAnnounce()
@@ -67,6 +67,8 @@ export function EventEditorDialog({ target, onClose }: { target: EditorTarget; o
   const idPrefix = useId()
   const fieldId = (f: string) => `${idPrefix}-${f.replaceAll('.', '-')}`
   const titleRef = useRef<HTMLInputElement>(null)
+  // Which submit button was used; "Save and find times" opens suggestions after a successful save (FR-011).
+  const findAfterSave = useRef(false)
 
   // ---- What is being edited
   const editingEvent = target.mode === 'edit-event' ? target.item : null
@@ -187,7 +189,8 @@ export function EventEditorDialog({ target, onClose }: { target: EditorTarget; o
       return
     }
     announce(editingTask ? `Saved ${d.title.trim()}` : `Task ${d.title.trim()} saved`)
-    onClose()
+    if (findAfterSave.current && onFindTimes) onFindTimes(editingTask ? editingTask.id : ctx.id)
+    else onClose()
   }
 
   async function submit(e: SyntheticEvent<HTMLFormElement>) {
@@ -390,7 +393,12 @@ export function EventEditorDialog({ target, onClose }: { target: EditorTarget; o
 
         <div className="flex flex-wrap justify-end gap-3">
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={saving || reviewBlocked}>
+          {type === 'flexible' && onFindTimes && (
+            <Button type="submit" disabled={saving || reviewBlocked} onClick={() => { findAfterSave.current = true }}>
+              Save and find times
+            </Button>
+          )}
+          <Button type="submit" variant="primary" disabled={saving || reviewBlocked} onClick={() => { findAfterSave.current = false }}>
             {saveLabel}
           </Button>
         </div>

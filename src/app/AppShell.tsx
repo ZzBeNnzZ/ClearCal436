@@ -6,7 +6,7 @@ import { useMediaQuery } from '../shared/a11y/useMediaQuery'
 import { SkipLink } from '../shared/ui/SkipLink'
 import { MyCalendars } from '../features/calendars'
 import { EventEditorProvider, useEventEditor } from '../features/event-editor'
-import { PreviewPanel, PreviewProvider } from '../features/event-preview'
+import { PreviewProvider } from '../features/event-preview'
 import { NavMenu } from './NavMenu'
 
 const NAV_ID = 'main-nav'
@@ -114,7 +114,6 @@ function ShellLayout() {
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-32 focus:outline-none">
           <Outlet />
         </main>
-        <PreviewPanel />
       </div>
     </div>
   )

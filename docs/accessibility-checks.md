@@ -26,3 +26,18 @@ Automated axe scans do **not** prove accessibility (SPEC §11). Record each manu
 | Narrow width 320 px | | | | | |
 | Reduced motion | | | | | |
 | Focus not obscured | | | | | |
+
+### Phase 3 — scheduling (suggestions, split, confirm, conflicts)
+
+Flows to cover: Find times → choose a plan (arrow keys) → Add to calendar → Undo; Show more options; Allow splitting; Try times outside your usual hours; Schedule manually; stale-plan alert; Today conflict banner → Review conflicts → Find a new time; manual block dialog "Suggested alternatives".
+
+Automated so far: keyboard-only Playwright flows and axe scans of the plan preview, the no-plan panel and the conflict banner (`e2e/scheduling.spec.ts`). Manual checks below are **not yet performed**.
+
+| Check | Date | Tester | Setup | Result | Notes |
+|---|---|---|---|---|---|
+| Keyboard only | | | | | |
+| Screen reader | | | | | Check that each option's description is read, and that the stale-plan alert and "Splitting allowed" are announced once |
+| Zoom 200% / 400% | | | | | Long plan descriptions must wrap inside the dialog |
+| Narrow width 320 px | | | | | |
+| Reduced motion | | | | | |
+| Focus not obscured | | | | | Undo toast after Add to calendar |

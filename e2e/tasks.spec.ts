@@ -41,7 +41,7 @@ test('AT-08 / AT-14: create a task, place time by hand, move it past a warning',
   const card = page.getByRole('button', { name: /Prepare notes.*flexible task block 1 of 1/ })
   await tabTo(page, card)
   await page.keyboard.press('Enter')
-  const details = page.getByRole('complementary', { name: 'Event details' })
+  const details = page.getByRole('dialog', { name: 'Prepare notes' })
   await tabTo(page, details.getByRole('button', { name: 'Move block' }))
   await page.keyboard.press('Enter')
   const move = page.getByRole('dialog', { name: 'Move block' })

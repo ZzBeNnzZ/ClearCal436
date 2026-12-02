@@ -16,7 +16,7 @@ async function openAddDialog(user: UserEvent) {
 async function openEditFor(user: UserEvent, cardName: RegExp) {
   await screen.findByRole('heading', { level: 1 })
   await user.click(screen.getByRole('button', { name: cardName }))
-  await user.click(within(screen.getByRole('complementary', { name: 'Event details' })).getByRole('button', { name: 'Edit' }))
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Edit' }))
   return screen.getByRole('dialog', { name: 'Edit event' })
 }
 
@@ -134,7 +134,7 @@ describe('FR-022 delete with undo', () => {
     const { user } = renderApp({ repository, route: '/today?date=2026-11-30' })
     await screen.findByRole('heading', { level: 1, name: 'Monday, November 30' })
     await user.click(screen.getByRole('button', { name: /Club Meeting/ }))
-    await user.click(within(screen.getByRole('complementary', { name: 'Event details' })).getByRole('button', { name: 'Delete' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
     const dialog = screen.getByRole('alertdialog', { name: 'Delete Club Meeting?' })
     await user.click(within(dialog).getByRole('radio', { name: /All events in the series/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
@@ -153,7 +153,7 @@ describe('FR-022 delete with undo', () => {
     const { user } = renderApp({ repository })
     await screen.findByRole('heading', { level: 1, name: 'Today' })
     await user.click(screen.getByRole('button', { name: /Job/ }))
-    await user.click(within(screen.getByRole('complementary', { name: 'Event details' })).getByRole('button', { name: 'Delete' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
     expect((await repository.load())?.revision).toBe(before)
   })

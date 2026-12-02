@@ -3,6 +3,7 @@ import type { AppSnapshot, LocalDate } from '../../../core/model/types'
 import { addDaysToLocalDate } from '../../../core/time/dates'
 import { formatDayHeading } from '../../../core/time/format'
 import { EventCard } from '../../event-card'
+import { useBlockConflicts } from '../../scheduling'
 import { cardPropsFor } from './useCardProps'
 
 /**
@@ -23,7 +24,8 @@ export function DayListView({
   onOpen: (item: AgendaItem, opener: HTMLElement) => void
 }) {
   const items = itemsInRange(snapshot, start, addDaysToLocalDate(start, days), { visibleOnly: true })
-  const card = cardPropsFor(snapshot, onOpen)
+  const conflicts = useBlockConflicts()
+  const card = cardPropsFor(snapshot, onOpen, conflicts)
   const shown = [...items.entries()].filter(([, list]) => showEmptyDays || list.length > 0)
 
   if (shown.length === 0) return <p className="text-ink-muted">Nothing scheduled in these {days} days.</p>

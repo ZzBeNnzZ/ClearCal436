@@ -5,6 +5,7 @@ import { monthGrid } from '../../../core/time/calendarGrid'
 import { addDaysToLocalDate, weekdayOf } from '../../../core/time/dates'
 import { formatDayHeading, formatMonthYear, WEEKDAY_NAMES, WEEKDAY_SHORT } from '../../../core/time/format'
 import { EventCard } from '../../event-card'
+import { useBlockConflicts } from '../../scheduling'
 import { cardPropsFor } from './useCardProps'
 
 const MAX_CARDS = 3
@@ -29,7 +30,8 @@ export function MonthView({
   const lastRow = rows.at(-1) ?? []
   const items = itemsInRange(snapshot, first, addDaysToLocalDate(lastRow.at(-1) ?? first, 1), { visibleOnly: true })
   const monthPrefix = `${String(year)}-${String(month).padStart(2, '0')}`
-  const card = cardPropsFor(snapshot, onOpen)
+  const conflicts = useBlockConflicts()
+  const card = cardPropsFor(snapshot, onOpen, conflicts)
   const headers = (rows[0] ?? []).map((d) => weekdayOf(d))
   const openDay = (date: LocalDate) => void navigate(`/today?date=${date}`)
 

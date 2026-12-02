@@ -6,6 +6,8 @@ import { describeFailure } from '../../state/messages'
 import { focusFallback } from '../../shared/a11y/focus'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { useToast } from '../../shared/ui/useToast'
+import type { Id } from '../../core/model/types'
+import { FindTimesDialog } from '../scheduling'
 import { DeleteEventDialog } from './DeleteEventDialog'
 import { EventEditorContext, type EventEditorApi } from './editorContext'
 import { EventEditorDialog, type EditorTarget } from './EventEditorDialog'
@@ -19,6 +21,7 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
   const toast = useToast()
   const [target, setTarget] = useState<EditorTarget | null>(null)
   const [deleting, setDeleting] = useState<EventAgendaItem | null>(null)
+  const [finding, setFinding] = useState<Id | null>(null)
 
   const remove = useCallback(
     async (item: EventAgendaItem, scope: EditScope) => {
@@ -74,6 +77,23 @@ export function EventEditorProvider({ children }: { children: ReactNode }) {
           target={target}
           onClose={() => {
             setTarget(null)
+          }}
+          onFindTimes={(taskId) => {
+            setTarget(null)
+            setFinding(taskId)
+          }}
+        />
+      )}
+      {finding && (
+        <FindTimesDialog
+          key={finding}
+          taskId={finding}
+          onClose={() => {
+            setFinding(null)
+          }}
+          onEditTask={() => {
+            setFinding(null)
+            setTarget({ mode: 'edit-task', taskId: finding })
           }}
         />
       )}
