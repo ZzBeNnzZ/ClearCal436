@@ -3,6 +3,7 @@ import type { SelectedCandidate } from '../../core/scheduling/types'
 import { formatDayHeading, formatTimeRange } from '../../core/time/format'
 import { categoryInk } from '../../shared/styles/categoryInk'
 import { Button } from '../../shared/ui/Button'
+import { cardColorStyle } from '../event-card'
 import { describeCandidate, buildPreview, type PreviewRow } from './model'
 import { StepHeading } from './StepHeading'
 
@@ -68,11 +69,13 @@ export function SchedulePreview({
               <ul className="grid gap-2">
                 {day.rows.map((row) => {
                   const badge = BADGE[row.kind]
+                  // Existing and proposed rows use the same solid category card as EventCard; removed rows stay muted.
+                  const solid = row.kind !== 'removed' && row.color !== null
                   return (
                     <li
                       key={row.key}
-                      className={`rounded-lg border px-3 py-2 ${row.kind === 'proposed' ? 'border-2 border-dashed border-accent bg-card' : row.kind === 'removed' ? 'border-line bg-muted-surface' : 'border-line bg-card'}`}
-                      style={row.color ? { borderInlineStartColor: categoryInk(row.color), borderInlineStartWidth: 4 } : undefined}
+                      className={`${solid ? 'event-card ' : ''}rounded-lg border px-3 py-2 ${row.kind === 'proposed' ? 'border-2 border-dashed border-accent bg-card' : row.kind === 'removed' ? 'border-line bg-muted-surface' : 'border-line bg-card'}`}
+                      style={row.color ? { ...(solid ? cardColorStyle(row.color) : {}), borderInlineStartColor: categoryInk(row.color), borderInlineStartWidth: 4 } : undefined}
                     >
                       <p className={`flex flex-wrap items-center gap-x-2 ${row.kind === 'removed' ? 'line-through' : ''}`}>
                         <span className="tabular-nums text-sm text-ink-muted">{row.allDay ? 'All day' : formatTimeRange(row.start, row.end, zone)}</span>

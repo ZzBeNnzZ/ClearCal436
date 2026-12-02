@@ -4,6 +4,7 @@ import { PRIORITY_LABEL } from '../../core/agenda/describe'
 import { categoryInk } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
 import { useAppSnapshot } from '../../state/hooks'
+import { cardColorStyle } from '../event-card'
 
 const PRIORITIES = ['high', 'medium', 'low'] as const
 
@@ -14,6 +15,7 @@ const PRIORITIES = ['high', 'medium', 'low'] as const
 export function CalendarLegend() {
   const snapshot = useAppSnapshot()
   const id = useId()
+  const sample = cardColorStyle(snapshot.categories[0]?.color ?? '#6B7280')
   const usedBy = (categoryId: string) => snapshot.calendars.filter((c) => c.categoryId === categoryId).map((c) => c.name)
 
   return (
@@ -51,12 +53,13 @@ export function CalendarLegend() {
         <div>
           <h3 id={`${id}-types`} className="mb-2 font-semibold">Item types</h3>
           <ul aria-labelledby={`${id}-types`} className="flex flex-col gap-2">
-            <li className="flex items-center gap-2 rounded-lg border border-line px-2 py-1">
-              Fixed event <span className="text-sm text-ink-muted">· solid border, set time</span>
+            {/* Examples use the real card classes and the first category's color, so they match the cards in every palette. */}
+            <li data-legend-type="fixed" className="event-card flex items-center gap-2 rounded-lg border border-line px-2 py-1" style={sample}>
+              <span>Fixed event <span className="text-sm text-ink-muted">· solid border, set time</span></span>
             </li>
-            <li className="flex items-center gap-2 rounded-lg border border-dashed border-line-control px-2 py-1">
+            <li data-legend-type="flexible" className="event-card event-card--flexible flex items-center gap-2 rounded-lg px-2 py-1" style={sample}>
               <ListTodo aria-hidden="true" size={16} className="shrink-0" />
-              Flexible task <span className="text-sm text-ink-muted">· dashed border, time you scheduled</span>
+              <span>Flexible task <span className="text-sm text-ink-muted">· dashed border, time you scheduled</span></span>
             </li>
           </ul>
         </div>

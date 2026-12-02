@@ -57,10 +57,45 @@
 }
 
 /*
+ * Event and task cards (EventCard, scheduling preview) are solid category colors. The card sets --card-bg, --card-ink
+ * and --card-fg-light inline (cardColors.ts); its contents re-point the text, border and surface tokens to the card's
+ * foreground so every existing class (text-ink, text-ink-muted, bg-card badges, dashed controls) stays readable.
+ * The card's own border and the focus ring keep the page tokens, so they contrast with the page.
+ */
+.event-card {
+  --card-fg: var(--card-fg-light, var(--text-primary));
+  --card-icon: var(--card-fg);
+  background: var(--card-bg, var(--surface-card));
+  /* Text that inherits (the title) must use the card foreground too, not the page's text-ink. */
+  color: var(--card-fg);
+}
+/* Lifted category colors on dark pages are light, so their text is black (≥6:1, tested in cardColors.test.ts). */
+[data-scheme='dark'] .event-card {
+  --card-fg: #000000;
+}
+.event-card > * {
+  --text-primary: var(--card-fg);
+  --text-muted: var(--card-fg);
+  --danger: var(--card-fg);
+  --border-control: var(--card-fg);
+  --surface-card: var(--card-bg);
+}
+/* Flexible task blocks: a 2px dashed border in the card's own foreground (black or white chosen for contrast with the
+   fill; the page text in high contrast). Fixed events keep a thin solid border. The "Flexible task" label and icon
+   make the difference readable without color. */
+.event-card--flexible {
+  border-width: 2px;
+  border-style: dashed;
+  border-color: var(--card-fg);
+}
+/*
  * High contrast (FR-018): cards are white with black text and a strong border; the category color stays only on
  * the stripe and icon. These rules win over inline card tints and user palettes, so custom colors can't break it.
  */
 [data-theme='high-contrast'] .event-card {
+  --card-fg: var(--text-primary) !important;
+  --card-bg: var(--surface-card) !important;
+  --card-icon: var(--card-ink);
   background: var(--surface-card) !important;
   border-width: 2px;
   border-color: var(--text-primary);

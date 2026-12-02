@@ -64,7 +64,7 @@ test('A11Y-009: the device reduced-motion setting replaces slides with fades', a
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await loadSampleWeek(page)
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
-  const card = page.locator('.event-card').first()
+  const card = page.locator('main .event-card').first()
   await expect(card).toBeVisible()
   expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('fade-in')
   expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe('none')

@@ -41,3 +41,20 @@ describe('legend disclosure chevron', () => {
     expect(details).toHaveClass('group')
   })
 })
+
+describe('legend item-type examples match the cards', () => {
+  it('uses the real card classes and a category color, solid for fixed and dashed for flexible', async () => {
+    const { user } = renderApp({ repository: await demoRepository(), route: '/calendar/month' })
+    await user.click(await screen.findByText('Legend: icons, colors and labels'))
+    const legend = screen.getByRole('region', { name: 'Legend' })
+    const fixed = legend.querySelector('[data-legend-type="fixed"]') as HTMLElement
+    const flexible = legend.querySelector('[data-legend-type="flexible"]') as HTMLElement
+    expect(fixed).toHaveClass('event-card', 'border-line')
+    expect(fixed).not.toHaveClass('event-card--flexible')
+    expect(flexible).toHaveClass('event-card', 'event-card--flexible')
+    for (const el of [fixed, flexible]) expect(el.getAttribute('style')).toContain('--card-bg')
+    expect(flexible).toHaveTextContent('Flexible task')
+    expect(flexible.querySelector('svg')).toHaveClass('lucide-list-todo')
+  })
+})
+
