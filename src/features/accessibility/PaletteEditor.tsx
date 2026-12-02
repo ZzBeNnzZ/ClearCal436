@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type SyntheticEvent } from 'react'
 import { PALETTES, paletteById, type Palette } from '../../core/palette/presets'
 import { applyPalette, setCategoryColors } from '../../core/services/palette'
-import { categoryInk } from '../../shared/styles/categoryInk'
 import { Button } from '../../shared/ui/Button'
 import { ErrorSummary } from '../../shared/ui/ErrorSummary'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
@@ -10,6 +9,7 @@ import { useAppSnapshot, useCommands } from '../../state/hooks'
 import { describeFailure } from '../../state/messages'
 import { ColorRow } from './ColorRow'
 import { checkDraft, draftFrom, draftFromHex, type PaletteDraft } from './paletteDraft'
+import { categoryMark } from '../event-card'
 
 const CUSTOM = 'custom'
 /** The default app accent, the starting point for a custom accent. */
@@ -25,7 +25,7 @@ function PresetColors({ palette, categories }: { palette: Palette; categories: r
         if (!hex) return []
         return [
           <li key={c.id} className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-4 shrink-0 rounded border border-line-control" style={{ background: categoryInk(hex) }} />
+            <span aria-hidden="true" className="size-4 shrink-0 rounded border border-line-control" style={{ background: categoryMark(hex) }} />
             <span>{c.name}: {word} <span className="text-ink-muted">{hex}</span></span>
           </li>,
         ]
@@ -158,7 +158,7 @@ export function PaletteEditor({ onSaved }: { onSaved?: () => void } = {}) {
               Custom
             </label>
             <p id={`${id}-preset-${CUSTOM}`} className="pl-9 text-sm text-ink-muted">
-              Your own colors. Type a HEX or red, green and blue value for each category and for the app accent. Unreadable colors are explained and not saved.
+              Your own colors, light or dark. Pick a color or type a HEX or red, green and blue value for each category and for the app accent. Card text, icons and buttons adjust automatically so they stay readable.
             </p>
           </div>
         </fieldset>

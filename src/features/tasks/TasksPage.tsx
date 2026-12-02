@@ -1,10 +1,6 @@
-import { CalendarClock } from 'lucide-react'
-import { useId, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Button } from '../../shared/ui/Button'
-import { PageHeading } from '../../shared/ui/PageHeading'
-import { useAppSnapshot, useNow } from '../../state/hooks'
-import { ScheduleDialog, schedulable } from '../scheduling'
+import { useAppSnapshot } from '../../state/hooks'
+import { GenerateSchedulesHeader } from '../scheduling'
 import { TaskFilterTabs, type TaskFilter } from './components/TaskFilterTabs'
 import { TaskRow } from './components/TaskRow'
 import { selectTaskRows } from './tasks.selectors'
@@ -18,10 +14,6 @@ const EMPTY = {
 
 export function TasksPage() {
   const snapshot = useAppSnapshot()
-  const now = useNow()
-  const [scheduling, setScheduling] = useState(false)
-  const reasonId = useId()
-  const info = schedulable(snapshot, now)
   const [params, setParams] = useSearchParams()
   const requested = params.get('show')
   const filter: TaskFilter = requested === 'all' || requested === 'scheduled' || requested === 'completed' ? requested : 'unscheduled'
@@ -30,13 +22,7 @@ export function TasksPage() {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <PageHeading title="Tasks" />
-        <Button variant="primary" disabled={!info.canGenerate} aria-describedby={info.reason ? reasonId : undefined} onClick={() => { setScheduling(true) }}>
-          <CalendarClock size={18} aria-hidden="true" />Generate schedules
-        </Button>
-      </div>
-      {info.reason && <p id={reasonId} className="-mt-2 mb-4 text-ink-muted">{info.reason}</p>}
+      <GenerateSchedulesHeader title="Tasks" />
       <TaskFilterTabs value={filter} rows={rows} onChange={(show) => { setParams({ show }) }} />
       <h2 className="sr-only">Task list</h2>
       {visible.length > 0 ? (
@@ -46,7 +32,6 @@ export function TasksPage() {
           <p>{rows.length ? EMPTY[filter] : EMPTY.all}</p>
         </div>
       )}
-      {scheduling && <ScheduleDialog onClose={() => { setScheduling(false) }} />}
     </>
   )
 }

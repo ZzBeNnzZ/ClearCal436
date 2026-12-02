@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { readableTextColor } from '../../core/palette/contrast'
+import { inkFor } from '../../core/palette/validateColor'
 import { categoryInk } from '../../shared/styles/categoryInk'
 
 /**
@@ -11,7 +12,15 @@ import { categoryInk } from '../../shared/styles/categoryInk'
 export function cardColorStyle(hex: string): CSSProperties {
   return {
     '--card-bg': categoryInk(hex),
-    '--card-ink': categoryInk(hex),
+    '--card-ink': categoryMark(hex),
     '--card-fg-light': readableTextColor(hex),
   } as CSSProperties
+}
+
+/**
+ * A category color for icons, swatches and stripes on page surfaces: darkened when needed for ≥3:1 on light surfaces
+ * (`inkFor`), lifted in dark mode (`categoryInk`). Card fills use the color itself (`cardColorStyle`).
+ */
+export function categoryMark(hex: string): string {
+  return categoryInk(inkFor(hex))
 }

@@ -1,6 +1,6 @@
 import type { Category } from '../../core/model/types'
-import { categoryInk } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
+import { categoryMark } from '../event-card'
 
 /**
  * A calendar's category icon (in its category color) and name. Shared by the sidebar rows and the dialog preview so
@@ -11,7 +11,7 @@ export function CalendarLabel({ name, category, placeholder }: { name: string; c
   const empty = text !== name
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} className="shrink-0" style={{ color: category ? categoryInk(category.color) : undefined }} />
+      <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} className="shrink-0" style={{ color: category ? categoryMark(category.color) : undefined }} />
       <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${empty ? 'text-ink-muted' : ''}`}>{text}</span>
     </span>
   )

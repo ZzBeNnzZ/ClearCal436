@@ -1,6 +1,7 @@
+import { deriveAccentTokens } from '../../core/palette/accent'
 import { parseUserColor } from '../../core/palette/validateColor'
-import { categoryInk, categoryTint } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
+import { cardColorStyle, categoryMark } from '../event-card'
 import { Field } from '../../shared/ui/Field'
 import { checkDraft, draftFromHex, type ColorDraft } from './paletteDraft'
 
@@ -25,6 +26,7 @@ export function ColorRow({ name, icon, savedColor, kind = 'category', draft, fie
 }) {
   const { hex, error, status } = checkDraft(draft, kind)
   const preview = hex ?? savedColor
+  const accentTokens = deriveAccentTokens(preview)
 
   function setChannel(channel: 'r' | 'g' | 'b', value: string) {
     const next = { ...draft, [channel]: value }
@@ -47,7 +49,7 @@ export function ColorRow({ name, icon, savedColor, kind = 'category', draft, fie
   return (
     <fieldset className="rounded-lg border border-line p-3">
       <legend className="flex items-center gap-2 px-1 font-semibold">
-        {icon && <CategoryIcon name={icon} size={18} style={{ color: categoryInk(preview) }} />}
+        {icon && <CategoryIcon name={icon} size={18} style={{ color: categoryMark(preview) }} />}
         {name}
       </legend>
       <div className="flex flex-wrap items-center gap-3">
@@ -58,9 +60,22 @@ export function ColorRow({ name, icon, savedColor, kind = 'category', draft, fie
           onChange={(e) => { pick(e.target.value) }}
           className="size-11 shrink-0 cursor-pointer rounded-lg border border-line-control bg-card p-1"
         />
-        <span aria-hidden="true" className="rounded-lg border border-line px-2 py-1 text-sm" style={{ borderInlineStart: `4px solid ${categoryInk(preview)}`, background: categoryTint(preview, 12) }}>
-          {name} sample
-        </span>
+        {/* The same solid card styling as real event cards (and their high contrast override), fixed and flexible. */}
+        {kind === 'category' && (
+          <>
+            <span aria-hidden="true" data-preview="fixed" className="event-card rounded-xl border border-line px-2 py-1 text-sm font-medium" style={{ ...cardColorStyle(preview), borderInlineStartColor: 'var(--card-ink)', borderInlineStartWidth: 4, borderInlineStartStyle: 'solid' }}>
+              <span className="inline-flex items-center gap-1">{icon && <CategoryIcon name={icon} size={14} style={{ color: 'var(--card-icon)' }} />}{name} event</span>
+            </span>
+            <span aria-hidden="true" data-preview="flexible" className="event-card event-card--flexible rounded-xl px-2 py-1 text-sm font-medium" style={{ ...cardColorStyle(preview), borderInlineStartColor: 'var(--card-ink)', borderInlineStartWidth: 4, borderInlineStartStyle: 'solid' }}>
+              <span>{name} flexible task</span>
+            </span>
+          </>
+        )}
+        {kind === 'accent' && (
+          <span aria-hidden="true" data-preview="accent" className="rounded-lg px-3 py-1 text-sm font-medium" style={{ background: accentTokens.accent, color: accentTokens.onAccent }}>
+            Button sample
+          </span>
+        )}
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,10rem)_repeat(3,minmax(0,6rem))]">
         <Field label={`${name} color, HEX`} id={fieldId} error={error ?? undefined} {...(status && { hint: status })}>

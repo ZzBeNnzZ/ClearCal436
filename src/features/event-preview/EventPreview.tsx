@@ -7,12 +7,12 @@ import { formatDayHeading, formatShortDate, formatTime } from '../../core/time/f
 import { useAppSnapshot } from '../../state/hooks'
 import { selectCategoryById } from '../../state/selectors'
 import { Button } from '../../shared/ui/Button'
-import { categoryInk } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
 import { useEventEditor } from '../event-editor'
 import { useUndoableCommand } from '../tasks'
 import { ConflictNotice, useBlockConflicts } from '../scheduling'
 import type { MoveMode } from './previewContext'
+import { categoryMark } from '../event-card'
 
 function Row({ term, children }: { term: string; children: React.ReactNode }) {
   return (
@@ -43,7 +43,7 @@ function Common({ item }: { item: AgendaItem }) {
     <>
       <Row term="Category">
         <span className="flex items-center gap-2">
-          <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} style={{ color: category ? categoryInk(category.color) : undefined }} />
+          <CategoryIcon name={category?.icon ?? 'Calendar'} size={18} style={{ color: category ? categoryMark(category.color) : undefined }} />
           {category?.name ?? 'Other'}
         </span>
       </Row>

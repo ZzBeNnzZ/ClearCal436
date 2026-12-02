@@ -86,7 +86,7 @@ describe('AT-18 custom palette editor', () => {
     expect(editor.getByRole('spinbutton', { name: 'Homework red value, 0 to 255' })).toHaveValue(11)
     expect(editor.getByRole('spinbutton', { name: 'Homework green value, 0 to 255' })).toHaveValue(110)
     expect(editor.getByRole('spinbutton', { name: 'Homework blue value, 0 to 255' })).toHaveValue(79)
-    expect(hex).toHaveAccessibleDescription(/^Readable · 6\.\d:1$/)
+    expect(hex).toHaveAccessibleDescription(/^Card text: white · 6\.\d:1$/)
     expect(await colorOf(repository, 'cat-homework')).toBe('#087F5B')
 
     type(editor.getByRole('spinbutton', { name: 'Homework red value, 0 to 255' }), '12')
@@ -111,30 +111,44 @@ describe('AT-18 custom palette editor', () => {
     await waitFor(() => { expect(document.documentElement.style.getPropertyValue('--accent')).toBe('') })
   })
 
-  it('explains a color that is too light and does not save it', async () => {
+  it('accepts a light category color: black card text, a darker icon, the card-style preview, and it saves', async () => {
     const { repository, editor, user } = await openCustom()
     const hex = editor.getByRole('textbox', { name: 'Homework color, HEX' })
     type(hex, '#F5D90A')
-    expect(hex).toHaveAccessibleDescription(/This color is too light to read\. Choose a darker shade\. Contrast 1\.\d:1, needs 4\.5:1/)
+    expect(hex).toHaveAccessibleDescription(/^Card text: black · \d+\.\d:1 · icons shown a little darker$/)
+    expect(hex).not.toHaveAttribute('aria-invalid')
+    expect(editor.getByLabelText('Homework color picker')).toHaveValue('#f5d90a')
+    const row = hex.closest('fieldset') as HTMLElement
+    const fixed = row.querySelector('[data-preview="fixed"]') as HTMLElement
+    const flexible = row.querySelector('[data-preview="flexible"]') as HTMLElement
+    expect(fixed).toHaveClass('event-card')
+    expect(flexible).toHaveClass('event-card', 'event-card--flexible')
+    expect(fixed.getAttribute('style')).toContain('--card-fg-light: #000000')
+    expect(fixed.getAttribute('style')).toContain('#F5D90A')
+    await user.click(editor.getByRole('button', { name: 'Save colors' }))
+    await waitFor(async () => { expect(await colorOf(repository, 'cat-homework')).toBe('#F5D90A') })
+  })
+  it('still rejects input that is not a color, and keeps it', async () => {
+    const { repository, editor, user } = await openCustom()
+    const hex = editor.getByRole('textbox', { name: 'Homework color, HEX' })
+    type(hex, '#12')
+    expect(hex).toHaveAccessibleDescription(/Enter a color as #RRGGBB/)
     expect(hex).toHaveAttribute('aria-invalid', 'true')
     await user.click(editor.getByRole('button', { name: 'Save colors' }))
     expect(screen.getByRole('alert', { name: 'Fix 1 problem' })).toHaveFocus()
-    expect(hex).toHaveValue('#F5D90A')
+    expect(hex).toHaveValue('#12')
     expect(await colorOf(repository, 'cat-homework')).toBe('#087F5B')
-    type(hex, '#12')
-    expect(hex).toHaveAccessibleDescription(/Enter a color as #RRGGBB/)
   })
-
-  it('explains an accent that is too light for buttons and links and does not save it', async () => {
+  it('accepts a light accent and deepens it for buttons and links', async () => {
     const { repository, editor, user } = await openCustom()
     const accent = editor.getByRole('textbox', { name: 'App accent color, HEX' })
     type(accent, '#7DA6D9')
-    expect(accent).toHaveAccessibleDescription(/too light for buttons and links/)
+    expect(accent).toHaveAccessibleDescription(/buttons and links use a deeper shade/)
     await user.click(editor.getByRole('button', { name: 'Save colors' }))
-    expect(screen.getByRole('alert', { name: 'Fix 1 problem' })).toHaveFocus()
-    expect(must(await repository.load()).preferences.paletteId).toBe('default')
+    await waitFor(() => { expect(document.documentElement.style.getPropertyValue('--accent')).not.toBe('') })
+    expect(document.documentElement.style.getPropertyValue('--accent')).not.toBe('#7DA6D9')
+    expect(must(await repository.load()).preferences).toMatchObject({ paletteId: 'custom', customAccent: '#7DA6D9' })
   })
-
   it('says unsaved colors were discarded when leaving the page', async () => {
     const { repository, editor, user } = await openCustom()
     type(editor.getByRole('textbox', { name: 'Class color, HEX' }), '#003A8C')
@@ -212,10 +226,10 @@ describe('AT-18 color pickers and saving the Colors and categories section', () 
   it('stays open and keeps the typed values when validation fails', async () => {
     const { repository, editor, user } = await openCustom()
     const hex = editor.getByRole('textbox', { name: 'Homework color, HEX' })
-    type(hex, '#F5D90A')
+    type(hex, '#12')
     await user.click(editor.getByRole('button', { name: 'Save colors' }))
     expect(details().open).toBe(true)
-    expect(hex).toHaveValue('#F5D90A')
+    expect(hex).toHaveValue('#12')
     expect(await colorOf(repository, 'cat-homework')).toBe('#087F5B')
   })
 
