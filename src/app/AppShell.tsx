@@ -7,6 +7,8 @@ import { SkipLink } from '../shared/ui/SkipLink'
 import { MyCalendars } from '../features/calendars'
 import { EventEditorProvider, useEventEditor } from '../features/event-editor'
 import { PreviewProvider } from '../features/event-preview'
+import { useFocusMode } from '../features/focus-mode'
+import { CalendarLegend } from '../features/legend'
 import { NavMenu } from './NavMenu'
 
 const NAV_ID = 'main-nav'
@@ -24,6 +26,7 @@ export function AppShell() {
 
 function ShellLayout() {
   const editor = useEventEditor()
+  const focus = useFocusMode()
   const location = useLocation()
   const narrow = useMediaQuery('(max-width: 767px)')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -54,14 +57,15 @@ function ShellLayout() {
     }
   }, [menuOpen])
 
-  const showNav = !narrow || menuOpen
+  // Focus Mode hides the navigation, calendars and legend; the brand link, Accessibility and Exit stay (FR-021, A11Y-014).
+  const showNav = !focus.active && (!narrow || menuOpen)
 
   return (
     <div className="min-h-dvh">
       <SkipLink targetId="main-content" />
       <header className="sticky top-0 z-30 border-b border-line bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-          {narrow && (
+          {narrow && !focus.active && (
             <button
               ref={menuButtonRef}
               type="button"
@@ -80,6 +84,18 @@ function ShellLayout() {
             ClearCal
           </Link>
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            {focus.active && (
+              <>
+                <span className="font-medium">Focus Mode on</span>
+                <button
+                  type="button"
+                  onClick={() => void focus.exit()}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface"
+                >
+                  Exit Focus Mode
+                </button>
+              </>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -90,7 +106,7 @@ function ShellLayout() {
               <Plus aria-hidden="true" size={20} />
               Add event
             </button>
-            <Link to="/settings" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface">
+            <Link to="/settings#accessibility" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface">
               <Accessibility aria-hidden="true" size={20} />
               Accessibility <span className="sr-only">settings</span>
             </Link>
@@ -108,6 +124,7 @@ function ShellLayout() {
               }}
             />
             <MyCalendars />
+            <CalendarLegend />
           </div>
         )}
         {/* Bottom padding keeps content clear of the toast region (A11Y-012). */}

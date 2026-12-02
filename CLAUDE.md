@@ -101,26 +101,28 @@ Feature-first single app. ClearCal has no server: the "backend" is the pure logi
 
 ```text
 src/
-  app/        # main.tsx, App (providers + router), routes, AppShell, NavMenu, NotFoundPage
+  app/        # main.tsx, App (providers + router + ThemeSync), routes, AppShell, NavMenu, NotFoundPage
   core/       # "BACKEND" LOGIC: pure TS, no React/DOM/storage
     model/        # types, Zod schemas + parseSnapshot, defaults, ids
     time/         # dates (zone-aware), intervals, calendarGrid, format (en-US labels)
     recurrence/   # expandEvent (occurrences + exceptions)
-    agenda/       # itemsInRange, buildDayAgenda (free gaps), describe (labels)
-    services/     # pure SnapshotCommands: preferences, events, calendars (+ result, command)
-    scheduling/   # Phase 3
+    agenda/       # itemsInRange, buildDayAgenda (free gaps, hiddenCount), displayFilters, describe (labels)
+    schedule/     # busy intervals, windows, taskStatus
+    scheduling/   # solver: windows, candidates, suggest, explain, confirm, conflicts
+    palette/      # contrast math, presets, validateColor
+    services/     # pure SnapshotCommands: preferences (filters, HC, focus), events, calendars, tasks, blocks, palette
   data/       # repository/ (contract, Memory, LocalStorage, codec, migrations, errors, createRepository)
               # fixtures/ (demoSchedule = study fixture, exampleData = Example data); import/ (Phase 5)
   state/      # AppStore provider, reducer, context, hooks (useAppStore, useCommands, useNow, useToday), clock, selectors, messages
   features/   # "FRONTEND": one folder per feature
-    workspace/  today/  calendar-views/  event-card/  event-preview/  event-editor/  calendars/
-    settings/  tasks/ (placeholder)  focus-mode/ (placeholder)
-    # later: scheduling/ legend/ filters/ accessibility/ imports/
+    workspace/  today/  calendar-views/  event-card/ (EventCard, useCardProps)  event-preview/ (details dialog)
+    event-editor/  calendars/  settings/  tasks/  scheduling/  legend/  filters/  accessibility/  focus-mode/
+    # later: imports/
   shared/     # ui/ (Button, Dialog, ConfirmDialog, Field, ErrorSummary, SegmentedControl, SkipLink,
-              #      Announcer, Toast, PageHeading, CategoryIcon, UpcomingView), a11y/ (contrast, focus,
-              #      usePageTitle, useMediaQuery), styles/ (tokens.css + tokens.ts mirror, index.css)
+              #      Announcer, Toast, PageHeading, CategoryIcon + categoryIcons, UpcomingView), a11y/ (focus,
+              #      usePageTitle, useMediaQuery), styles/ (tokens.css + tokens.ts mirror, index.css incl. HC rules)
   test/       # setup (polyfills, matchMedia), render (renderApp), keyboard (tabTo), fakeStorage
-e2e/          # Playwright specs (shell, events, calendar, a11y) + helpers
+e2e/          # Playwright specs (shell, events, calendar, tasks, scheduling, accessibility, focus, a11y) + helpers
 docs/         # decisions.md, requirements-tracker.md, accessibility-checks.md, plans/
 ```
 
@@ -203,10 +205,10 @@ Source of truth for status is `docs/requirements-tracker.md`; this is the summar
 | 1 Calendar & events | Done, committed | Today agenda (time spine, free gaps, now marker, date nav), month/week/agenda views, fixed event CRUD with recurrence + occurrence/series scope + overlap confirm + undo, event details panel, calendar management, Example data workspace |
 | 2 Flexible tasks | Done, committed | Flexible task form (type switch, duration, deadline, split, earliest start, own hours), Tasks page (filters, complete/undo, delete), manual block place/move dialog with warnings, block cards + preview, Today summary, default scheduling hours in Settings, example tasks |
 | 3 Scheduling engine | Done, awaiting user commit | Deterministic solver (effective windows, quarter-hour grid, ranked explained plans, split, no-plan diagnosis, whole-day relaxation), plan preview with revalidated atomic confirm + undo + stale-plan recovery, "Save and find times", conflict banner/notices + "Find a new time", manual-dialog alternatives. Batch planning skipped |
-| 4 Density / a11y / filters | Planned | — |
+| 4 Density / a11y / filters | Done, awaiting user commit | Density levels (block status), sidebar legend, priority + month week filters with Active-filters summary/Reset, palette presets + HEX/RGB editor with contrast check + add category, persistent high contrast, Focus Mode (enter/reload/exit restore). Details open in a centered dialog (ADR-044) |
 | 5–6 Imports, integration, deploy | Not planned yet | — |
 
-Test counts at end of Phase 3: 329 unit/component (Vitest), 33 E2E (Playwright, keyboard-only + axe). All of typecheck, lint, test, build, test:e2e pass.
+Test counts at end of Phase 4: 367 unit/component (Vitest), 41 E2E (Playwright, keyboard-only + axe in normal/HC/custom). All of typecheck, lint, test, build, test:e2e pass.
 
 ## 11. Codebase conventions (follow these when adding code)
 

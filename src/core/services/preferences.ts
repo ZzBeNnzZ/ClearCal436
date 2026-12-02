@@ -1,5 +1,6 @@
 import { timeWindowSchema } from '../model/schemas'
-import type { Density, Preferences, TimeWindow, WeekStart } from '../model/types'
+import { PRIORITIES, type Density, type Preferences, type Priority, type TimeWindow, type WeekStart } from '../model/types'
+import { isValidLocalDate } from '../time/calendarGrid'
 import type { SnapshotCommand } from './command'
 import { err, ok } from './result'
 
@@ -36,5 +37,57 @@ export function setSchedulingWindows(windows: TimeWindow[]): SnapshotCommand {
     const errors = Object.entries(validateWindows(windows))
     if (errors.length) return err(errors.map(([path, message]) => ({ path, message })))
     return updatePreferences({ schedulingWindows: windows })(current)
+  }
+}
+
+export function setVisiblePriorities(priorities: Priority[]): SnapshotCommand {
+  return (current) => priorities.every((p) => PRIORITIES.includes(p))
+    // Keep the canonical order so equal selections compare equal.
+    ? updatePreferences({ visiblePriorities: PRIORITIES.filter((p) => priorities.includes(p)) })(current)
+    : err([{ path: 'visiblePriorities', message: 'Unknown priority' }])
+}
+
+/** Week filter for the month view; keys are week-start dates. An empty list shows every week. */
+export function setVisibleWeeks(weekKeys: string[]): SnapshotCommand {
+  return (current) => weekKeys.every(isValidLocalDate)
+    ? updatePreferences({ visibleWeekKeys: [...new Set(weekKeys)].sort() })(current)
+    : err([{ path: 'visibleWeekKeys', message: 'Unknown week' }])
+}
+
+/** Show every priority, week and calendar again (FR-015 "Reset filters"). */
+export function resetFilters(): SnapshotCommand {
+  return (current) => updatePreferences({
+    visiblePriorities: [...PRIORITIES],
+    visibleWeekKeys: [],
+    visibleCalendarIds: current.calendars.map((c) => c.id),
+  })(current)
+}
+
+/** High contrast applies and persists immediately: a clear, user-initiated toggle (FR-018, SPEC §5.2). */
+export function setHighContrast(highContrast: boolean): SnapshotCommand {
+  return updatePreferences({ highContrast })
+}
+
+/**
+ * Focus Mode (FR-021, ADR-008): remember the current presentation, then switch to Minimal cards.
+ * Entering twice keeps the first saved presentation.
+ */
+export function enterFocus(): SnapshotCommand {
+  return (current) => {
+    const p = current.preferences
+    if (p.focusMode) return ok(current)
+    return updatePreferences({
+      focusMode: true,
+      density: 'minimal',
+      focusRestore: { density: p.density, visibleCalendarIds: p.visibleCalendarIds, visiblePriorities: p.visiblePriorities, visibleWeekKeys: p.visibleWeekKeys },
+    })(current)
+  }
+}
+
+/** Leave Focus Mode and put back the density and filters from before it (never Minimal by accident). */
+export function exitFocus(): SnapshotCommand {
+  return (current) => {
+    const { focusRestore, ...rest } = current.preferences
+    return ok({ ...current, preferences: { ...rest, ...(focusRestore ?? {}), focusMode: false } })
   }
 }

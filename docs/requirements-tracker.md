@@ -1,6 +1,6 @@
 # Requirements tracker
 
-Last updated: 2026-12-01 (end of Phase 3).
+Last updated: 2026-12-02 (end of Phase 4).
 
 Status values: `not started`, `in progress`, `partial`, `done` (acceptance test passes in the integrated app), `blocked`.
 A requirement is `done` only when its acceptance test passes in the integrated app (SPEC §0).
@@ -22,14 +22,14 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-011 | Scheduling suggestions | 3 | done | AT-12 | Deterministic solver, 3 ranked explained plans, Show more, no-plan diagnosis, preview never writes |
 | FR-012 | Optional task splitting | 3 | done | AT-13 | Split only when needed and allowed; ≥30 min segments; Allow splitting from the no-plan panel |
 | FR-013 | Confirm and manually rearrange | 3 | done | AT-14 | Atomic revalidated confirm + undo, stale-plan recovery, conflict notices, Find a new time, manual dialog alternatives |
-| FR-014 | Information density and event detail | 4 | partial |  | Card density levels done; per-card expand in Phase 4 |
-| FR-015 | Week filters | 4 | not started | | |
-| FR-016 | Calendar and priority legend | 4 | not started | | |
-| FR-017 | Editable palette | 4 | not started | | |
-| FR-018 | High contrast | 4 | not started | | |
-| FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density + week start persist; other prefs arrive with their features |
+| FR-014 | Information density and event detail | 4 | done | AT-15 | Minimal/Balanced/Detailed (block status in Detailed); any card opens the full details dialog (ADR-044/045) |
+| FR-015 | Week filters | 4 | done | AT-16 | Month view week checkboxes, "Hidden by week filter" rows, dates stay; active-filter summary + Reset everywhere |
+| FR-016 | Calendar and priority legend | 4 | done | AT-17 | Sidebar legend (categories + used-by, item types, priority labels); priority filter with All/mixed |
+| FR-017 | Editable palette | 4 | done | AT-18 | 4 presets, HEX + RGB inputs, contrast check with ratio text, draft/save/cancel/reset, add category |
+| FR-018 | High contrast | 4 | done | AT-19 | Persistent switch; data-theme on <html>; cards, dialogs, backdrop, disabled, 3px focus; axe in HC on every page |
+| FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density, filters, high contrast, palette, focus, week start, windows persist across reload; "reset settings only" not built (Phase 6) |
 | FR-020 | Data persistence and recovery | 0 | partial | AT-21 | Repository contract, LocalStorage/Memory, corruption/quota/unavailable recovery; backup export/import UI in Phase 6 |
-| FR-021 | Focus Mode | 4 | not started | | |
+| FR-021 | Focus Mode | 4 | done | AT-22 | Enter/exit, persists on reload, hides nav/sidebar/legend/free rows, Next up + Important tasks, restores prior density and filters |
 | FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete, block cancel and plan confirm; error summaries in task, block and windows forms; scheduling failures in role=alert |
 | FR-023 | Demo and study mode | 0 | done | AT-24 | Blank / study sample / Example data (§10.4) with confirmed resets |
 
@@ -40,18 +40,18 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | A11Y-001 | All core functions operable via keyboard, not just mouse or drag-and-drop | partial | AT-25 | Shell, Today, Calendar, editor, calendars keyboard-only E2E pass |
 | A11Y-002 | Logical focus and semantics | partial | AT-26 | Dialogs, aside focus/restore, error summary focus |
 | A11Y-003 | Accessible names and non-color redundancy | partial | AT-27 | Cards: icon + category name text + priority text |
-| A11Y-004 | Contrast and readability | partial | AT-28 | Token contrast unit-tested; high contrast theme tokens defined |
+| A11Y-004 | Contrast and readability | partial | AT-28 | Token + every preset contrast unit-tested; custom colors blocked below 4.5:1; axe in normal/HC/custom; manual pass pending |
 | A11Y-005 | Forms and feedback | partial | AT-29 | Field/ErrorSummary/fieldsets in editor and calendar forms |
-| A11Y-006 | Progressive disclosure without loss | not started | | Built incrementally from Phase 0 |
+| A11Y-006 | Progressive disclosure without loss | partial | | Filters, legend, colors behind disclosures; active filters always summarized with Reset; Focus Mode notice; manual review pending |
 | A11Y-007 | Responsive, zoom-friendly experience | partial | AT-30 | Month view region + agenda link; no page h-scroll at 375px |
 | A11Y-008 | Screen-reader usable calendar | partial |  | Month table semantics; card names "<day>, <time>, <title>, <category> category"; manual SR check pending |
 | A11Y-009 | Respect preferences | partial | AT-32 | Reduced motion verified in E2E |
 | A11Y-010 | Dragging alternative (WCAG 2.5.7) | partial |  | Blocks moved via dialog with time inputs or suggestions; no drag anywhere |
-| A11Y-011 | Target size (WCAG 2.5.8) | partial | AT-33 | Checkboxes/radios enlarged to 24 px; mobile target check covers Today/Settings |
+| A11Y-011 | Target size (WCAG 2.5.8) | partial | AT-33 | 24 px controls; mobile target check now covers every page; manual pending |
 | A11Y-012 | Focus not obscured (WCAG 2.4.11) | partial | AT-33 | Toast after main, reserved padding; manual check pending |
 | A11Y-013 | Keyboard models and shortcuts (WCAG 2.1.4) | partial | AT-25 | Segmented control = native radios |
 | A11Y-014 | Consistent help and settings (WCAG 3.2.6) | done | AT-33 | Accessibility link in header on every page |
-| A11Y-015 | Redundant entry and color input (WCAG 3.3.7) | not started | | Built incrementally from Phase 0 |
+| A11Y-015 | Redundant entry and color input (WCAG 3.3.7) | partial | AT-18 | Colors by HEX or RGB text, no pointer-only picker; redundant-entry review across all forms pending |
 
 ## Acceptance tests
 
@@ -71,20 +71,20 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-12 | Generate three candidate plans for sample study task, all feasible; no future suggestions before now; exact fi | unit + E2E | done | suggest.test, PlanPreview.test, scheduling.spec (EVAL-2) |
 | AT-13 | Create task that cannot fit continuously but can be split; show distinct valid blocks total exact minutes; can | unit + E2E | done | suggest.test (split, diagnosis), PlanPreview.test, scheduling.spec |
 | AT-14 | Confirm plan, then add/modify competing commitment; detect conflict and offer reschedule; prevent stale plans/ | unit + E2E | done | confirm.test, conflicts.test, PlanPreview.test, ConflictNotice.test, scheduling.spec |
-| AT-15 | Switch all density modes: Minimal only time icon title; Balanced short details; Detailed full fields; preview  | E2E | not started | |
-| AT-16 | Month with five/six rows; select subset weeks; outside event cards hidden, dates visible; reset restores cards | unit + E2E | not started | |
-| AT-17 | Use all priority/category filters and combination; icon legend has names; priority labels readable; scheduler  | E2E | not started | |
-| AT-18 | Set HEX/RGB color via editor, preview then save; invalid input rejected; cancel/reset correct; category change | unit + E2E | not started | |
-| AT-19 | Enable contrast in all views/dialogs; persist refresh; verify computed contrasts; no custom category color bre | E2E + manual | not started | |
-| AT-20 | Save nondefault density, visibility, palette, windows; reload; reset settings only; schedule intact | repository + E2E | not started | |
+| AT-15 | Switch all density modes: Minimal only time icon title; Balanced short details; Detailed full fields; preview  | E2E | done | EventCard.test, TodayPage.test, accessibility.spec (EVAL-5) |
+| AT-16 | Month with five/six rows; select subset weeks; outside event cards hidden, dates visible; reset restores cards | unit + E2E | done | displayFilters.test, Filters.test, accessibility.spec |
+| AT-17 | Use all priority/category filters and combination; icon legend has names; priority labels readable; scheduler  | E2E | done | displayFilters.test (scheduler unchanged), Filters.test, CalendarLegend.test, accessibility.spec (EVAL-4) |
+| AT-18 | Set HEX/RGB color via editor, preview then save; invalid input rejected; cancel/reset correct; category change | unit + E2E | done | palette.test, PaletteEditor.test, accessibility.spec (EVAL-3) |
+| AT-19 | Enable contrast in all views/dialogs; persist refresh; verify computed contrasts; no custom category color bre | E2E + manual | partial | HighContrast.test, tokens.test, accessibility.spec axe in HC; manual check pending |
+| AT-20 | Save nondefault density, visibility, palette, windows; reload; reset settings only; schedule intact | repository + E2E | partial | Reload tests for density, filters, HC, focus, palette; settings-only reset in Phase 6 |
 | AT-21 | Persist data, reload, export/restore backup, handle corrupt snapshot and simulated quota error, migration from | repository contract + E2E | partial | Contract + recovery tests; old-schema migration pending v2; backup UI Phase 6 |
-| AT-22 | Enter focus mode; simplify visible cards and panels; show active filter/omission notice; exit restores prior v | E2E | not started | |
+| AT-22 | Enter focus mode; simplify visible cards and panels; show active filter/omission notice; exit restores prior v | E2E | done | FocusMode.test, focus.spec |
 | AT-23 | Validation and import/scheduling feedback accessible; cancels no mutation; destructive action confirmation/und | E2E | not started | |
 | AT-24 | Load sample fixture, verify all four flexible tasks and fixed commitments; reset twice produces equivalent sta | E2E | done | Fixture + setup/reset unit and E2E |
 | AT-25 | Complete core flows with keyboard alone; all controls reachable; no drag-only scheduling | manual + E2E | partial | Phase 0–1 flows keyboard-only |
 | AT-26 | Focus order, dialog focus trap/restore, visible outline, headings and landmarks | axe + manual | partial | axe clean incl. Tasks (all filters), task editor, block dialog, scheduling hours |
 | AT-27 | Screen reader announces labels, state, categories and types independently of color | manual | not started | |
-| AT-28 | Contrast audit of normal, custom, colorblind-friendly and high-contrast themes; ensure warnings or safe foregr | computed + manual | partial | Computed token contrast |
+| AT-28 | Contrast audit of normal, custom, colorblind-friendly and high-contrast themes; ensure warnings or safe foregr | computed + manual | partial | Every preset + tokens computed; custom colors validated; axe in 3 themes; manual pending |
 | AT-29 | Submit invalid forms; validation text associated with inputs; status announced; event time/duration fields com | manual + E2E | partial | Event form error summary E2E |
 | AT-30 | Use mobile layout and enlarged text/browser zoom; no essential clipping; calendar has agenda alternative | E2E + manual | not started | |
 | AT-31 | Screen reader navigate selected date, then events, then details and edit; accessible date/time names correct | manual | not started | |

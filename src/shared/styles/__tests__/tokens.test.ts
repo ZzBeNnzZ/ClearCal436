@@ -2,7 +2,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { DEFAULT_CATEGORIES } from '../../../core/model/defaults'
-import { contrastRatio } from '../../a11y/contrast'
+import { contrastRatio } from '../../../core/palette/contrast'
 import { HIGH_CONTRAST_TOKENS, LIGHT_TOKENS, TOKEN_CSS_NAMES } from '../tokens'
 
 const css = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8')
@@ -37,6 +37,12 @@ describe('AT-28 theme token contrast', () => {
 
   it('keeps white text readable on every default category color', () => {
     for (const c of DEFAULT_CATEGORIES) expect(contrastRatio('#FFFFFF', c.color), c.name).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('uses a 2px focus outline normally and 3px in high contrast (FR-018)', () => {
+    const [light, hc] = [...css.matchAll(/--focus-width:\s*(\d+)px;/g)].map((m) => Number(m[1]))
+    expect(light).toBe(2)
+    expect(hc).toBe(3)
   })
 
   it('keeps tokens.css in sync with tokens.ts', () => {

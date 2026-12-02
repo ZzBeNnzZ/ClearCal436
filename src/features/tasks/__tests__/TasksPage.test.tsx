@@ -9,7 +9,7 @@ describe('AT-09 managing flexible tasks', () => {
     const review = screen.getByRole('link', { name: 'Review tasks' })
     review.focus()
     await user.keyboard('{Enter}')
-    const titles = screen.getAllByRole('heading', { level: 3 })
+    const titles = within(screen.getByRole('main')).getAllByRole('heading', { level: 3 })
     expect(titles.map((h) => h.textContent)).toEqual(['Grocery Shopping', 'Assignment', 'Study for a test', 'Gym'])
     const row = screen.getByRole('listitem', { name: 'Grocery Shopping' })
     within(row).getByRole('button', { name: 'Mark complete' }).focus()

@@ -18,6 +18,8 @@ export interface EventCardProps {
   compact?: boolean
   /** Titles of commitments that now overlap this task block (SPEC §4.3). */
   conflictWith?: readonly string[] | undefined
+  /** Task status for blocks in Detailed, e.g. "Partly scheduled · 2 hours left". */
+  blockStatus?: string | undefined
 }
 
 /**
@@ -25,7 +27,7 @@ export interface EventCardProps {
  * name is its visible text plus hidden context (A11Y-008, WCAG 2.5.3); extra details sit outside the button but inside
  * its stretched click area. Item type is shown as text, never by color alone (SPEC §5.1).
  */
-export function EventCard({ item, category, calendarName, density, timeZone, onOpen, compact = false, conflictWith }: EventCardProps) {
+export function EventCard({ item, category, calendarName, density, timeZone, onOpen, compact = false, conflictWith, blockStatus }: EventCardProps) {
   const color = category?.color ?? '#6B7280'
   const categoryName = category?.name ?? 'Other'
   const priority = PRIORITY_LABEL[item.priority]
@@ -42,7 +44,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
 
   return (
     <div
-      className={`relative flex flex-col rounded-xl border text-ink ${isBlock ? 'border-dashed border-line-control' : 'border-line'} ${compact ? 'px-2 py-1 text-sm' : 'gap-1 px-3 py-2'}`}
+      className={`event-card relative flex flex-col rounded-xl border text-ink ${isBlock ? 'border-dashed border-line-control' : 'border-line'} ${compact ? 'px-2 py-1 text-sm' : 'gap-1 px-3 py-2'}`}
       style={{ borderInlineStartColor: color, borderInlineStartWidth: 4, borderInlineStartStyle: 'solid', background: `color-mix(in srgb, ${color} ${isBlock ? '6' : '12'}%, white)` }}
     >
       <button
@@ -108,6 +110,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
               Due {formatShortDate(localDateOf(item.task.deadline, timeZone))}, {formatTime(item.task.deadline, timeZone)}
             </p>
           )}
+          {blockStatus && <p className="text-sm text-ink-muted">{blockStatus}</p>}
           {details.description !== undefined && <p className="line-clamp-2 text-sm">{details.description}</p>}
         </>
       )}

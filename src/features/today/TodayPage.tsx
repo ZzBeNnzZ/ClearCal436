@@ -2,7 +2,7 @@ import { CalendarPlus, TriangleAlert } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { buildDayAgenda } from '../../core/agenda/agenda'
 import type { Density, LocalDate } from '../../core/model/types'
-import { setDensity } from '../../core/services/preferences'
+import { resetFilters, setDensity } from '../../core/services/preferences'
 import { isValidLocalDate } from '../../core/time/calendarGrid'
 import { addDaysToLocalDate } from '../../core/time/dates'
 import { formatDayHeading } from '../../core/time/format'
@@ -12,12 +12,15 @@ import { Button } from '../../shared/ui/Button'
 import { PageHeading } from '../../shared/ui/PageHeading'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
-import { DateNavigator, EventCard } from '../event-card'
+import { DateNavigator, EventCard, useCardProps } from '../event-card'
 import { useEventEditor } from '../event-editor'
 import { usePreview } from '../event-preview'
+import { FilterPanel, FilterSummary } from '../filters'
 import { useBlockConflicts } from '../scheduling'
 import { selectTaskRows } from '../tasks'
 import { TimeSpine } from './components/TimeSpine'
+
+export const DENSITY_HINT = 'Changes how much each card shows. Nothing is deleted.'
 
 const DENSITY_OPTIONS = [
   { value: 'minimal', label: 'Minimal' },
@@ -36,13 +39,13 @@ export function TodayPage() {
   const editor = useEventEditor()
   const [params, setParams] = useSearchParams()
   const conflicts = useBlockConflicts()
+  const card = useCardProps(preview.open)
 
   const requested = params.get('date')
   const date: LocalDate = requested !== null && isValidLocalDate(requested) ? requested : today
   const isToday = date === today
   const day = buildDayAgenda(snapshot, date)
   const heading = formatDayHeading(date)
-  const zone = snapshot.preferences.timeZone
 
   function goTo(next: LocalDate) {
     setParams(next === today ? {} : { date: next })
@@ -52,6 +55,12 @@ export function TodayPage() {
     const result = await run(setDensity(density))
     const label = DENSITY_OPTIONS.find((o) => o.value === density)?.label ?? density
     if (result.ok) announce(`Information density set to ${label}`)
+    else announce(describeFailure(result.error), 'assertive')
+  }
+
+  async function resetAndAnnounce() {
+    const result = await run(resetFilters())
+    if (result.ok) announce('Filters reset. Showing everything.')
     else announce(describeFailure(result.error), 'assertive')
   }
 
@@ -78,7 +87,9 @@ export function TodayPage() {
           }}
           onPick={goTo}
         />
-        <SegmentedControl<Density> legend="Information density" options={DENSITY_OPTIONS} value={snapshot.preferences.density} onChange={(d) => void changeDensity(d)} />
+        <SegmentedControl<Density> legend="Information density" hint={DENSITY_HINT} options={DENSITY_OPTIONS} value={snapshot.preferences.density} onChange={(d) => void changeDensity(d)} />
+        <FilterPanel />
+        <FilterSummary hiddenCount={day.hiddenCount} />
       </div>
 
       {conflicts.size > 0 && (
@@ -101,22 +112,19 @@ export function TodayPage() {
           <ul className="flex flex-col gap-2">
             {day.allDay.map((item) => (
               <li key={item.id}>
-                <EventCard
-                  item={item}
-                  category={snapshot.categories.find((c) => c.id === item.categoryId)}
-                  calendarName={snapshot.calendars.find((c) => c.id === item.calendarId)?.name ?? 'Unknown'}
-                  density={snapshot.preferences.density}
-                  timeZone={zone}
-                  onOpen={preview.open}
-                  conflictWith={item.kind === 'block' ? conflicts.get(item.blockId)?.map((c) => c.title) : undefined}
-                />
+                <EventCard {...card(item)} />
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {empty ? (
+      {empty && day.hiddenCount > 0 ? (
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line-control p-6">
+          <p>All {day.hiddenCount} {day.hiddenCount === 1 ? 'item' : 'items'} on this day are hidden by filters.</p>
+          <Button onClick={() => void resetAndAnnounce()}>Reset filters</Button>
+        </div>
+      ) : empty ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line-control p-6">
           <p>Nothing scheduled for {heading}.</p>
           <Button
@@ -135,7 +143,7 @@ export function TodayPage() {
           <h2 id="schedule-heading" className="sr-only">
             Schedule
           </h2>
-          <TimeSpine snapshot={snapshot} date={date} now={now} isToday={isToday} onOpen={preview.open} conflicts={conflicts} />
+          <TimeSpine snapshot={snapshot} date={date} now={now} isToday={isToday} onOpen={preview.open} />
         </section>
       )}
       {needingTime > 0 && (

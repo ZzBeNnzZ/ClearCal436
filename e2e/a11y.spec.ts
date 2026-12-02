@@ -45,7 +45,7 @@ test('AT-26: open confirm dialog has no axe violations', async ({ page }) => {
 test('AT-33 / A11Y-011: interactive targets are at least 24×24 px at mobile width', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await loadSampleWeek(page)
-  for (const path of ['/today', '/settings']) {
+  for (const path of ['/today', '/calendar/month', '/calendar/week', '/calendar/agenda', '/tasks?show=all', '/focus', '/settings']) {
     await page.goto(path)
     const tooSmall = await page.evaluate(() => {
       const targets = [...document.querySelectorAll<HTMLElement>('button, a[href], label:has(input[type="radio"]), input:not([type="radio"]), select')]

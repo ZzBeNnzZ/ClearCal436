@@ -5,6 +5,7 @@ import { describeFailure } from '../../state/messages'
 import { PageHeading } from '../../shared/ui/PageHeading'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
+import { AccessibilitySettings } from '../accessibility'
 import { ResetWorkspace } from '../workspace'
 import { SchedulingWindowsSection } from './components/SchedulingWindowsSection'
 
@@ -13,7 +14,7 @@ const WEEK_START_OPTIONS = [
   { value: '1', label: 'Monday' },
 ] as const
 
-/** Phase 0 Settings: week start and workspace reset. Palette and high contrast arrive in Phase 4. */
+/** Settings: accessibility first (A11Y-014), then calendar, scheduling hours and workspace reset. */
 export function SettingsPage() {
   const snapshot = useAppSnapshot()
   const { run } = useCommands()
@@ -30,6 +31,7 @@ export function SettingsPage() {
     <>
       <PageHeading title="Settings" />
       <div className="flex flex-col gap-8">
+        <AccessibilitySettings />
         <section aria-labelledby="calendar-settings-heading" className="rounded-xl border border-line bg-card p-5">
           <h2 id="calendar-settings-heading" className="mb-4 text-xl font-semibold">
             Calendar

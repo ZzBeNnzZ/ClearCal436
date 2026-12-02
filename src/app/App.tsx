@@ -9,6 +9,7 @@ import { ToastProvider } from '../shared/ui/Toast'
 import { AppStoreProvider } from '../state/AppStore'
 import { ClockProvider } from '../state/clock'
 import { routes } from './routes'
+import { ThemeSync } from './ThemeSync'
 
 export interface AppProps {
   /** Defaults to LocalStorage. Tests pass a MemoryRepository. */
@@ -37,6 +38,7 @@ export function App({ repository: given, timeZone = browserTimeZone(), initialEn
       <AnnouncerProvider>
         <ToastProvider>
           <AppStoreProvider repository={repository}>
+            <ThemeSync />
             <WorkspaceGate
               onContinueWithoutSaving={() => {
                 setRepository(createRepository({ kind: 'memory' }, { timeZone, today }))

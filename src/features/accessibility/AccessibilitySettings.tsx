@@ -1,0 +1,69 @@
+import type { Density } from '../../core/model/types'
+import { setDensity, setHighContrast } from '../../core/services/preferences'
+import { SegmentedControl } from '../../shared/ui/SegmentedControl'
+import { useAnnounce } from '../../shared/ui/useAnnounce'
+import { useAppSnapshot, useCommands } from '../../state/hooks'
+import { describeFailure } from '../../state/messages'
+import { AddCategoryForm } from './AddCategoryForm'
+import { PaletteEditor } from './PaletteEditor'
+
+const DENSITY_OPTIONS = [
+  { value: 'minimal', label: 'Minimal' },
+  { value: 'balanced', label: 'Balanced' },
+  { value: 'detailed', label: 'Detailed' },
+] as const satisfies readonly { value: Density; label: string }[]
+
+/** Accessibility settings (SPEC §5.2): density, high contrast and colors, first on the Settings page (A11Y-014). */
+export function AccessibilitySettings() {
+  const snapshot = useAppSnapshot()
+  const { run } = useCommands()
+  const announce = useAnnounce()
+
+  async function changeDensity(density: Density) {
+    const result = await run(setDensity(density))
+    const label = DENSITY_OPTIONS.find((o) => o.value === density)?.label ?? density
+    if (result.ok) announce(`Information density set to ${label}`)
+    else announce(describeFailure(result.error), 'assertive')
+  }
+
+  async function changeHighContrast(on: boolean) {
+    const result = await run(setHighContrast(on))
+    if (result.ok) announce(on ? 'High contrast on' : 'High contrast off')
+    else announce(describeFailure(result.error), 'assertive')
+  }
+
+  return (
+    <section id="accessibility" aria-labelledby="accessibility-heading" className="flex flex-col gap-6 rounded-xl border border-line bg-card p-5">
+      <h2 id="accessibility-heading" className="text-xl font-semibold">Accessibility</h2>
+      <SegmentedControl<Density>
+        legend="Information density"
+        hint="Changes how much each card shows. Nothing is deleted."
+        options={DENSITY_OPTIONS}
+        value={snapshot.preferences.density}
+        onChange={(d) => void changeDensity(d)}
+      />
+      <div>
+        <label className="flex min-h-11 items-center gap-3 font-medium">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={snapshot.preferences.highContrast}
+            onChange={(e) => void changeHighContrast(e.target.checked)}
+            aria-describedby="high-contrast-hint"
+            className="size-6 shrink-0 accent-accent"
+          />
+          High contrast
+        </label>
+        <p id="high-contrast-hint" className="pl-9 text-sm text-ink-muted">Black text on white, strong borders, thicker focus outline.</p>
+      </div>
+      {/* Collapsed by default so the rest of Settings stays a short Tab away (A11Y-006 progressive disclosure). */}
+      <details className="rounded-lg border border-line-control">
+        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">Colors and categories</summary>
+        <div className="flex flex-col gap-6 p-3">
+          <PaletteEditor />
+          <AddCategoryForm />
+        </div>
+      </details>
+    </section>
+  )
+}

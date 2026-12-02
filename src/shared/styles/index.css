@@ -36,7 +36,7 @@
 
   /* One visible focus style everywhere (A11Y-002). Never remove it without an equal replacement. */
   :focus-visible {
-    outline: 2px solid var(--focus-ring);
+    outline: var(--focus-width) solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -53,6 +53,27 @@
   dialog::backdrop {
     background: rgb(36 36 55 / 0.45);
   }
+}
+
+/*
+ * High contrast (FR-018): cards are white with black text and a strong border; the category color stays only on
+ * the stripe and icon. These rules win over inline card tints and user palettes, so custom colors can't break it.
+ */
+[data-theme='high-contrast'] .event-card {
+  background: var(--surface-card) !important;
+  border-width: 2px;
+  border-color: var(--text-primary);
+  border-inline-start-width: 6px !important;
+}
+
+[data-theme='high-contrast'] dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+/* Disabled controls keep full-strength text in high contrast; a dashed border marks them instead. */
+[data-theme='high-contrast'] :disabled {
+  opacity: 1 !important;
+  border-style: dashed;
 }
 
 @media (prefers-reduced-motion: reduce) {

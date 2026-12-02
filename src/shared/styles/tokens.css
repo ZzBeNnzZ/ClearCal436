@@ -16,10 +16,11 @@
   --focus-ring: #1748AB;
   --danger: #B42318;
   --success: #137333;
+  --focus-width: 2px;
   color-scheme: light;
 }
 
-/* High contrast theme. Phase 4 adds the toggle (FR-018). */
+/* High contrast theme (FR-018), set on <html> by ThemeSync. */
 [data-theme='high-contrast'] {
   --surface-page: #FFFFFF;
   --surface-card: #FFFFFF;
@@ -35,4 +36,5 @@
   --focus-ring: #0000EE;
   --danger: #8A0000;
   --success: #00560F;
+  --focus-width: 3px;
 }

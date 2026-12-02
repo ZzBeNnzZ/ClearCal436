@@ -3,6 +3,7 @@ import { busyIntervals } from '../schedule/busy'
 import { windowsOn } from '../schedule/windows'
 import { addDaysToLocalDate, instantFromLocal, localDateOf } from '../time/dates'
 import { subtractIntervals, type Interval } from '../time/intervals'
+import { applyDisplayFilters } from './displayFilters'
 import { agendaItems, type AgendaItem } from './items'
 export type { AgendaItem, BlockAgendaItem, EventAgendaItem } from './items'
 
@@ -17,6 +18,8 @@ export interface DayAgenda {
   allDay: AgendaItem[]
   timed: AgendaItem[]
   freeGaps: FreeGap[]
+  /** Items on this date hidden by calendar or priority filters (never silently hidden, FR-015). */
+  hiddenCount: number
 }
 
 /** Local dates (in the display zone) that an item covers. */
@@ -56,7 +59,8 @@ export function busyOnDate(s: AppSnapshot, date: LocalDate): Interval[] {
 
 export function buildDayAgenda(s: AppSnapshot, date: LocalDate): DayAgenda {
   const zone = s.preferences.timeZone
-  const items = itemsInRange(s, date, addDaysToLocalDate(date, 1), { visibleOnly: true }).get(date) ?? []
+  const all = itemsInRange(s, date, addDaysToLocalDate(date, 1), { visibleOnly: false }).get(date) ?? []
+  const { shown: items, hiddenCount } = applyDisplayFilters(all, s, { date })
   const free = subtractIntervals(windowsOn(s.preferences.schedulingWindows, date, zone), busyOnDate(s, date))
   return {
     allDay: items.filter((i) => i.allDay),
@@ -64,5 +68,6 @@ export function buildDayAgenda(s: AppSnapshot, date: LocalDate): DayAgenda {
     freeGaps: free
       .filter((g) => g.end - g.start >= MIN_FREE_GAP_MS)
       .map((g) => ({ start: new Date(g.start).toISOString(), end: new Date(g.end).toISOString() })),
+    hiddenCount,
   }
 }
