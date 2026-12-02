@@ -44,10 +44,14 @@ test('AT-04: hide, add, rename and delete calendars with the keyboard', async ({
   await expect(add).toBeHidden()
   await expect(sidebar.getByRole('checkbox', { name: /Lab/ })).toBeChecked()
 
-  await tabTo(page, sidebar.getByRole('button', { name: 'Manage Class calendar' }))
+  // Row menu: Enter opens it on "Edit calendar"; Escape closes it; ArrowDown then Enter chooses "Delete calendar".
+  await tabTo(page, sidebar.getByRole('button', { name: 'Actions for Class' }))
   await page.keyboard.press('Enter')
-  const manage = page.getByRole('dialog', { name: 'Manage Class' })
-  await tabTo(page, manage.getByRole('button', { name: 'Delete calendar' }))
+  await expect(page.getByRole('menuitem', { name: 'Edit calendar' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(sidebar.getByRole('button', { name: 'Actions for Class' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   const confirm = page.getByRole('alertdialog', { name: 'Delete Class?' })
   await expect(confirm).toContainText('This calendar has 2 items.')

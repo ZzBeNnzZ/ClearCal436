@@ -83,7 +83,7 @@ describe('AT-17 priority filter', () => {
 
   it('keeps filters after a reload (AT-20)', async () => {
     const storage = new FakeStorage()
-    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
+    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' })
     await first.reset('demo')
     const { user, unmount } = renderApp({ repository: first })
     await screen.findByRole('heading', { level: 1, name: 'Today' })
@@ -91,7 +91,7 @@ describe('AT-17 priority filter', () => {
     await user.click(within(screen.getByRole('group', { name: 'Priority' })).getByRole('checkbox', { name: 'Unlisted' }))
     await waitFor(() => { expect(screen.getByRole('region', { name: 'Active filters' })).toBeVisible() })
     unmount()
-    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage }) })
+    renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' }) })
     await screen.findByRole('heading', { level: 1, name: 'Today' })
     expect(screen.getByRole('region', { name: 'Active filters' })).toHaveTextContent('Showing: High, Medium, Low priority')
   })

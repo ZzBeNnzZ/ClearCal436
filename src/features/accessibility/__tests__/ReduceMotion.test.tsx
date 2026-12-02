@@ -6,8 +6,8 @@ import { markSlide, slideBetween } from '../../../shared/a11y/slide'
 
 async function openSettings() {
   const repository = await demoRepository()
-  const utils = renderApp({ repository, route: '/settings' })
-  await screen.findByRole('heading', { level: 1, name: 'Settings' })
+  const utils = renderApp({ repository, route: '/accessibility' })
+  await screen.findByRole('heading', { level: 1, name: 'Accessibility' })
   return { repository, ...utils }
 }
 

@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "bench:scheduling": "VITE_BENCH=1 vitest run src/core/scheduling/__benchmarks__"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

@@ -19,6 +19,9 @@ const SCHEME_OPTIONS = [
   { value: 'system', label: 'Match my device' },
 ] as const satisfies readonly { value: ColorScheme; label: string }[]
 
+/** Display preferences never replace the Undo target or touch scheduling data (ADR-065). */
+const DISPLAY_ONLY = { undoable: false } as const
+
 /** Accessibility settings (SPEC §5.2): density, high contrast and colors, first on the Settings page (A11Y-014). */
 export function AccessibilitySettings() {
   const snapshot = useAppSnapshot()
@@ -26,27 +29,27 @@ export function AccessibilitySettings() {
   const announce = useAnnounce()
 
   async function changeDensity(density: Density) {
-    const result = await run(setDensity(density))
+    const result = await run(setDensity(density), DISPLAY_ONLY)
     const label = DENSITY_OPTIONS.find((o) => o.value === density)?.label ?? density
     if (result.ok) announce(`Information density set to ${label}`)
     else announce(describeFailure(result.error), 'assertive')
   }
 
   async function changeScheme(scheme: ColorScheme) {
-    const result = await run(setColorScheme(scheme))
+    const result = await run(setColorScheme(scheme), DISPLAY_ONLY)
     const label = SCHEME_OPTIONS.find((o) => o.value === scheme)?.label ?? scheme
     if (result.ok) announce(`Appearance set to ${label}`)
     else announce(describeFailure(result.error), 'assertive')
   }
 
   async function changeReduceMotion(on: boolean) {
-    const result = await run(setReduceMotion(on))
+    const result = await run(setReduceMotion(on), DISPLAY_ONLY)
     if (result.ok) announce(on ? 'Reduce motion on' : 'Reduce motion off')
     else announce(describeFailure(result.error), 'assertive')
   }
 
   async function changeHighContrast(on: boolean) {
-    const result = await run(setHighContrast(on))
+    const result = await run(setHighContrast(on), DISPLAY_ONLY)
     if (result.ok) announce(on ? 'High contrast on' : 'High contrast off')
     else announce(describeFailure(result.error), 'assertive')
   }

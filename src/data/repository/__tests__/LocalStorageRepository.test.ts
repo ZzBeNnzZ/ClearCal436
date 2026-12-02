@@ -8,7 +8,7 @@ const zone = 'America/Chicago'
 
 runRepositoryContract('LocalStorageRepository', () => {
   const storage = new FakeStorage()
-  return new LocalStorageRepository({ timeZone: zone, storage: () => storage })
+  return new LocalStorageRepository({ timeZone: zone, storage: () => storage, today: () => '2026-11-30' })
 })
 
 describe('AT-21 LocalStorageRepository failure handling', () => {
@@ -16,7 +16,7 @@ describe('AT-21 LocalStorageRepository failure handling', () => {
   let repo: LocalStorageRepository
   beforeEach(() => {
     storage = new FakeStorage()
-    repo = new LocalStorageRepository({ timeZone: zone, storage: () => storage })
+    repo = new LocalStorageRepository({ timeZone: zone, storage: () => storage, today: () => '2026-11-30' })
   })
 
   it('uses the clearcal.state.v1 key', async () => {

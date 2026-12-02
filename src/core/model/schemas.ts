@@ -94,6 +94,8 @@ const flexibleTask = z.object({
   earliestStart: instant.optional(),
   preferredWindows: z.array(timeWindowSchema).optional(),
   allowSplit: z.boolean(),
+  minSessionMinutes: z.number().int().positive('Minimum session must be more than 0 minutes').optional(),
+  maxSessionMinutes: z.number().int().positive('Maximum session must be more than 0 minutes').optional(),
   completedAt: instant.optional(),
 })
 
@@ -130,6 +132,8 @@ const preferences = z.object({
   weekStartsOn: z.union([z.literal(0), z.literal(1)]),
   focusMode: z.boolean(),
   focusRestore: focusRestore.optional(),
+  viewOptionsExpanded: z.boolean().optional(),
+  calendarsExpanded: z.boolean().optional(),
 })
 
 export const appSnapshotSchema = z.object({

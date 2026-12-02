@@ -1,5 +1,5 @@
 import { timeWindowSchema } from '../model/schemas'
-import { PRIORITIES, type ColorScheme, type Density, type Preferences, type Priority, type TimeWindow, type WeekStart } from '../model/types'
+import { PRIORITIES, type AppSnapshot, type ColorScheme, type Density, type Id, type Preferences, type Priority, type TimeWindow, type WeekStart } from '../model/types'
 import { isValidLocalDate } from '../time/calendarGrid'
 import type { SnapshotCommand } from './command'
 import { err, ok } from './result'
@@ -100,4 +100,97 @@ export function exitFocus(): SnapshotCommand {
     const { focusRestore, ...rest } = current.preferences
     return ok({ ...current, preferences: { ...rest, ...(focusRestore ?? {}), focusMode: false } })
   }
+}
+
+export function setViewOptionsExpanded(expanded: boolean): SnapshotCommand {
+  return updatePreferences({ viewOptionsExpanded: expanded })
+}
+
+export function setCalendarsExpanded(expanded: boolean): SnapshotCommand {
+  return updatePreferences({ calendarsExpanded: expanded })
+}
+
+/**
+ * Display-only preferences change how things look, never what is stored. Commits that change only these never
+ * enter undo history (see `run(command, { undoable: false })`). Add future display preferences here.
+ *
+ * Calendar visibility is recorded per calendar, not as a list: when Undo restores or removes calendars, only the
+ * calendars the user actually toggled are overridden, and every other calendar keeps the visibility it had.
+ */
+export interface DisplayChanges {
+  density?: Density
+  viewOptionsExpanded?: boolean
+  calendarsExpanded?: boolean
+  highContrast?: boolean
+  colorScheme?: ColorScheme
+  reduceMotion?: boolean
+  calendarVisibility?: Record<Id, boolean>
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const aKeys = Object.keys(a)
+  const bKeys = Object.keys(b)
+  if (aKeys.length !== bKeys.length) return false
+  return aKeys.every((key) => key in b && sameValue((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]))
+}
+
+/**
+ * The display preferences that differ between two snapshots, or null when anything else changed too
+ * (creating or deleting a calendar changes `calendars`, so it is never display-only).
+ * Commands share untouched references, so the deep comparison stays cheap in the common case.
+ */
+export function displayPreferenceChanges(before: AppSnapshot, after: AppSnapshot): DisplayChanges | null {
+  const { density: d0, viewOptionsExpanded: v0, calendarsExpanded: c0, visibleCalendarIds: ids0, highContrast: h0, colorScheme: s0, reduceMotion: m0, ...rest0 } = before.preferences
+  const { density: d1, viewOptionsExpanded: v1, calendarsExpanded: c1, visibleCalendarIds: ids1, highContrast: h1, colorScheme: s1, reduceMotion: m1, ...rest1 } = after.preferences
+  if (!sameValue({ ...before, preferences: rest0 }, { ...after, preferences: rest1 })) return null
+  const changes: DisplayChanges = {}
+  if (d0 !== d1) changes.density = d1
+  if (v0 !== v1 && v1 !== undefined) changes.viewOptionsExpanded = v1
+  if (c0 !== c1 && c1 !== undefined) changes.calendarsExpanded = c1
+  if (h0 !== h1) changes.highContrast = h1
+  if (s0 !== s1 && s1 !== undefined) changes.colorScheme = s1
+  if (m0 !== m1 && m1 !== undefined) changes.reduceMotion = m1
+  if (ids0 !== ids1) {
+    const was = new Set(ids0)
+    const now = new Set(ids1)
+    const visibility: Record<Id, boolean> = {}
+    for (const calendar of after.calendars) {
+      if (was.has(calendar.id) !== now.has(calendar.id)) visibility[calendar.id] = now.has(calendar.id)
+    }
+    if (Object.keys(visibility).length > 0) changes.calendarVisibility = visibility
+  }
+  return changes
+}
+
+/** Later display changes win; per-calendar visibility merges key by key. */
+export function mergeDisplayChanges(earlier: DisplayChanges, later: DisplayChanges): DisplayChanges {
+  const merged: DisplayChanges = { ...earlier, ...later }
+  if (earlier.calendarVisibility || later.calendarVisibility) {
+    merged.calendarVisibility = { ...earlier.calendarVisibility, ...later.calendarVisibility }
+  }
+  return merged
+}
+
+/** Copy display preferences onto a snapshot (used so Undo restores data but keeps the user's current view). */
+export function applyDisplayChanges(snapshot: AppSnapshot, changes: DisplayChanges): AppSnapshot {
+  const { calendarVisibility, ...simple } = changes
+  let visibleCalendarIds = snapshot.preferences.visibleCalendarIds
+  if (calendarVisibility) {
+    const existing = new Set(snapshot.calendars.map((c) => c.id))
+    const overrides = Object.entries(calendarVisibility).filter(([id]) => existing.has(id))
+    if (overrides.length > 0) {
+      const next = new Set(visibleCalendarIds)
+      for (const [id, visible] of overrides) {
+        if (visible) next.add(id)
+        else next.delete(id)
+      }
+      visibleCalendarIds = [...next]
+    }
+  }
+  const idsChanged = visibleCalendarIds !== snapshot.preferences.visibleCalendarIds
+  if (Object.keys(simple).length === 0 && !idsChanged) return snapshot
+  return { ...snapshot, preferences: { ...snapshot.preferences, ...simple, ...(idsChanged && { visibleCalendarIds }) } }
 }

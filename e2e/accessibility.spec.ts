@@ -50,7 +50,7 @@ for (const theme of [
     if (theme.startsWith('dark')) await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
     for (const [path, title] of [
       ['/today', 'Today'], ['/calendar/month', 'Calendar'], ['/calendar/week', 'Calendar'], ['/calendar/agenda', 'Calendar'],
-      ['/tasks?show=all', 'Tasks'], ['/focus', 'Focus Mode'], ['/settings', 'Settings'],
+      ['/tasks?show=all', 'Tasks'], ['/focus', 'Focus Mode'], ['/settings', 'Settings'], ['/accessibility', 'Accessibility'],
     ] as const) {
       await page.goto(path)
       await expect(h1(page, title)).toBeVisible()
@@ -89,7 +89,7 @@ test('EVAL-3: choose the colorblind-friendly palette and high contrast with the 
   await loadSampleWeek(page)
   await tabTo(page, page.getByRole('link', { name: 'Accessibility settings' }))
   await page.keyboard.press('Enter')
-  await expect(h1(page, 'Settings')).toBeFocused()
+  await expect(h1(page, 'Accessibility')).toBeFocused()
   await tabTo(page, page.getByText('Colors and categories'))
   await page.keyboard.press('Enter')
   const palette = page.getByRole('region', { name: 'Color palette' })
@@ -187,13 +187,15 @@ test('AT-35 / FR-024: switch to dark mode with the keyboard, keep it after a rel
   await loadSampleWeek(page)
   await tabTo(page, page.getByRole('link', { name: 'Accessibility settings' }))
   await page.keyboard.press('Enter')
-  await expect(h1(page, 'Settings')).toBeFocused()
+  await expect(h1(page, 'Accessibility')).toBeFocused()
   const appearance = page.getByRole('group', { name: 'Appearance' })
   await tabTo(page, appearance.getByRole('radio', { name: 'Light' }))
   await page.keyboard.press('ArrowRight')
   await expect(appearance.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
   await expect(page.getByRole('status').filter({ hasText: 'Appearance set to Dark' })).toBeAttached()
+  // The theme cross-fade (ThemeSync) outranks the test's zero-transition CSS; wait for it so axe sees final colors.
+  await expect(page.locator('html')).not.toHaveClass(/theme-fading/)
   await expectNoAxeViolations(page, 'settings in dark mode')
 
   await page.reload()

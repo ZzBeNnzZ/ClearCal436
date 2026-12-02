@@ -5,7 +5,7 @@ import { TEST_ZONE, demoRepository, renderApp } from '../../../test/render'
 
 describe('AT-24 workspace setup', () => {
   it('offers a blank or sample start on first launch', async () => {
-    const { user } = renderApp({ repository: new MemoryRepository({ timeZone: TEST_ZONE }) })
+    const { user } = renderApp({ repository: new MemoryRepository({ timeZone: TEST_ZONE, today: () => '2026-11-30' }) })
     await screen.findByRole('heading', { level: 1, name: 'Welcome to ClearCal' })
     await user.click(screen.getByRole('button', { name: 'Load the sample week' }))
     await screen.findByRole('heading', { level: 1, name: 'Today' })
@@ -14,7 +14,7 @@ describe('AT-24 workspace setup', () => {
   })
 
   it('starts blank with no calendars', async () => {
-    const { user } = renderApp({ repository: new MemoryRepository({ timeZone: TEST_ZONE }) })
+    const { user } = renderApp({ repository: new MemoryRepository({ timeZone: TEST_ZONE, today: () => '2026-11-30' }) })
     await user.click(await screen.findByRole('button', { name: 'Start with an empty calendar' }))
     const calendars = await screen.findByRole('region', { name: 'My calendars' })
     expect(within(calendars).getByText('No calendars yet.')).toBeInTheDocument()
@@ -38,7 +38,7 @@ describe('AT-24 workspace setup', () => {
   })
 
   it('resets to the sample week after confirmation', async () => {
-    const repository = new MemoryRepository({ timeZone: TEST_ZONE })
+    const repository = new MemoryRepository({ timeZone: TEST_ZONE, today: () => '2026-11-30' })
     await repository.reset('empty')
     const { user } = renderApp({ repository, route: '/settings' })
     await screen.findByRole('heading', { level: 1, name: 'Settings' })
@@ -51,7 +51,7 @@ describe('AT-24 workspace setup', () => {
 
 describe('AT-21 storage recovery', () => {
   it('offers to download damaged data and never overwrites it automatically', async () => {
-    const repository = new MemoryRepository({ timeZone: TEST_ZONE })
+    const repository = new MemoryRepository({ timeZone: TEST_ZONE, today: () => '2026-11-30' })
     repository.load = () => Promise.reject(new CorruptSnapshotError('{bad', []))
     const commit = vi.spyOn(repository, 'commit')
     renderApp({ repository })
@@ -62,7 +62,7 @@ describe('AT-21 storage recovery', () => {
   })
 
   it('lets the user continue without saving when storage is blocked', async () => {
-    const repository = new MemoryRepository({ timeZone: TEST_ZONE })
+    const repository = new MemoryRepository({ timeZone: TEST_ZONE, today: () => '2026-11-30' })
     repository.load = () => Promise.reject(new StorageUnavailableError())
     const { user } = renderApp({ repository })
     await screen.findByRole('heading', { level: 1, name: 'ClearCal cannot save in this browser' })

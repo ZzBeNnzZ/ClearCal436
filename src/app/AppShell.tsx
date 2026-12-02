@@ -9,6 +9,7 @@ import { EventEditorProvider, useEventEditor } from '../features/event-editor'
 import { PreviewProvider } from '../features/event-preview'
 import { useFocusMode } from '../features/focus-mode'
 import { CalendarLegend } from '../features/legend'
+import { ViewOptionsPanel, ViewOptionsProvider } from '../features/view-options'
 import { NavMenu } from './NavMenu'
 
 const NAV_ID = 'main-nav'
@@ -18,7 +19,9 @@ export function AppShell() {
   return (
     <EventEditorProvider>
       <PreviewProvider>
-        <ShellLayout />
+        <ViewOptionsProvider>
+          <ShellLayout />
+        </ViewOptionsProvider>
       </PreviewProvider>
     </EventEditorProvider>
   )
@@ -106,7 +109,7 @@ function ShellLayout() {
               <Plus aria-hidden="true" size={20} />
               Add event
             </button>
-            <Link to="/settings#accessibility" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface">
+            <Link to="/accessibility" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface">
               <Accessibility aria-hidden="true" size={20} />
               Accessibility <span className="sr-only">settings</span>
             </Link>
@@ -134,6 +137,10 @@ function ShellLayout() {
             <Outlet />
           </main>
         </ViewTransition>
+        {/* The 288 px right column holds View options; event details open in a centered dialog (ADR-044). */}
+        <div className="min-w-0 empty:hidden lg:w-72 lg:shrink-0 lg:self-start">
+          <ViewOptionsPanel />
+        </div>
       </div>
     </div>
   )

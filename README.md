@@ -26,13 +26,13 @@ You can switch later in **Settings → Reset workspace** (always confirmed). Dat
 
 ## What works today
 
-**Today** — your day as a time-ordered list with quiet “Free · 11:00 AM – 6:00 PM” rows between events and a “Now” marker; all-day items grouped on top; previous / today / next and “Go to date” (the date is kept in the address); Minimal / Balanced / Detailed information density (saved).
+**Today** — your day as a time-ordered list with quiet “Free · 11:00 AM – 6:00 PM” rows between events and a “Now” marker; all-day items grouped on top; previous / today / next and “Go to date” (the date is kept in the address). **View options** (Today and Calendar) is a collapsible right panel, opened from the date row, with the Minimal / Balanced / Detailed information density (saved, as is whether the panel is open). On screens under 1280 px it opens as a dialog.
 
 **Calendar** — month view (a real table, 4–6 week rows, today highlighted, up to 3 events per day then “+N more” → that day), week view (7 day sections) and a 14-day agenda; month/week navigation including across years; view and date kept in the address.
 
 **Events** — add, edit and delete fixed events: title, calendar, category, priority, date and times, all-day and multi-day, events past midnight, location, description, tags, “show as busy”. Repeats daily or weekly on chosen days, every N days/weeks, ending never / on a date / after N times. Edit or delete **only this occurrence** or **the whole series**. Overlapping events need “Save anyway”. Every delete can be undone. Details open in a side panel (a dialog on small screens).
 
-**My calendars** — show/hide with checkboxes (hidden events still count as busy for scheduling), add, rename, change default category, delete with a choice to move or delete the items (undoable).
+**My calendars** — a collapsible sidebar section (its state is saved). Show/hide each calendar with a checkbox, or use Select all / Deselect all; a count shows how many are visible (hidden events still count as busy for scheduling). Add a calendar with the + button; each row has a three-dot menu to edit it (name, default category, with a live preview) or delete it with a choice to move or delete the items (undoable).
 
 **Flexible tasks** — add a task with a duration and a deadline (switch the type in the Add dialog; shared fields are kept), optional splitting, earliest start and the task’s own hours. The **Tasks** page lists tasks by deadline with Unscheduled / Scheduled / Completed / All filters, remaining time, due date, status and Overdue labels; mark complete (undoable) and delete (confirmed when time is booked, undoable). Today shows “Flexible tasks needing a time: N”.
 

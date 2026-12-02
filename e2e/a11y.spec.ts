@@ -24,6 +24,7 @@ for (const [path, title] of [
   ['/tasks', 'Tasks'],
   ['/focus', 'Focus Mode'],
   ['/settings', 'Settings'],
+  ['/accessibility', 'Accessibility'],
   ['/missing-page', 'Page not found'],
 ] as const) {
   test(`AT-26: ${path} (${title}) has no axe violations`, async ({ page }) => {
@@ -45,7 +46,7 @@ test('AT-26: open confirm dialog has no axe violations', async ({ page }) => {
 test('AT-33 / A11Y-011: interactive targets are at least 24×24 px at mobile width', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await loadSampleWeek(page)
-  for (const path of ['/today', '/calendar/month', '/calendar/week', '/calendar/agenda', '/tasks?show=all', '/focus', '/settings']) {
+  for (const path of ['/today', '/calendar/month', '/calendar/week', '/calendar/agenda', '/tasks?show=all', '/focus', '/settings', '/accessibility']) {
     await page.goto(path)
     const tooSmall = await page.evaluate(() => {
       const targets = [...document.querySelectorAll<HTMLElement>('button, a[href], label:has(input[type="radio"]), input:not([type="radio"]), select')]
@@ -79,8 +80,8 @@ test('AT-26: Phase 1 dialogs and panels have no axe violations', async ({ page }
   await expect(page.getByRole('dialog', { name: 'Edit event' })).toBeVisible()
   await expectNoAxeViolations(page, 'Edit event dialog')
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Manage Class calendar' }).click()
-  await page.getByRole('button', { name: 'Delete calendar' }).click()
+  await page.getByRole('button', { name: 'Actions for Class' }).click()
+  await page.getByRole('menuitem', { name: 'Delete calendar' }).click()
   await expect(page.getByRole('alertdialog', { name: 'Delete Class?' })).toBeVisible()
   await expectNoAxeViolations(page, 'Delete calendar dialog')
 })

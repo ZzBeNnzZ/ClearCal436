@@ -5,8 +5,8 @@ import { demoRepository, renderApp } from '../../../test/render'
 
 async function openSettings() {
   const repository = await demoRepository()
-  const utils = renderApp({ repository, route: '/settings' })
-  await screen.findByRole('heading', { level: 1, name: 'Settings' })
+  const utils = renderApp({ repository, route: '/accessibility' })
+  await screen.findByRole('heading', { level: 1, name: 'Accessibility' })
   const group = within(screen.getByRole('group', { name: 'Appearance' }))
   return { repository, group, ...utils }
 }

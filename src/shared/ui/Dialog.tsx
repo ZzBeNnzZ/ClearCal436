@@ -12,6 +12,8 @@ export interface DialogProps {
   role?: 'dialog' | 'alertdialog'
   children?: ReactNode
   footer?: ReactNode
+  /** Wider panel for content such as a schedule comparison. */
+  wide?: boolean
 }
 
 /**
@@ -23,7 +25,7 @@ export function Dialog({ open, ...rest }: DialogProps) {
   return <OpenDialog {...rest} />
 }
 
-function OpenDialog({ onClose, title, description, initialFocusRef, role = 'dialog', children, footer }: Omit<DialogProps, 'open'>) {
+function OpenDialog({ onClose, title, description, initialFocusRef, role = 'dialog', children, footer, wide = false }: Omit<DialogProps, 'open'>) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
@@ -88,7 +90,7 @@ function OpenDialog({ onClose, title, description, initialFocusRef, role = 'dial
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onKeyDown={onKeyDown}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-auto rounded-xl border border-line bg-card p-0 text-ink"
+      className={`m-auto ${wide ? 'w-[min(52rem,calc(100vw-2rem))]' : 'w-[min(32rem,calc(100vw-2rem))]'} max-h-[calc(100dvh-2rem)] overflow-auto rounded-xl border border-line bg-card p-0 text-ink`}
     >
       <div className="relative p-6">
         <h2 id={titleId} className="pr-12 text-xl font-semibold">

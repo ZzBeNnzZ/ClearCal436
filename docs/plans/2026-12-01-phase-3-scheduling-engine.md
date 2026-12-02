@@ -1,3 +1,5 @@
+> **Superseded (2026-12-01).** Increment 3 replaced this single-task plan with the batch scheduling engine (SPEC §4.3, ADR-068 to ADR-071). Kept for history; Tasks 1 to 2 (windows, slot grid) and 6 to 7 (confirm, conflicts) inform the new design but their rules changed (splitting, ordering, candidate count, staleness).
+
 # Phase 3 — Scheduling Engine Implementation Plan
 
 > **For agentic workers:** NEVER run git commands that change state (CLAUDE.md §8). REQUIRED SUB-SKILL: superpowers:executing-plans (or subagent-driven-development). **Do not start until the user approves this plan.** Written before Phases 1–2 were built: at phase start, re-read `busyIntervals`, `taskProgress`, `sortTasks`, `blockWarnings`, `BlockDialog`, `EventEditorDialog` and `TaskRow` and amend names to match, recording each change as a ruling.

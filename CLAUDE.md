@@ -107,20 +107,23 @@ src/
     time/         # dates (zone-aware), intervals, calendarGrid, format (en-US labels)
     recurrence/   # expandEvent (occurrences + exceptions)
     agenda/       # itemsInRange, buildDayAgenda (free gaps, hiddenCount), displayFilters, describe (labels)
-    schedule/     # busy intervals, windows, taskStatus
-    scheduling/   # solver: windows, candidates, suggest, explain, confirm, conflicts
-    palette/      # contrast math, presets, validateColor
-    services/     # pure SnapshotCommands: preferences (filters, HC, focus), events, calendars, tasks, blocks, palette
+    schedule/     # busy intervals, windows, taskStatus (calendar facts)
+    scheduling/   # two engines: per-task Find times (windows, candidates, suggest, explain, confirm, conflicts) and the batch
+                  # engine (context, relax/maxflow, generate/search, scoring/rank, validate, propose)
+    palette/      # contrast math, presets, validateColor, accent
+    services/     # pure SnapshotCommands: preferences (filters, HC, focus, display-only changes), events, calendars, tasks,
+                  # blocks, palette, schedule (batch createPlan/confirmPlan)
   data/       # repository/ (contract, Memory, LocalStorage, codec, migrations, errors, createRepository)
               # fixtures/ (demoSchedule = study fixture, exampleData = Example data); import/ (Phase 5)
   state/      # AppStore provider, reducer, context, hooks (useAppStore, useCommands, useNow, useToday), clock, selectors, messages
   features/   # "FRONTEND": one folder per feature
     workspace/  today/  calendar-views/  event-card/ (EventCard, useCardProps)  event-preview/ (details dialog)
-    event-editor/  calendars/  settings/  tasks/  scheduling/  legend/  filters/  accessibility/  focus-mode/
+    event-editor/  calendars/  settings/ (Settings + Accessibility page)  tasks/  scheduling/  legend/  filters/
+    accessibility/  focus-mode/  view-options/
     # later: imports/
-  shared/     # ui/ (Button, Dialog, ConfirmDialog, Field, ErrorSummary, SegmentedControl, SkipLink,
+  shared/     # ui/ (Button, Dialog, ConfirmDialog, Field, ErrorSummary, SegmentedControl, Tooltip, ActionMenu, SkipLink,
               #      Announcer, Toast, PageHeading, CategoryIcon + categoryIcons, UpcomingView), a11y/ (focus,
-              #      usePageTitle, useMediaQuery), styles/ (tokens.css + tokens.ts mirror, index.css incl. HC rules)
+              #      usePageTitle, useMediaQuery, slide), styles/ (tokens.css + tokens.ts mirror, index.css incl. HC rules)
   test/       # setup (polyfills, matchMedia), render (renderApp), keyboard (tabTo), fakeStorage
 e2e/          # Playwright specs (shell, events, calendar, tasks, scheduling, accessibility, focus, a11y) + helpers
 docs/         # decisions.md, requirements-tracker.md, accessibility-checks.md, plans/
@@ -214,6 +217,7 @@ Test counts at end of Phase 4: 367 unit/component (Vitest), 41 E2E (Playwright, 
 
 **Data changes**
 - Every mutation is a pure `SnapshotCommand` (`(s) => Result<AppSnapshot, ValidationIssue[]>`) in `src/core/services/`, run through `useCommands().run(cmd)`. Never mutate the snapshot or call the repository from a view.
+- Display-only preferences (density, View options panel, calendar visibility, My calendars section) use `run(cmd, { undoable: false })` so they never disturb Undo. Any toast Undo must call `undo(result.value.revision)` so an older toast cannot undo a newer change. Add new display preferences to `DisplayChanges` in `core/services/preferences.ts`.
 - After `run`, announce success (`useAnnounce()`) or failure (`describeFailure(result.error)`, assertive). Destructive actions show an undo toast (`useToast()` with `actionLabel: 'Undo'`, `onAction` → `useCommands().undo()`).
 - Use `useAppSnapshot()` only below the workspace gate (status `ready`). Tests that mount providers directly must gate on `useAppStore().status === 'ready'`.
 - Features never import `src/data/**`. Types they need (`WorkspaceSeed`, `RepositoryError`) are re-exported from `state/context`.

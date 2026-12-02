@@ -2,8 +2,8 @@ import { CalendarPlus, TriangleAlert } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { markSlide, slideBetween } from '../../shared/a11y/slide'
 import { buildDayAgenda } from '../../core/agenda/agenda'
-import type { Density, LocalDate } from '../../core/model/types'
-import { resetFilters, setDensity } from '../../core/services/preferences'
+import type { LocalDate } from '../../core/model/types'
+import { resetFilters } from '../../core/services/preferences'
 import { isValidLocalDate } from '../../core/time/calendarGrid'
 import { addDaysToLocalDate } from '../../core/time/dates'
 import { formatDayHeading } from '../../core/time/format'
@@ -11,7 +11,6 @@ import { useAppSnapshot, useCommands, useNow, useToday } from '../../state/hooks
 import { describeFailure } from '../../state/messages'
 import { Button } from '../../shared/ui/Button'
 import { PageHeading } from '../../shared/ui/PageHeading'
-import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { DateNavigator, EventCard, useCardProps } from '../event-card'
 import { useEventEditor } from '../event-editor'
@@ -19,15 +18,8 @@ import { usePreview } from '../event-preview'
 import { FilterPanel, FilterSummary } from '../filters'
 import { useBlockConflicts } from '../scheduling'
 import { selectTaskRows } from '../tasks'
+import { ViewOptionsToggle } from '../view-options'
 import { TimeSpine } from './components/TimeSpine'
-
-export const DENSITY_HINT = 'Changes how much each card shows. Nothing is deleted.'
-
-const DENSITY_OPTIONS = [
-  { value: 'minimal', label: 'Minimal' },
-  { value: 'balanced', label: 'Balanced' },
-  { value: 'detailed', label: 'Detailed' },
-] as const satisfies readonly { value: Density; label: string }[]
 
 /** Chronological agenda for one day (FR-002). The selected date lives in the address: /today?date=YYYY-MM-DD. */
 export function TodayPage() {
@@ -51,13 +43,6 @@ export function TodayPage() {
   function goTo(next: LocalDate) {
     markSlide(slideBetween(date, next))
     setParams(next === today ? {} : { date: next })
-  }
-
-  async function changeDensity(density: Density) {
-    const result = await run(setDensity(density))
-    const label = DENSITY_OPTIONS.find((o) => o.value === density)?.label ?? density
-    if (result.ok) announce(`Information density set to ${label}`)
-    else announce(describeFailure(result.error), 'assertive')
   }
 
   async function resetAndAnnounce() {
@@ -88,8 +73,8 @@ export function TodayPage() {
             goTo(today)
           }}
           onPick={goTo}
+          actions={<ViewOptionsToggle />}
         />
-        <SegmentedControl<Density> legend="Information density" hint={DENSITY_HINT} options={DENSITY_OPTIONS} value={snapshot.preferences.density} onChange={(d) => void changeDensity(d)} />
         <FilterPanel />
         <FilterSummary hiddenCount={day.hiddenCount} />
       </div>

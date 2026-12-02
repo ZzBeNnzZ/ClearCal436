@@ -9,6 +9,7 @@ import { PageHeading } from '../../shared/ui/PageHeading'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { DateNavigator } from '../event-card'
 import { usePreview } from '../event-preview'
+import { ViewOptionsToggle } from '../view-options'
 import { FilterPanel } from '../filters'
 import { DayListView } from './components/DayListView'
 import { MonthView } from './components/MonthView'
@@ -100,6 +101,7 @@ export function CalendarPage() {
           onPick={(d) => {
             go(view, d)
           }}
+          actions={<ViewOptionsToggle />}
         />
         <FilterPanel {...(view === 'month' && { weekKeys: monthGrid(year, month, weekStartsOn).flatMap((row) => (row[0] ? [row[0]] : [])) })} />
       </div>

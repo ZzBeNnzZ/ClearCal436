@@ -43,7 +43,7 @@ export function TaskFields({
           Allow splitting into smaller blocks
         </label>
         <p id={fieldId('allowSplit-hint')} className="text-sm text-ink-muted">
-          ClearCal always tries one block first.
+          ClearCal considers one block as well as several. Without this, the task always stays one block.
         </p>
       </div>
     </>

@@ -1,6 +1,6 @@
 # Requirements tracker
 
-Last updated: 2026-12-02 (Phase 4 follow-up: app-wide palettes, richer example data, dark mode, motion).
+Last updated: 2026-12-02 (merged main: Phase 4 palettes, dark mode, motion, filters, legend, Focus Mode, per-task scheduling; and the batch scheduling engine, View options panel, calendar sidebar and Accessibility page).
 
 Status values: `not started`, `in progress`, `partial`, `done` (acceptance test passes in the integrated app), `blocked`.
 A requirement is `done` only when its acceptance test passes in the integrated app (SPEC §0).
@@ -12,25 +12,25 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-001 | Unified app shell and navigation | 0 | done | AT-01 | Shell, nav, brand, Add event, Accessibility link, centered details dialog (ADR-044) |
 | FR-002 | Daily card agenda | 1 | done |  | Today agenda: time spine, free gaps, now marker, all-day group, date navigation, empty state |
 | FR-003 | Month/week/agenda views | 1 | done |  | Month (table, 4–6 rows, +N more), week, 14-day agenda; URL view/date |
-| FR-004 | Calendar management | 1 | done |  | Create/rename/recategorize/hide/delete with move-or-delete items + undo |
+| FR-004 | Calendar management | 1 | done |  | Create/edit/delete (row menu) with move-or-delete items + revision-aware undo; collapsible section, Select all/Deselect all (atomic, display-only), visibility count, live preview in Add/Edit dialogs |
 | FR-005 | Import existing calendars | 5 | not started | | |
 | FR-006 | Fixed event CRUD | 1 | done |  | Fixed event create/edit/delete with validation, overlap confirm, undo |
 | FR-007 | Flexible task CRUD | 2 | done |  | Flexible task create/edit/delete: duration, deadline, split, earliest start, own hours; type switch keeps shared fields |
 | FR-008 | Task management | 2 | done |  | Tasks page filters + counts, derived status, remaining time, complete/undo, delete with blocks; Today summary; blocks in every view |
 | FR-009 | Recurring commitments | 1 | done |  | Daily/weekly, interval, count/until; single-occurrence vs series edit/delete |
 | FR-010 | Preferred scheduling windows | 2 | done | AT-11 | Default + per-task windows editable and validated; solver uses effective windows (task hours, else defaults; earliest start; deadline); explicit whole-day relaxation |
-| FR-011 | Scheduling suggestions | 3 | done | AT-12 | Deterministic solver, 3 ranked explained plans, Show more, no-plan diagnosis, preview never writes |
-| FR-012 | Optional task splitting | 3 | done | AT-13 | Split only when needed and allowed; ≥30 min segments; Allow splitting from the no-plan panel |
-| FR-013 | Confirm and manually rearrange | 3 | done | AT-14 | Atomic revalidated confirm + undo, stale-plan recovery, conflict notices, Find a new time, manual dialog alternatives |
-| FR-014 | Information density and event detail | 4 | done | AT-15 | Minimal/Balanced/Detailed (block status in Detailed); any card opens the full details dialog (ADR-044/045) |
+| FR-011 | Scheduling suggestions | 3 | done | AT-12 | Deterministic solver, 3 ranked explained plans, Show more, no-plan diagnosis, preview never writes; batch "Generate schedules" (validated candidates, compare, preview, apply with one Undo) also supported (ADR-068, ADR-072 to ADR-076) |
+| FR-012 | Optional task splitting | 3 | done | AT-13 | Split only when needed and allowed; ≥30 min segments; Allow splitting from the no-plan panel; the batch engine explores continuous and split arrangements with whole-minute session rules (ADR-070, ADR-073) |
+| FR-013 | Confirm and manually rearrange | 3 | done | AT-14 | Atomic revalidated confirm + undo, stale-plan recovery, conflict notices, Find a new time, manual dialog alternatives; batch Keep/Reorganize confirmation with fingerprint revalidation and one revision-aware Undo (ADR-075) |
+| FR-014 | Information density and event detail | 4 | done | AT-15 | Minimal/Balanced/Detailed (block status in Detailed); any card opens the full details dialog (ADR-044/045); density is also in the collapsible View options panel on Today and Calendar (same preference, ADR-064) |
 | FR-015 | Week filters | 4 | done | AT-16 | Month view week checkboxes, "Hidden by week filter" rows, dates stay; active-filter summary + Reset everywhere |
 | FR-016 | Calendar and priority legend | 4 | done | AT-17 | Sidebar legend (categories + used-by, item types, priority labels); priority filter with All/mixed |
 | FR-017 | Editable palette | 4 | done | AT-18 | 4 read-only presets that restyle the whole app (data-palette tokens) with named colors in text; Custom = HEX + RGB per category + app accent with contrast check; save/cancel/reset/undo; add category (ADR-055/056) |
 | FR-018 | High contrast | 4 | done | AT-19 | Persistent switch; data-theme on <html>; cards, dialogs, backdrop, disabled, 3px focus; axe in HC on every page |
-| FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density, filters, high contrast, palette, focus, week start, windows persist across reload; "reset settings only" not built (Phase 6) |
+| FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density, filters, high contrast, palette, focus, week start, windows persist across reload; "reset settings only" not built (Phase 6); View options and My calendars expanded states persist |
 | FR-020 | Data persistence and recovery | 0 | partial | AT-21 | Repository contract, LocalStorage/Memory, corruption/quota/unavailable recovery; backup export/import UI in Phase 6 |
 | FR-021 | Focus Mode | 4 | done | AT-22 | Enter/exit, persists on reload, hides nav/sidebar/legend/free rows, Next up + Important tasks, restores prior density and filters |
-| FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete, block cancel and plan confirm; error summaries in task, block and windows forms; scheduling failures in role=alert |
+| FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete, block cancel and plan confirm; error summaries in task, block and windows forms; scheduling failures in role=alert; display-only changes (density, panels, visibility, high contrast, appearance, reduce motion) never replace the Undo target (ADR-065, ADR-067) |
 | FR-023 | Demo and study mode | 0 | done | AT-24 | Blank / study sample / Example data (§10.4) with confirmed resets |
 | FR-024 | Dark mode | 4 | done | AT-35 | Appearance: Light / Dark / Match my device; dark tokens per palette; category ink lift; custom accent derived; high contrast stays light (ADR-058–060). Manual screen pass pending |
 | FR-025 | Motion and Reduce motion | 4 | done | AT-36 | View Transitions via React `<ViewTransition>` (no new dependency), slide direction for Previous/Next, card/dialog/toast/disclosure enter animations, hover/press, color fade on theme change; Reduce motion switch (+ device setting) = fades only (ADR-061–063). Needs a manual look in a real browser |
@@ -70,9 +70,9 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-09 | Schedule, cancel block, mark complete, undo; all statuses and remaining minutes correctly derived | unit + E2E | done | taskStatus.test, TasksPage.test, EventPreview block test, tasks.spec |
 | AT-10 | Daily/weekly recurrence, selected weekdays, series ending; override/cancel isolated occurrence without changin | unit + E2E | done | expand.test, events.test, EventEditor.test, events.spec |
 | AT-11 | Configure 7 AM–midnight, narrow task windows; candidates honor effective date/day/time ranges and deadline, in | unit + E2E | done | SchedulingWindows.test, tasks.spec, scheduling/windows.test, suggest.test |
-| AT-12 | Generate three candidate plans for sample study task, all feasible; no future suggestions before now; exact fi | unit + E2E | done | suggest.test, PlanPreview.test, scheduling.spec (EVAL-2) |
-| AT-13 | Create task that cannot fit continuously but can be split; show distinct valid blocks total exact minutes; can | unit + E2E | done | suggest.test (split, diagnosis), PlanPreview.test, scheduling.spec |
-| AT-14 | Confirm plan, then add/modify competing commitment; detect conflict and offer reschedule; prevent stale plans/ | unit + E2E | done | confirm.test, conflicts.test, PlanPreview.test, ConflictNotice.test, scheduling.spec |
+| AT-12 | Generate three candidate plans for sample study task, all feasible; no future suggestions before now; exact fi | unit + E2E | done | suggest.test, PlanPreview.test, scheduling.spec (EVAL-2); batch: propose.test, rank.test, ScheduleDialog.test, batch-scheduling.spec |
+| AT-13 | Create task that cannot fit continuously but can be split; show distinct valid blocks total exact minutes; can | unit + E2E | done | suggest.test (split, diagnosis), PlanPreview.test, scheduling.spec; batch: sessions.test, generate.test |
+| AT-14 | Confirm plan, then add/modify competing commitment; detect conflict and offer reschedule; prevent stale plans/ | unit + E2E | done | confirm.test, conflicts.test, PlanPreview.test, ConflictNotice.test, scheduling.spec; batch: schedule.test, confirmSchedule.test, validate.test |
 | AT-15 | Switch all density modes: Minimal only time icon title; Balanced short details; Detailed full fields; preview  | E2E | done | EventCard.test, TodayPage.test, accessibility.spec (EVAL-5) |
 | AT-16 | Month with five/six rows; select subset weeks; outside event cards hidden, dates visible; reset restores cards | unit + E2E | done | displayFilters.test, Filters.test, accessibility.spec |
 | AT-17 | Use all priority/category filters and combination; icon legend has names; priority labels readable; scheduler  | E2E | done | displayFilters.test (scheduler unchanged), Filters.test, CalendarLegend.test, accessibility.spec (EVAL-4) |
@@ -95,3 +95,7 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-34 | Example data workspace: rich, current-week sample events and tasks for exploring every feature | unit + E2E | done | Example events + tasks with priority, location, tags and description on every item (ADR-057) (exampleData.test, TasksPage.test) |
 | AT-35 | Dark mode: keyboard switch, persistence, axe in 4 dark themes, high contrast override | unit + E2E + manual | done | ColorScheme.test, tokens.test (dark contrast + CSS sync + lift), categoryInk.test, palette.test, accessibility.spec (axe ×4 dark, keyboard flow); manual check pending |
 | AT-36 | Motion: View Transition runs, focus lands on h1, slide direction, Reduce motion by keyboard/persist/fades, device setting | unit + E2E + manual | done | ReduceMotion.test, motion.spec (animations on), a11y.spec A11Y-009; manual check pending |
+| AT-37 | Reorganize mode safety and diff | unit + E2E | in progress | Steps 3-6: retain-or-replace, pinned legacy blocks, validation, atomic apply and Undo done; diff view and E2E later |
+| AT-38 | Infeasibility: proven vs unknown, partial candidates | unit | in progress | Steps 2-3: proofs, coverage bounds and partial candidates done |
+| AT-39 | Time grid, non-multiple durations, DST and offset zones | unit | in progress | Steps 1-4: grid, exact fits and whole-minute session lengths (ADR-073) |
+| AT-40 | Horizon, limits, recurrence truncation, benchmarks | unit + benchmark | in progress | Steps 1-3: horizon, limits, recurrence truncation, node-cap tests, benchmarks (`npm run bench:scheduling`) |

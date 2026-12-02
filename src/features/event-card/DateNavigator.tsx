@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useId, type ChangeEvent } from 'react'
+import { useId, type ChangeEvent, type ReactNode } from 'react'
 import type { LocalDate } from '../../core/model/types'
 import { isValidLocalDate } from '../../core/time/calendarGrid'
 
@@ -13,13 +13,15 @@ export interface DateNavigatorProps {
   onNext: () => void
   onToday: () => void
   onPick: (date: LocalDate) => void
+  /** Extra controls grouped with the date picker, right-aligned (e.g. the View options toggle). */
+  actions?: ReactNode
 }
 
 const stepButton =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line-control bg-card text-ink hover:bg-muted-surface'
 
 /** Previous / Today / Next plus a "Go to date" field. The period label is announced politely when it changes. */
-export function DateNavigator({ unit, label, date, atToday, onPrevious, onNext, onToday, onPick }: DateNavigatorProps) {
+export function DateNavigator({ unit, label, date, atToday, onPrevious, onNext, onToday, onPick, actions }: DateNavigatorProps) {
   const inputId = useId()
 
   function pick(e: ChangeEvent<HTMLInputElement>) {
@@ -42,11 +44,14 @@ export function DateNavigator({ unit, label, date, atToday, onPrevious, onNext, 
       <p aria-live="polite" className="text-lg font-semibold">
         {label}
       </p>
-      <div className="flex items-center gap-2 sm:ml-auto">
-        <label htmlFor={inputId} className="text-sm font-medium">
-          Go to date
-        </label>
-        <input id={inputId} type="date" value={date} onChange={pick} className="min-h-11 rounded-lg border border-line-control bg-card px-2" />
+      <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
+        <div className="flex items-center gap-2">
+          <label htmlFor={inputId} className="text-sm font-medium">
+            Go to date
+          </label>
+          <input id={inputId} type="date" value={date} onChange={pick} className="min-h-11 rounded-lg border border-line-control bg-card px-2" />
+        </div>
+        {actions}
       </div>
     </div>
   )

@@ -68,6 +68,36 @@ describe('AT-21 snapshot validation', () => {
     expect(result.value.preferences.density).toBe('minimal')
   })
 
+  it('accepts saved data that predates the view options preference and treats it as expanded', () => {
+    const saved = createEmptySnapshot('America/Chicago')
+    const { viewOptionsExpanded: _removed, ...older } = saved.preferences
+    const result = parseSnapshot({ ...saved, preferences: older })
+    expect(result.ok).toBe(true)
+    expect(result.ok && result.value.preferences.viewOptionsExpanded).toBeUndefined()
+  })
+  it('accepts saved data without the calendars section preference and rejects a non-boolean one', () => {
+    const saved = createEmptySnapshot('UTC')
+    const { calendarsExpanded: _removed, ...older } = saved.preferences
+    expect(saved.preferences.calendarsExpanded).toBe(true)
+    expect(parseSnapshot({ ...saved, preferences: older }).ok).toBe(true)
+    expect(parseSnapshot({ ...saved, preferences: { ...saved.preferences, calendarsExpanded: 1 } }).ok).toBe(false)
+  })
+  it('accepts optional task session bounds, saved data without them, and rejects invalid values', () => {
+    const base = createEmptySnapshot('UTC')
+    const task = { id: 't', type: 'flexible', calendarId: 'c', categoryId: 'cat-other', title: 'T', priority: 'unlisted', tags: [], createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', durationMinutes: 120, deadline: '2026-12-05T00:00:00.000Z', allowSplit: true }
+    const withCalendar = { ...base, calendars: [{ id: 'c', name: 'C', categoryId: 'cat-other', source: 'local' as const }], preferences: { ...base.preferences, visibleCalendarIds: ['c'] } }
+    const parse = (t: object) => parseSnapshot({ ...withCalendar, flexibleTasks: [t] })
+    expect(parse(task).ok).toBe(true)
+    const bounded = parse({ ...task, minSessionMinutes: 45, maxSessionMinutes: 90 })
+    expect(bounded.ok && bounded.value.flexibleTasks[0]).toMatchObject({ minSessionMinutes: 45, maxSessionMinutes: 90 })
+    expect(parse({ ...task, minSessionMinutes: 0 }).ok).toBe(false)
+    expect(parse({ ...task, maxSessionMinutes: -5 }).ok).toBe(false)
+    expect(parse({ ...task, minSessionMinutes: 1.5 }).ok).toBe(false)
+  })
+  it('rejects a non-boolean view options preference', () => {
+    const saved = createEmptySnapshot('UTC')
+    expect(parseSnapshot({ ...saved, preferences: { ...saved.preferences, viewOptionsExpanded: 'yes' } }).ok).toBe(false)
+  })
   it('ships the seven default categories with stable ids', () => {
     const ids = createEmptySnapshot('UTC').categories.map((c) => c.id)
     expect(ids).toEqual(['cat-class', 'cat-homework', 'cat-meetings', 'cat-personal', 'cat-exercise', 'cat-work', 'cat-other'])

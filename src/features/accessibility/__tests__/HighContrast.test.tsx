@@ -8,10 +8,10 @@ describe('AT-19 high contrast (FR-018)', () => {
 
   it('applies at once, persists across a reload, and turns off again', async () => {
     const storage = new FakeStorage()
-    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
+    const first = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' })
     await first.reset('demo')
-    const { user, unmount } = renderApp({ repository: first, route: '/settings' })
-    await screen.findByRole('heading', { level: 1, name: 'Settings' })
+    const { user, unmount } = renderApp({ repository: first, route: '/accessibility' })
+    await screen.findByRole('heading', { level: 1, name: 'Accessibility' })
     const toggle = screen.getByRole('switch', { name: 'High contrast' })
     expect(toggle).not.toBeChecked()
     expect(toggle).toHaveAccessibleDescription('Black text on white, strong borders, thicker focus outline.')
@@ -22,8 +22,8 @@ describe('AT-19 high contrast (FR-018)', () => {
     unmount()
     delete document.documentElement.dataset.theme
 
-    const again = renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage }), route: '/settings' })
-    await screen.findByRole('heading', { level: 1, name: 'Settings' })
+    const again = renderApp({ repository: new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage, today: () => '2026-11-30' }), route: '/accessibility' })
+    await screen.findByRole('heading', { level: 1, name: 'Accessibility' })
     await waitFor(() => { expect(document.documentElement.dataset.theme).toBe('high-contrast') })
     await again.user.click(screen.getByRole('switch', { name: 'High contrast' }))
     await waitFor(() => { expect(document.documentElement.dataset.theme).toBeUndefined() })

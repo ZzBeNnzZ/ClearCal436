@@ -39,4 +39,14 @@ describe('DateNavigator', () => {
     setup()
     expect(screen.getByText('Wednesday, December 2')).toHaveAttribute('aria-live', 'polite')
   })
+  it('groups extra actions to the right of the date picker', () => {
+    render(
+      <DateNavigator unit="day" label="Wednesday, December 2" date="2026-12-02" atToday={false} onPrevious={vi.fn()} onNext={vi.fn()} onToday={vi.fn()} onPick={vi.fn()}
+        actions={<button type="button">Extra</button>} />,
+    )
+    const picker = screen.getByLabelText('Go to date')
+    const extra = screen.getByRole('button', { name: 'Extra' })
+    expect(picker.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(picker.closest('div')?.parentElement).toBe(extra.parentElement)
+  })
 })

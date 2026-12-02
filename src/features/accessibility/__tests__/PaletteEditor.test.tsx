@@ -7,8 +7,8 @@ const colorOf = async (repository: Awaited<ReturnType<typeof demoRepository>>, i
 
 async function openSettings() {
   const repository = await demoRepository()
-  const utils = renderApp({ repository, route: '/settings' })
-  await screen.findByRole('heading', { level: 1, name: 'Settings' })
+  const utils = renderApp({ repository, route: '/accessibility' })
+  await screen.findByRole('heading', { level: 1, name: 'Accessibility' })
   await utils.user.click(screen.getByText('Colors and categories'))
   const editor = screen.getByRole('region', { name: 'Color palette' })
   return { repository, editor: within(editor), ...utils }

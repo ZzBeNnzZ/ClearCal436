@@ -13,6 +13,16 @@ export function selectPreferences(s: AppSnapshot): Preferences {
   return s.preferences
 }
 
+/** The View options panel is expanded unless the user collapsed it (missing means expanded for older saved data). */
+export function selectViewOptionsExpanded(s: AppSnapshot): boolean {
+  return s.preferences.viewOptionsExpanded ?? true
+}
+
+/** The "My calendars" section is expanded unless the user collapsed it (missing means expanded for older saved data). */
+export function selectCalendarsExpanded(s: AppSnapshot): boolean {
+  return s.preferences.calendarsExpanded ?? true
+}
+
 /** Future task blocks that new commitments now overlap; recomputed from the canonical snapshot. */
 export function selectBlockConflicts(s: AppSnapshot, now: Date): BlockConflict[] {
   return findBlockConflicts(s, now)

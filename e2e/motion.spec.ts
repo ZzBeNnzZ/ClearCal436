@@ -39,7 +39,7 @@ test('AT-36: Reduce motion in Settings turns slides into fades, keyboard only', 
   await loadSampleWeek(page)
   await tabTo(page, page.getByRole('link', { name: 'Accessibility settings' }))
   await page.keyboard.press('Enter')
-  await expect(h1(page, 'Settings')).toBeFocused()
+  await expect(h1(page, 'Accessibility')).toBeFocused()
   await tabTo(page, page.getByRole('switch', { name: 'Reduce motion' }))
   await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'reduced')
   await page.keyboard.press('Space')

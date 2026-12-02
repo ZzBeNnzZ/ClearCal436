@@ -1,10 +1,11 @@
 import { createEmptySnapshot } from '../../core/model/defaults'
 import type { AppSnapshot, Calendar, FixedEvent, FlexibleTask, LocalDate, LocalTime } from '../../core/model/types'
-import { instantFromLocal } from '../../core/time/dates'
+import { addDaysToLocalDate, instantFromLocal, weekdayOf } from '../../core/time/dates'
 
 // Fictional standardized study schedule (SPEC §10.1). Fixed ids and timestamps keep resets identical across trials.
 const ZONE = 'America/Chicago'
-const STAMP = '2026-11-30T06:00:00.000Z' // Mon 2026-11-30 00:00 in Chicago
+/** The original sample week. Every date below is an offset in days from its Monday, so the whole fixture can move by whole weeks. */
+const BASE_ANCHOR: LocalDate = '2026-11-30'
 
 const DEMO_CALENDARS: Calendar[] = [
   { id: 'demo-cal-class', name: 'Class', categoryId: 'cat-class', source: 'local' },
@@ -16,6 +17,7 @@ const DEMO_CALENDARS: Calendar[] = [
 ]
 
 function weekly(
+  stamp: string,
   id: string,
   title: string,
   calendar: Calendar,
@@ -32,8 +34,8 @@ function weekly(
     title,
     priority: 'unlisted',
     tags: [],
-    createdAt: STAMP,
-    updatedAt: STAMP,
+    createdAt: stamp,
+    updatedAt: stamp,
     busy: true,
     span: { allDay: false, start: instantFromLocal(firstDate, start, ZONE), end: instantFromLocal(firstDate, end, ZONE), timeZone: ZONE },
     // No end date: participants may run the study after the sample week and navigate back to it (ADR in docs/decisions.md).
@@ -41,7 +43,7 @@ function weekly(
   }
 }
 
-function task(id: string, title: string, calendar: Calendar, durationMinutes: number, dueDate: LocalDate, dueTime: LocalTime): FlexibleTask {
+function task(stamp: string, id: string, title: string, calendar: Calendar, durationMinutes: number, dueDate: LocalDate, dueTime: LocalTime): FlexibleTask {
   return {
     id,
     type: 'flexible',
@@ -51,32 +53,44 @@ function task(id: string, title: string, calendar: Calendar, durationMinutes: nu
     // Priorities stay unlisted so the comparative study has no hidden variable (SPEC §10.1).
     priority: 'unlisted',
     tags: [],
-    createdAt: STAMP,
-    updatedAt: STAMP,
+    createdAt: stamp,
+    updatedAt: stamp,
     durationMinutes,
     deadline: instantFromLocal(dueDate, dueTime, ZONE),
-    earliestStart: STAMP,
+    earliestStart: stamp,
     allowSplit: false,
   }
 }
 
-export function buildDemoSnapshot(): AppSnapshot {
+/** The first Monday on or after `today` (ADR-071): the sample week always lies ahead, so no task is already overdue. */
+export function demoAnchorFor(today: LocalDate): LocalDate {
+  return addDaysToLocalDate(today, (8 - weekdayOf(today)) % 7)
+}
+
+/**
+ * The study fixture. `anchorMonday` moves every date by whole weeks (default: the original sample week, which keeps
+ * deterministic fixtures for tests). Times of day, weekdays, durations and the lack of priorities never change.
+ */
+export function buildDemoSnapshot(anchorMonday: LocalDate = BASE_ANCHOR): AppSnapshot {
+  if (weekdayOf(anchorMonday) !== 1) throw new Error(`The sample week must start on a Monday, got ${anchorMonday}`)
+  const day = (offset: number) => addDaysToLocalDate(anchorMonday, offset)
+  const stamp = instantFromLocal(anchorMonday, '00:00', ZONE)
   const [classCal, homework, meetings, personal, exercise, work] = DEMO_CALENDARS as [Calendar, Calendar, Calendar, Calendar, Calendar, Calendar]
   const base = createEmptySnapshot(ZONE)
   return {
     ...base,
     calendars: DEMO_CALENDARS.map((c) => ({ ...c })),
     fixedEvents: [
-      weekly('demo-evt-class12', 'Class 1, 2', classCal, '2026-11-30', '08:00', '11:00', [1, 3, 5]),
-      weekly('demo-evt-class34', 'Class 3, 4', classCal, '2026-12-01', '10:30', '12:00', [2, 4]),
-      weekly('demo-evt-club', 'Club Meeting', meetings, '2026-11-30', '18:00', '20:00', [1]),
-      weekly('demo-evt-job', 'Job', work, '2026-11-30', '20:00', '21:30', [1, 2, 3, 4, 5]),
+      weekly(stamp, 'demo-evt-class12', 'Class 1, 2', classCal, day(0), '08:00', '11:00', [1, 3, 5]),
+      weekly(stamp, 'demo-evt-class34', 'Class 3, 4', classCal, day(1), '10:30', '12:00', [2, 4]),
+      weekly(stamp, 'demo-evt-club', 'Club Meeting', meetings, day(0), '18:00', '20:00', [1]),
+      weekly(stamp, 'demo-evt-job', 'Job', work, day(0), '20:00', '21:30', [1, 2, 3, 4, 5]),
     ],
     flexibleTasks: [
-      task('demo-task-study', 'Study for a test', homework, 180, '2026-12-04', '10:00'),
-      task('demo-task-gym', 'Gym', exercise, 180, '2026-12-06', '20:00'),
-      task('demo-task-grocery', 'Grocery Shopping', personal, 60, '2026-12-01', '17:00'),
-      task('demo-task-assignment', 'Assignment', homework, 120, '2026-12-02', '23:59'),
+      task(stamp, 'demo-task-study', 'Study for a test', homework, 180, day(4), '10:00'),
+      task(stamp, 'demo-task-gym', 'Gym', exercise, 180, day(6), '20:00'),
+      task(stamp, 'demo-task-grocery', 'Grocery Shopping', personal, 60, day(1), '17:00'),
+      task(stamp, 'demo-task-assignment', 'Assignment', homework, 120, day(2), '23:59'),
     ],
     preferences: { ...base.preferences, visibleCalendarIds: DEMO_CALENDARS.map((c) => c.id) },
   }
