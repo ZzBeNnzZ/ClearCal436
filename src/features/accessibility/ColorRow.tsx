@@ -8,8 +8,9 @@ const input = 'min-h-11 w-full rounded-lg border border-line-control bg-card px-
 const CHANNELS = [['r', 'red'], ['g', 'green'], ['b', 'blue']] as const
 
 /**
- * One category's color as text inputs: HEX plus red/green/blue numbers (A11Y-015, no pointer-only picker).
- * The swatch and sample chip preview the draft; the contrast result is text, never color alone.
+ * One color (a category or the app accent): a native color picker swatch plus typed HEX and red/green/blue inputs, all
+ * kept in sync (A11Y-015: the typed inputs always remain, so the picker is never the only way). Every change is a draft;
+ * the sample chip previews it and the contrast result is text, never color alone.
  */
 export function ColorRow({ name, icon, savedColor, kind = 'category', draft, fieldId, onChange }: {
   name: string
@@ -37,6 +38,10 @@ export function ColorRow({ name, icon, savedColor, kind = 'category', draft, fie
     onChange(parsed ? { ...draftFromHex(parsed), hex: value } : { ...draft, hex: value })
   }
 
+  function pick(value: string) {
+    const parsed = parseUserColor(value)
+    if (parsed) onChange(draftFromHex(parsed))
+  }
   const channelError = (v: string) => (/^\d{1,3}$/.test(v) && Number(v) <= 255 ? undefined : 'Enter a number from 0 to 255')
 
   return (
@@ -46,7 +51,13 @@ export function ColorRow({ name, icon, savedColor, kind = 'category', draft, fie
         {name}
       </legend>
       <div className="flex flex-wrap items-center gap-3">
-        <span aria-hidden="true" className="size-8 shrink-0 rounded-lg border border-line-control" style={{ background: categoryInk(preview) }} />
+        <input
+          type="color"
+          aria-label={`${name} color picker`}
+          value={preview.toLowerCase()}
+          onChange={(e) => { pick(e.target.value) }}
+          className="size-11 shrink-0 cursor-pointer rounded-lg border border-line-control bg-card p-1"
+        />
         <span aria-hidden="true" className="rounded-lg border border-line px-2 py-1 text-sm" style={{ borderInlineStart: `4px solid ${categoryInk(preview)}`, background: categoryTint(preview, 12) }}>
           {name} sample
         </span>

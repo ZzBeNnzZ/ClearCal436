@@ -159,3 +159,83 @@ describe('AT-18 add a category', () => {
     expect(dialog.getByRole('option', { name: 'Volunteering' })).toBeInTheDocument()
   })
 })
+
+describe('AT-18 color pickers and saving the Colors and categories section', () => {
+  const details = () => screen.getByText('Colors and categories').closest('details') as HTMLDetailsElement
+  const summary = () => screen.getByText('Colors and categories')
+  async function openCustom() {
+    const utils = await openSettings()
+    await utils.user.click(utils.editor.getByRole('radio', { name: /^Custom/ }))
+    return utils
+  }
+
+  it('offers a native color picker for the app accent and every category, kept in sync with HEX and RGB', async () => {
+    const { editor } = await openCustom()
+    const picker = editor.getByLabelText('App accent color picker')
+    expect(picker).toHaveAttribute('type', 'color')
+    fireEvent.change(picker, { target: { value: '#0f5fa6' } })
+    expect(editor.getByRole('textbox', { name: 'App accent color, HEX' })).toHaveValue('#0F5FA6')
+    expect(editor.getByRole('spinbutton', { name: 'App accent red value, 0 to 255' })).toHaveValue(15)
+    expect(editor.getByRole('spinbutton', { name: 'App accent blue value, 0 to 255' })).toHaveValue(166)
+    // Typing updates the picker too.
+    type(editor.getByRole('textbox', { name: 'App accent color, HEX' }), '#336699')
+    expect(picker).toHaveValue('#336699')
+    for (const name of ['Class', 'Homework', 'Meetings', 'Personal', 'Exercise', 'Work', 'Other']) expect(editor.getByLabelText(`${name} color picker`)).toHaveAttribute('type', 'color')
+  })
+
+  it('a picked color is a draft: nothing is saved until Save colors, and Cancel restores it', async () => {
+    const { repository, editor, user } = await openCustom()
+    fireEvent.change(editor.getByLabelText('Class color picker'), { target: { value: '#123c6e' } })
+    expect(editor.getByRole('textbox', { name: 'Class color, HEX' })).toHaveValue('#123C6E')
+    expect(await colorOf(repository, 'cat-class')).toBe('#2563A9')
+    await user.click(editor.getByRole('button', { name: 'Cancel color changes' }))
+    // Cancel returns to the saved Default palette; choosing Custom again starts from the saved colors.
+    await user.click(editor.getByRole('radio', { name: /^Custom/ }))
+    expect(editor.getByLabelText('Class color picker')).toHaveValue('#2563a9')
+    expect(await colorOf(repository, 'cat-class')).toBe('#2563A9')
+  })
+
+  it('collapses the section after a successful save, confirms it, and returns focus to the trigger', async () => {
+    const { repository, editor, user } = await openCustom()
+    expect(details().open).toBe(true)
+    fireEvent.change(editor.getByLabelText('Class color picker'), { target: { value: '#123c6e' } })
+    await user.click(editor.getByRole('button', { name: 'Save colors' }))
+    await waitFor(() => { expect(details().open).toBe(false) })
+    expect(summary()).toHaveFocus()
+    expect(await screen.findByText('Palette saved', { selector: 'p' })).toBeVisible()
+    expect(await colorOf(repository, 'cat-class')).toBe('#123C6E')
+    // It opens again normally.
+    await user.click(summary())
+    expect(details().open).toBe(true)
+  })
+
+  it('stays open and keeps the typed values when validation fails', async () => {
+    const { repository, editor, user } = await openCustom()
+    const hex = editor.getByRole('textbox', { name: 'Homework color, HEX' })
+    type(hex, '#F5D90A')
+    await user.click(editor.getByRole('button', { name: 'Save colors' }))
+    expect(details().open).toBe(true)
+    expect(hex).toHaveValue('#F5D90A')
+    expect(await colorOf(repository, 'cat-homework')).toBe('#087F5B')
+  })
+
+  it('stays open and keeps the typed values when saving fails', async () => {
+    const { repository, editor, user } = await openCustom()
+    repository.commit = () => Promise.reject(new Error('disk full'))
+    const hex = editor.getByRole('textbox', { name: 'Class color, HEX' })
+    type(hex, '#123C6E')
+    await user.click(editor.getByRole('button', { name: 'Save colors' }))
+    await waitFor(() => { expect(screen.getByRole('alert')).toHaveTextContent(/went wrong while saving/) })
+    expect(details().open).toBe(true)
+    expect(hex).toHaveValue('#123C6E')
+  })
+})
+
+describe('Accessibility page has a single Accessibility heading', () => {
+  it('shows the h1 only', async () => {
+    renderApp({ repository: await demoRepository(), route: '/accessibility' })
+    await screen.findByRole('heading', { level: 1, name: 'Accessibility' })
+    expect(screen.getAllByRole('heading', { name: 'Accessibility' })).toHaveLength(1)
+    expect(screen.getByRole('region', { name: 'Accessibility settings' })).toBeInTheDocument()
+  })
+})

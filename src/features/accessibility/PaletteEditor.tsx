@@ -39,7 +39,7 @@ function PresetColors({ palette, categories }: { palette: Palette; categories: r
  * category in text. Only "Custom" has HEX/RGB inputs. Choosing a palette is a draft until "Save colors"; saving changes
  * the whole app (buttons, surfaces, text, focus outline), not only category colors. Cancel restores the saved palette.
  */
-export function PaletteEditor() {
+export function PaletteEditor({ onSaved }: { onSaved?: () => void } = {}) {
   const snapshot = useAppSnapshot()
   const { run, undo } = useCommands()
   const announce = useAnnounce()
@@ -112,6 +112,7 @@ export function PaletteEditor() {
     reset(result.value)
     announce('Palette saved')
     toast({ message: 'Palette saved', actionLabel: 'Undo', onAction: () => { void undo() } })
+    onSaved?.()
   }
 
   return (

@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import type { ColorScheme, Density } from '../../core/model/types'
 import { setColorScheme, setDensity, setHighContrast, setReduceMotion } from '../../core/services/preferences'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
@@ -27,6 +28,8 @@ export function AccessibilitySettings() {
   const snapshot = useAppSnapshot()
   const { run } = useCommands()
   const announce = useAnnounce()
+  const [colorsOpen, setColorsOpen] = useState(false)
+  const colorsSummary = useRef<HTMLElement>(null)
 
   async function changeDensity(density: Density) {
     const result = await run(setDensity(density), DISPLAY_ONLY)
@@ -55,8 +58,8 @@ export function AccessibilitySettings() {
   }
 
   return (
-    <section id="accessibility" aria-labelledby="accessibility-heading" className="flex flex-col gap-6 rounded-xl border border-line bg-card p-5">
-      <h2 id="accessibility-heading" className="text-xl font-semibold">Accessibility</h2>
+    // The page's h1 already says "Accessibility", so the section has no heading of its own.
+    <section id="accessibility" aria-label="Accessibility settings" className="flex flex-col gap-6 rounded-xl border border-line bg-card p-5">
       <SegmentedControl<Density>
         legend="Information density"
         hint="Changes how much each card shows. Nothing is deleted."
@@ -102,10 +105,11 @@ export function AccessibilitySettings() {
         </p>
       </div>
       {/* Collapsed by default so the rest of Settings stays a short Tab away (A11Y-006 progressive disclosure). */}
-      <details className="rounded-lg border border-line-control">
-        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">Colors and categories</summary>
+      <details open={colorsOpen} onToggle={(e) => { setColorsOpen(e.currentTarget.open) }} className="rounded-lg border border-line-control">
+        <summary ref={colorsSummary} className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">Colors and categories</summary>
         <div className="flex flex-col gap-6 p-3">
-          <PaletteEditor />
+          {/* After a successful save the section closes and focus returns to its trigger; failures keep it open. */}
+          <PaletteEditor onSaved={() => { setColorsOpen(false); colorsSummary.current?.focus() }} />
           <AddCategoryForm />
         </div>
       </details>
