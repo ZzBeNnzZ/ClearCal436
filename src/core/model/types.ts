@@ -151,6 +151,8 @@ export interface Preferences {
   focusRestore?: FocusRestore
   /** Whether the "View options" side panel is expanded on wide screens. Missing means expanded (older saved data). */
   viewOptionsExpanded?: boolean
+  /** Whether the "My calendars" sidebar section is expanded. Missing means expanded (older saved data). */
+  calendarsExpanded?: boolean
 }
 
 export const SCHEMA_VERSION = 1

@@ -56,6 +56,11 @@ export function setCalendarVisible(id: Id, visible: boolean): SnapshotCommand {
   }
 }
 
+/** Show or hide every calendar as one atomic change. Display only, like `setCalendarVisible`. */
+export function setAllCalendarsVisible(visible: boolean): SnapshotCommand {
+  return (s) => ok({ ...s, preferences: { ...s.preferences, visibleCalendarIds: visible ? s.calendars.map((c) => c.id) : [] } })
+}
+
 export function calendarItemCount(s: AppSnapshot, id: Id): number {
   return s.fixedEvents.filter((e) => e.calendarId === id).length + s.flexibleTasks.filter((t) => t.calendarId === id).length
 }

@@ -128,6 +128,7 @@ const preferences = z.object({
   focusMode: z.boolean(),
   focusRestore: focusRestore.optional(),
   viewOptionsExpanded: z.boolean().optional(),
+  calendarsExpanded: z.boolean().optional(),
 })
 
 export const appSnapshotSchema = z.object({

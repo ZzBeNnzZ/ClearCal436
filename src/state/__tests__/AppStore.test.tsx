@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { createCalendar, deleteCalendar, setAllCalendarsVisible, setCalendarVisible } from '../../core/services/calendars'
 import { deleteEvent } from '../../core/services/events'
-import { setDensity, setViewOptionsExpanded } from '../../core/services/preferences'
+import { setCalendarsExpanded, setDensity, setViewOptionsExpanded } from '../../core/services/preferences'
 import type { CalendarRepository } from '../../data/repository/CalendarRepository'
 import { MemoryRepository } from '../../data/repository/MemoryRepository'
 import { CorruptSnapshotError, RevisionConflictError } from '../../data/repository/errors'
@@ -270,5 +271,114 @@ describe('undo with display-only commits (FR-019, FR-022)', () => {
     })
     expect(await repository.load()).toEqual(before)
     expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(false)
+  })
+})
+
+describe('undo with calendar visibility changes (FR-004, FR-022)', () => {
+  const displayOnly = { undoable: false }
+  async function ready() {
+    const repository = new MemoryRepository({ timeZone: zone })
+    await repository.reset('demo')
+    const view = setup(repository)
+    await waitFor(() => {
+      expect(view.result.current.status).toBe('ready')
+    })
+    return { repository, ...view }
+  }
+  type Store = Awaited<ReturnType<typeof ready>>['result']
+  const visible = (result: Store) => result.current.snapshot?.preferences.visibleCalendarIds ?? []
+  async function deletePersonal(result: Store) {
+    let revision = -1
+    await act(async () => {
+      const outcome = await result.current.commands.run(deleteCalendar('demo-cal-personal', { kind: 'delete-items' }))
+      if (outcome.ok) revision = outcome.value.revision
+    })
+    return revision
+  }
+
+  it('does not touch the undo target or revision check when visibility changes, but still counts a revision', async () => {
+    const { result } = await ready()
+    const deleted = await deletePersonal(result)
+    await act(() => result.current.commands.run(setCalendarVisible('demo-cal-work', false), displayOnly))
+    await act(() => result.current.commands.run(setCalendarsExpanded(false), displayOnly))
+    expect(result.current.snapshot?.revision).toBe(deleted + 2)
+    expect(result.current.commands.undoAvailable).toBe(true)
+    await act(async () => {
+      expect((await result.current.commands.undo(deleted)).ok).toBe(true)
+    })
+    expect(result.current.snapshot?.calendars.some((c) => c.id === 'demo-cal-personal')).toBe(true)
+  })
+
+  it('restores a deleted calendar with its previous visibility and keeps later changes to other calendars', async () => {
+    const { result } = await ready()
+    const deleted = await deletePersonal(result)
+    await act(() => result.current.commands.run(setCalendarVisible('demo-cal-work', false), displayOnly))
+    await act(async () => {
+      expect((await result.current.commands.undo(deleted)).ok).toBe(true)
+    })
+    expect(visible(result)).toContain('demo-cal-personal')
+    expect(visible(result)).not.toContain('demo-cal-work')
+    expect(visible(result)).toContain('demo-cal-class')
+    expect(result.current.snapshot?.preferences.calendarsExpanded).toBe(true)
+  })
+
+  it('restores a deleted calendar as visible even after Deselect all, which only affected calendars that existed then', async () => {
+    const { result } = await ready()
+    const deleted = await deletePersonal(result)
+    await act(() => result.current.commands.run(setAllCalendarsVisible(false), displayOnly))
+    expect(visible(result)).toEqual([])
+    await act(() => result.current.commands.undo(deleted))
+    expect(visible(result)).toEqual(['demo-cal-personal'])
+  })
+
+  it('merges many consecutive visibility toggles, with the latest value per calendar winning', async () => {
+    const { result } = await ready()
+    const deleted = await deletePersonal(result)
+    await act(() => result.current.commands.run(setCalendarVisible('demo-cal-work', false), displayOnly))
+    await act(() => result.current.commands.run(setCalendarVisible('demo-cal-class', false), displayOnly))
+    await act(() => result.current.commands.run(setCalendarVisible('demo-cal-work', true), displayOnly))
+    await act(() => result.current.commands.run(setDensity('detailed'), displayOnly))
+    await act(() => result.current.commands.undo(deleted))
+    expect(visible(result)).toContain('demo-cal-work')
+    expect(visible(result)).not.toContain('demo-cal-class')
+    expect(result.current.snapshot?.preferences.density).toBe('detailed')
+  })
+
+  it('ignores overrides for a calendar that Undo removes (undoing a calendar creation)', async () => {
+    const { result } = await ready()
+    let created = -1
+    await act(async () => {
+      const outcome = await result.current.commands.run(createCalendar('Lab', 'cat-class', 'cal-lab'))
+      if (outcome.ok) created = outcome.value.revision
+    })
+    await act(() => result.current.commands.run(setCalendarVisible('cal-lab', false), displayOnly))
+    await act(() => result.current.commands.run(setCalendarVisible('demo-cal-work', false), displayOnly))
+    await act(async () => {
+      expect((await result.current.commands.undo(created)).ok).toBe(true)
+    })
+    expect(result.current.snapshot?.calendars.some((c) => c.id === 'cal-lab')).toBe(false)
+    expect(visible(result)).not.toContain('cal-lab')
+    expect(visible(result)).not.toContain('demo-cal-work')
+  })
+
+  it('refuses an older Undo after a newer calendar change, even with visibility changes in between', async () => {
+    const { result } = await ready()
+    const deleted = await deletePersonal(result)
+    await act(() => result.current.commands.run(setCalendarVisible('demo-cal-work', false), displayOnly))
+    await act(() => result.current.commands.run(createCalendar('Lab', 'cat-class', 'cal-lab')))
+    await act(async () => {
+      expect((await result.current.commands.undo(deleted)).ok).toBe(false)
+    })
+    expect(result.current.snapshot?.calendars.some((c) => c.id === 'demo-cal-personal')).toBe(false)
+  })
+
+  it('keeps data and visibility untouched by a collapse, which is display-only and does not replace the undo target', async () => {
+    const { result, repository } = await ready()
+    const before = await repository.load()
+    await act(() => result.current.commands.run(setCalendarsExpanded(false), displayOnly))
+    const after = await repository.load()
+    expect(after?.revision).toBe((before?.revision ?? 0) + 1)
+    expect(after?.preferences.visibleCalendarIds).toEqual(before?.preferences.visibleCalendarIds)
+    expect(result.current.commands.undoAvailable).toBe(false)
   })
 })

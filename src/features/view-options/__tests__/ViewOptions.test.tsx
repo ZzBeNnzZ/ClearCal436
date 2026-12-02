@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { LocalStorageRepository } from '../../../data/repository/LocalStorageRepository'
+import { chooseCalendarAction, openEditCalendar } from '../../../test/calendarActions'
 import { FakeStorage } from '../../../test/fakeStorage'
 import { demoRepository, renderApp, TEST_ZONE } from '../../../test/render'
 import { setViewportNarrow } from '../../../test/setup'
@@ -326,10 +327,14 @@ describe('FR-022 undo stays correct while view options change', () => {
     const { user } = renderApp({ repository, route: MONDAY })
     await ready()
     await deleteClubMeeting(user)
-    // A newer, undoable change that shows no toast: hide the Homework calendar.
-    await user.click(within(screen.getByRole('region', { name: 'My calendars' })).getByRole('checkbox', { name: /^Homework/ }))
+    // A newer, undoable change that shows no toast: rename a calendar.
+    const edit = await openEditCalendar(user, 'Homework')
+    const name = within(edit).getByRole('textbox', { name: /Calendar name/ })
+    await user.clear(name)
+    await user.type(name, 'Study')
+    await user.click(within(edit).getByRole('button', { name: 'Save changes' }))
     await waitFor(async () => {
-      expect((await repository.load())?.preferences.visibleCalendarIds).not.toContain('demo-cal-homework')
+      expect((await repository.load())?.calendars.find((c) => c.id === 'demo-cal-homework')?.name).toBe('Study')
     })
     const after = await repository.load()
     await user.click(screen.getByRole('button', { name: 'Undo' }))
@@ -345,8 +350,7 @@ describe('FR-022 undo stays correct while view options change', () => {
     const { user } = renderApp({ repository: await demoRepository(), route: MONDAY })
     await ready()
     const sidebar = screen.getByRole('region', { name: 'My calendars' })
-    await user.click(within(sidebar).getByRole('button', { name: 'Manage Personal calendar' }))
-    await user.click(within(screen.getByRole('dialog', { name: 'Manage Personal' })).getByRole('button', { name: 'Delete calendar' }))
+    await chooseCalendarAction(user, 'Personal', 'Delete calendar')
     const confirm = await screen.findByRole('alertdialog', { name: 'Delete Personal?' })
     await user.click(within(confirm).getByRole('radio', { name: /Move them to/ }))
     await user.click(within(confirm).getByRole('button', { name: /^Delete$/ }))
@@ -366,17 +370,20 @@ describe('FR-022 undo stays correct while view options change', () => {
     const { user } = renderApp({ repository, route: MONDAY })
     await ready()
     const sidebar = screen.getByRole('region', { name: 'My calendars' })
-    await user.click(within(sidebar).getByRole('button', { name: 'Manage Personal calendar' }))
-    await user.click(within(screen.getByRole('dialog', { name: 'Manage Personal' })).getByRole('button', { name: 'Delete calendar' }))
+    await chooseCalendarAction(user, 'Personal', 'Delete calendar')
     const confirm = await screen.findByRole('alertdialog', { name: 'Delete Personal?' })
     await user.click(within(confirm).getByRole('radio', { name: /Move them to/ }))
     await user.click(within(confirm).getByRole('button', { name: /^Delete$/ }))
     await waitFor(() => {
       expect(within(sidebar).queryByRole('checkbox', { name: /^Personal/ })).not.toBeInTheDocument()
     })
-    await user.click(within(sidebar).getByRole('checkbox', { name: /^Work/ }))
+    const edit = await openEditCalendar(user, 'Work')
+    const name = within(edit).getByRole('textbox', { name: /Calendar name/ })
+    await user.clear(name)
+    await user.type(name, 'Job')
+    await user.click(within(edit).getByRole('button', { name: 'Save changes' }))
     await waitFor(async () => {
-      expect((await repository.load())?.preferences.visibleCalendarIds).not.toContain('demo-cal-work')
+      expect((await repository.load())?.calendars.find((c) => c.id === 'demo-cal-work')?.name).toBe('Job')
     })
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() => {

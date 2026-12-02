@@ -1,6 +1,8 @@
 import { buildDemoSnapshot } from '../../../data/fixtures/demoSchedule'
 import type { AppSnapshot } from '../../model/types'
-import { calendarItemCount, createCalendar, deleteCalendar, renameCalendar, setCalendarCategory, setCalendarVisible } from '../calendars'
+import { busyIntervals } from '../../schedule/busy'
+import { buildDayAgenda } from '../../agenda/agenda'
+import { calendarItemCount, createCalendar, deleteCalendar, renameCalendar, setAllCalendarsVisible, setCalendarCategory, setCalendarVisible } from '../calendars'
 import type { SnapshotCommand } from '../command'
 
 function apply(s: AppSnapshot, cmd: SnapshotCommand): AppSnapshot {
@@ -67,5 +69,41 @@ describe('AT-04 calendar management', () => {
     expect(deleteCalendar('ghost', { kind: 'delete-items' })(demo).ok).toBe(false)
     expect(deleteCalendar('demo-cal-class', { kind: 'move', targetCalendarId: 'demo-cal-class' })(demo).ok).toBe(false)
     expect(deleteCalendar('demo-cal-class', { kind: 'move', targetCalendarId: 'ghost' })(demo).ok).toBe(false)
+  })
+})
+
+describe('FR-004 bulk calendar visibility and scheduling', () => {
+  const demo = buildDemoSnapshot()
+  const allIds = demo.calendars.map((c) => c.id)
+
+  it('shows and hides every calendar in one command without touching stored items', () => {
+    const none = apply(demo, setAllCalendarsVisible(false))
+    expect(none.preferences.visibleCalendarIds).toEqual([])
+    expect(none.calendars).toBe(demo.calendars)
+    expect(none.fixedEvents).toBe(demo.fixedEvents)
+    expect(none.flexibleTasks).toBe(demo.flexibleTasks)
+    expect(apply(none, setAllCalendarsVisible(true)).preferences.visibleCalendarIds).toEqual(allIds)
+    expect(apply(demo, setAllCalendarsVisible(true)).preferences.visibleCalendarIds).toEqual(allIds)
+  })
+
+  it('works with no calendars', () => {
+    const empty = { ...demo, calendars: [], fixedEvents: [], flexibleTasks: [], taskBlocks: [], recurrenceExceptions: [], preferences: { ...demo.preferences, visibleCalendarIds: [] } }
+    expect(apply(empty, setAllCalendarsVisible(true)).preferences.visibleCalendarIds).toEqual([])
+  })
+
+  it('never changes busy time or free gaps: hidden calendars still count for scheduling (SPEC §4.2)', () => {
+    const range = { start: '2026-11-30T00:00:00.000Z', end: '2026-12-07T00:00:00.000Z' }
+    const hidden = apply(demo, setAllCalendarsVisible(false))
+    expect(busyIntervals(hidden, range)).toEqual(busyIntervals(demo, range))
+    expect(buildDayAgenda(hidden, '2026-11-30').freeGaps).toEqual(buildDayAgenda(demo, '2026-11-30').freeGaps)
+    expect(buildDayAgenda(hidden, '2026-11-30').timed).toEqual([])
+  })
+
+  it('still offers a calendar for new events and tasks when none is visible', async () => {
+    const { emptyDraft } = await import('../events')
+    const { emptyTaskDraft } = await import('../tasks')
+    const hidden = apply(demo, setAllCalendarsVisible(false))
+    expect(emptyDraft('2026-12-02', hidden).calendarId).toBe(demo.calendars[0]?.id)
+    expect(emptyTaskDraft('2026-12-02', hidden).calendarId).toBe(demo.calendars[0]?.id)
   })
 })

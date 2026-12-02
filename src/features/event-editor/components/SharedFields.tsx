@@ -33,13 +33,16 @@ export function SharedFields({
   categoryTouched: boolean
 }) {
   const calendars = snapshot.calendars
+  // New items in a hidden calendar would not show in any view, so say so where the calendar is chosen.
+  const hiddenCalendar = calendars.some((c) => c.id === values.calendarId) && !snapshot.preferences.visibleCalendarIds.includes(values.calendarId)
+  const hiddenHint = hiddenCalendar ? { hint: 'This calendar is hidden, so items saved in it will not appear in your views until you show it.' } : {}
   return (
     <>
       <Field label="Title" required id={fieldId('title')} error={errors.title}>
         {(p) => <input {...p} ref={titleRef} type="text" value={values.title} onChange={(e) => { onChange({ title: e.target.value }) }} className={inputClass} />}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Calendar" id={fieldId('calendarId')} error={errors.calendarId}>
+        <Field label="Calendar" id={fieldId('calendarId')} error={errors.calendarId} {...hiddenHint}>
           {(p) => (
             <select
               {...p}

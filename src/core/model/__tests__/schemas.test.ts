@@ -75,6 +75,13 @@ describe('AT-21 snapshot validation', () => {
     expect(result.ok).toBe(true)
     expect(result.ok && result.value.preferences.viewOptionsExpanded).toBeUndefined()
   })
+  it('accepts saved data without the calendars section preference and rejects a non-boolean one', () => {
+    const saved = createEmptySnapshot('UTC')
+    const { calendarsExpanded: _removed, ...older } = saved.preferences
+    expect(saved.preferences.calendarsExpanded).toBe(true)
+    expect(parseSnapshot({ ...saved, preferences: older }).ok).toBe(true)
+    expect(parseSnapshot({ ...saved, preferences: { ...saved.preferences, calendarsExpanded: 1 } }).ok).toBe(false)
+  })
   it('rejects a non-boolean view options preference', () => {
     const saved = createEmptySnapshot('UTC')
     expect(parseSnapshot({ ...saved, preferences: { ...saved.preferences, viewOptionsExpanded: 'yes' } }).ok).toBe(false)

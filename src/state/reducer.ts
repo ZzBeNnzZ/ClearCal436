@@ -1,5 +1,5 @@
 import type { AppSnapshot } from '../core/model/types'
-import type { DisplayChanges } from '../core/services/preferences'
+import { mergeDisplayChanges, type DisplayChanges } from '../core/services/preferences'
 import type { RepositoryError } from '../data/repository/errors'
 
 export type StoreStatus = 'loading' | 'needs-setup' | 'ready' | 'error'
@@ -34,7 +34,7 @@ export const initialStoreState: StoreState = { status: 'loading', snapshot: null
 
 function undoStateAfter(state: StoreState, saved: AppSnapshot, update: UndoUpdate): Pick<StoreState, 'undoTarget' | 'undoRevision' | 'undoKeeps'> {
   if (update.kind === 'record') return { undoTarget: update.target, undoRevision: saved.revision, undoKeeps: {} }
-  if (update.kind === 'display') return { undoTarget: state.undoTarget, undoRevision: state.undoRevision, undoKeeps: { ...state.undoKeeps, ...update.changes } }
+  if (update.kind === 'display') return { undoTarget: state.undoTarget, undoRevision: state.undoRevision, undoKeeps: mergeDisplayChanges(state.undoKeeps, update.changes) }
   return NO_UNDO
 }
 

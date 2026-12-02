@@ -70,7 +70,7 @@ The desktop shell consists of a left navigation/filter sidebar, center content, 
 | Tasks | Unscheduled, suggested, scheduled, completed tasks; clear progress and next action | FR-008 |
 | Focus Mode | Temporarily simplify selected day and show important upcoming items | FR-021 |
 | Settings / Accessibility | Palette, high contrast, default density, scheduling hours, data controls | FR-017–020 |
-| My Calendars | Checkboxes for calendar visibility, icons and names, add/import/manage calendars | FR-004, FR-005 |
+| My Calendars | Collapsible left-sidebar section below a divider: heading with chevron and a compact Add calendar (+) button with tooltip; Select all / Deselect all buttons; one row per calendar (visibility checkbox, category icon and color, name, three-dot menu with Edit calendar and Delete calendar); a "N of M calendars visible" count. Add and Edit dialogs name the fields "Calendar name" and "Default category" and show a live preview of the sidebar row. Visibility and the collapsed state are display-only and persist. Import arrives in Phase 5 | FR-004, FR-005, FR-019 |
 | View options panel | Collapsible right-hand panel on Today and Calendar, titled "View options". Holds display preferences, starting with information density (Minimal, Balanced, Detailed); legend and filters join it later. A "View options" button in the date navigation row (next to "Go to date") expands and collapses it. The expanded state persists. Desktop (≥1280 px): a 288 px rail that shares the right column with event details (selecting an event temporarily replaces the panel; closing it restores the previous state, and never changes the saved preference). Narrower screens: a modal dialog. | FR-014, FR-019 |
 | Week and priority filters | Show chosen week(s) within the month; high, medium, low, unlisted, all | FR-015, FR-016 |
 
@@ -353,7 +353,7 @@ interface TaskBlock { id: Id; taskId: Id; start: ISOInstant; end: ISOInstant; }
 interface SchedulePlan { taskId: Id; blocks: Array<{ start: ISOInstant; end: ISOInstant }>; totalMinutes: number; reasonCodes: string[]; description: string; }
 type WeekStart = 0 | 1; // 0 = Sunday, 1 = Monday
 interface FocusRestore { density: Density; visibleCalendarIds: Id[]; visiblePriorities: Priority[]; visibleWeekKeys: string[]; }
-interface Preferences { density: Density; highContrast: boolean; paletteId: string; visibleCalendarIds: Id[]; visiblePriorities: Priority[]; visibleWeekKeys: string[]; schedulingWindows: TimeWindow[]; timeZone: string; weekStartsOn: WeekStart; focusMode: boolean; focusRestore?: FocusRestore; viewOptionsExpanded?: boolean; }
+interface Preferences { density: Density; highContrast: boolean; paletteId: string; visibleCalendarIds: Id[]; visiblePriorities: Priority[]; visibleWeekKeys: string[]; schedulingWindows: TimeWindow[]; timeZone: string; weekStartsOn: WeekStart; focusMode: boolean; focusRestore?: FocusRestore; viewOptionsExpanded?: boolean; calendarsExpanded?: boolean; }
 interface AppSnapshot { schemaVersion: number; revision: number; calendars: Calendar[]; categories: Category[]; fixedEvents: FixedEvent[]; recurrenceExceptions: RecurrenceException[]; flexibleTasks: FlexibleTask[]; taskBlocks: TaskBlock[]; preferences: Preferences; }
 ```
 
@@ -387,7 +387,7 @@ One central store/reducer (React Context + reducer is sufficient initially) hold
 - Adding flexible task suggestions does not add calendar entries until confirmation. Confirmed blocks appear in Today, Calendar, Tasks, and event preview with task information.
 - Edit/delete an event, task, block, recurrence occurrence, or calendar once; every view reflects the change. Delete a task with its blocks atomically, after confirmation.
 - Category/icon/color changes propagate throughout all views and legends. Palette settings do not mutate event identity. Hidden calendars do not erase stored data or block calculations.
-- Density switching and Focus Mode change presentation only. Display settings cannot alter schedules. Display-only preference changes (density, View options state) are saved but never enter Undo history: they must not replace or invalidate the Undo for a delete or other data change, and Undo keeps the user's current display preferences.
+- Density switching and Focus Mode change presentation only. Display settings cannot alter schedules. Display-only preference changes (density, View options state) are saved but never enter Undo history: they must not replace or invalidate the Undo for a delete or other data change, and Undo keeps the user's current display preferences. Calendar visibility (individual, Select all and Deselect all) and the My calendars collapsed state are display-only too. Undo applies visibility per calendar, so a restored calendar returns with the visibility it had before it was deleted while later changes to other calendars are kept. Hidden calendars still block scheduling, and with none visible, new events and tasks still default to the first calendar.
 - Imported events share the normal event/legend/rendering path but retain provenance. Refresh or reimport never changes external Google calendars or creates duplicates.
 - Every persistent mutation validates against the latest revision; on failure surface an intelligible error and preserve previous state.
 

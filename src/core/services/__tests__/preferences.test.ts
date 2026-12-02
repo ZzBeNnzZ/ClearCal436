@@ -1,9 +1,12 @@
 import { createEmptySnapshot } from '../../model/defaults'
 import { buildDemoSnapshot } from '../../../data/fixtures/demoSchedule'
+import { createCalendar, deleteCalendar, setAllCalendarsVisible, setCalendarVisible } from '../calendars'
 import { deleteEvent } from '../events'
 import {
   applyDisplayChanges,
   displayPreferenceChanges,
+  mergeDisplayChanges,
+  setCalendarsExpanded,
   setDensity,
   setSchedulingWindows,
   setViewOptionsExpanded,
@@ -93,5 +96,63 @@ describe('display-only preference changes (undo history)', () => {
     expect(restored.fixedEvents).toBe(deleted.fixedEvents)
     expect(deleted.preferences.density).toBe('minimal')
     expect(applyDisplayChanges(deleted, {})).toBe(deleted)
+  })
+})
+
+describe('FR-004 / FR-019 calendar section and visibility are display-only', () => {
+  const base = buildDemoSnapshot()
+  const apply = (cmd: ReturnType<typeof setDensity>, from = base) => {
+    const result = cmd(from)
+    if (!result.ok) throw new Error('command failed')
+    return result.value
+  }
+
+  it('collapses the My calendars section without mutating the input', () => {
+    expect(base.preferences.calendarsExpanded).toBe(true)
+    const next = apply(setCalendarsExpanded(false))
+    expect(next.preferences.calendarsExpanded).toBe(false)
+    expect(base.preferences.calendarsExpanded).toBe(true)
+    expect(displayPreferenceChanges(base, next)).toEqual({ calendarsExpanded: false })
+  })
+
+  it('reports per-calendar visibility changes, individual and bulk', () => {
+    expect(displayPreferenceChanges(base, apply(setCalendarVisible('demo-cal-work', false)))).toEqual({ calendarVisibility: { 'demo-cal-work': false } })
+    const none = displayPreferenceChanges(base, apply(setAllCalendarsVisible(false)))
+    expect(Object.keys(none?.calendarVisibility ?? {}).sort()).toEqual(base.calendars.map((c) => c.id).sort())
+    expect(Object.values(none?.calendarVisibility ?? {}).every((v) => !v)).toBe(true)
+    const partial = apply(setCalendarVisible('demo-cal-work', false))
+    expect(displayPreferenceChanges(partial, apply(setAllCalendarsVisible(true), partial))).toEqual({ calendarVisibility: { 'demo-cal-work': true } })
+  })
+
+  it('ignores visibility order and combines with density and the panel state', () => {
+    const next = apply(setCalendarVisible('demo-cal-work', false), apply(setViewOptionsExpanded(false), apply(setDensity('detailed'))))
+    expect(displayPreferenceChanges(base, next)).toEqual({ density: 'detailed', viewOptionsExpanded: false, calendarVisibility: { 'demo-cal-work': false } })
+  })
+
+  it('returns null when calendars are created or deleted, even though visibility changes with them', () => {
+    expect(displayPreferenceChanges(base, apply(createCalendar('Lab', 'cat-class', 'cal-lab')))).toBeNull()
+    expect(displayPreferenceChanges(base, apply(deleteCalendar('demo-cal-class', { kind: 'delete-items' })))).toBeNull()
+  })
+
+  it('merges visibility overrides key by key and later values win', () => {
+    const merged = mergeDisplayChanges(
+      { density: 'balanced', calendarVisibility: { a: false, b: false } },
+      { calendarVisibility: { b: true, c: false }, calendarsExpanded: false },
+    )
+    expect(merged).toEqual({ density: 'balanced', calendarsExpanded: false, calendarVisibility: { a: false, b: true, c: false } })
+    expect(mergeDisplayChanges({}, {})).toEqual({})
+  })
+
+  it('applies visibility overrides only to calendars that exist, keeping the rest as the snapshot had them', () => {
+    const withoutWork = apply(deleteCalendar('demo-cal-work', { kind: 'delete-items' }))
+    // Work is absent here, so an override for it is ignored; Class is hidden; Homework keeps its own state.
+    const restored = applyDisplayChanges(withoutWork, { calendarVisibility: { 'demo-cal-work': false, 'demo-cal-class': false } })
+    expect(restored.preferences.visibleCalendarIds).not.toContain('demo-cal-class')
+    expect(restored.preferences.visibleCalendarIds).not.toContain('demo-cal-work')
+    expect(restored.preferences.visibleCalendarIds).toContain('demo-cal-homework')
+    // A calendar the overrides never mention keeps the snapshot's visibility.
+    const target = apply(setAllCalendarsVisible(true))
+    expect(applyDisplayChanges(target, { calendarVisibility: { 'demo-cal-class': false } }).preferences.visibleCalendarIds).toContain('demo-cal-work')
+    expect(applyDisplayChanges(target, { calendarVisibility: { 'nope': false } })).toBe(target)
   })
 })
