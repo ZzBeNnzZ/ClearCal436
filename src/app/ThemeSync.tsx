@@ -9,8 +9,8 @@ const FADE_MS = 350
 /**
  * Mirrors the theme preferences onto <html> so every page, dialog and the toast region use them: `data-theme` for high
  * contrast (FR-018), `data-palette` for the palette preset (FR-017), `data-scheme="dark"` for dark mode (FR-024) and
- * `data-motion="reduced"` for reduced motion (FR-025, from the setting or the device). High contrast is always light, so
- * it never gets data-scheme. A custom accent is written as inline variables on <html> and skipped in high contrast, which
+ * `data-motion="reduced"` for reduced motion (FR-025, from the setting or the device). High contrast combines with the
+ * scheme (light or dark high contrast). A custom accent is written as inline variables on <html> and skipped in high contrast, which
  * always wins. Changing appearance after load fades the colors instead of snapping. Before a workspace exists there is no
  * preference, so the default light theme is used; the device's motion preference still applies.
  */
@@ -22,7 +22,8 @@ export function ThemeSync() {
   const paletteId = preferences?.paletteId
   const customAccent = preferences?.customAccent
   const scheme = preferences?.colorScheme ?? 'light'
-  const dark = !highContrast && (scheme === 'dark' || (scheme === 'system' && deviceDark))
+  // High contrast is independent of the appearance: light or dark high contrast (ADR-080).
+  const dark = scheme === 'dark' || (scheme === 'system' && deviceDark)
   const reduced = Boolean(preferences?.reduceMotion) || deviceReducedMotion
   const loaded = preferences !== undefined
   const applied = useRef(false)

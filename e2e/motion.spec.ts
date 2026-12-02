@@ -14,7 +14,7 @@ test('AT-36: pages change through a View Transition, focus still lands on the ne
     document.startViewTransition = ((arg?: unknown) => { w.__vt += 1; return original(arg as never) }) as typeof document.startViewTransition
   })
   await loadSampleWeek(page)
-  const card = page.locator('.event-card').first()
+  const card = page.locator('main .event-card').first()
   expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('rise-in')
 
   await tabTo(page, nav(page).getByRole('link', { name: 'Tasks' }))
@@ -49,7 +49,7 @@ test('AT-36: Reduce motion in Settings turns slides into fades, keyboard only', 
   await tabTo(page, nav(page).getByRole('link', { name: 'Today' }), { backwards: true })
   await page.keyboard.press('Enter')
   await expect(h1(page, 'Today')).toBeFocused()
-  const card = page.locator('.event-card').first()
+  const card = page.locator('main .event-card').first()
   await expect(card).toBeVisible()
   expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('fade-in')
 

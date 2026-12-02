@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs'
 import { DEFAULT_CATEGORIES } from '../../../core/model/defaults'
 import { contrastRatio } from '../../../core/palette/contrast'
 import { PALETTES } from '../../../core/palette/presets'
-import { DARK_CATEGORY_LIFT, DARK_TOKENS, HIGH_CONTRAST_TOKENS, LIGHT_TOKENS, PALETTE_TOKENS, TOKEN_CSS_NAMES } from '../tokens'
+import { DARK_CATEGORY_LIFT, DARK_HIGH_CONTRAST_TOKENS, DARK_TOKENS, HIGH_CONTRAST_TOKENS, LIGHT_TOKENS, PALETTE_TOKENS, TOKEN_CSS_NAMES } from '../tokens'
 
 const css = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8')
 
 const THEMES = [
   ['light', LIGHT_TOKENS],
   ['high contrast', HIGH_CONTRAST_TOKENS],
+  ['dark high contrast', DARK_HIGH_CONTRAST_TOKENS],
   ...Object.entries(PALETTE_TOKENS).map(([id, tokens]) => [`palette ${id}`, tokens] as const),
   ...Object.entries(DARK_TOKENS).map(([id, tokens]) => [`dark ${id}`, tokens] as const),
 ] as const
@@ -114,6 +115,30 @@ describe('AT-28 theme token contrast', () => {
       const hc = HIGH_CONTRAST_TOKENS[key as keyof typeof HIGH_CONTRAST_TOKENS]
       expect(css, `${cssName} light`).toMatch(new RegExp(`${cssName}:\\s*${light};`, 'i'))
       expect(css, `${cssName} high contrast`).toMatch(new RegExp(`${cssName}:\\s*${hc};`, 'i'))
+    }
+  })
+})
+
+describe('FR-018 high contrast in dark mode (ADR-080)', () => {
+  const block = () => /\[data-theme='high-contrast'\]\[data-scheme='dark'\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+  it('has a dark high contrast block in sync with DARK_HIGH_CONTRAST_TOKENS, after both base themes', () => {
+    expect(block()).not.toBe('')
+    for (const [key, cssName] of Object.entries(TOKEN_CSS_NAMES)) {
+      expect(block(), cssName).toMatch(new RegExp(`${cssName}:\\s*${DARK_HIGH_CONTRAST_TOKENS[key as keyof typeof DARK_HIGH_CONTRAST_TOKENS]};`, 'i'))
+    }
+    expect(block()).toMatch(/color-scheme:\s*dark;/)
+    expect(block()).toMatch(/--cat-lift:\s*55%;/)
+    const at = css.indexOf("[data-theme='high-contrast'][data-scheme='dark']")
+    expect(at).toBeGreaterThan(css.indexOf("[data-theme='high-contrast'] {"))
+    expect(at).toBeGreaterThan(css.indexOf("[data-scheme='dark'][data-palette='muted']"))
+  })
+  it('is at least as strong as light high contrast: text, borders, controls and focus at 7:1 or more', () => {
+    for (const t of [HIGH_CONTRAST_TOKENS, DARK_HIGH_CONTRAST_TOKENS]) {
+      for (const fg of [t.textPrimary, t.textMuted, t.border, t.borderControl, t.focusRing, t.accent]) {
+        expect(contrastRatio(fg, t.surfaceCard)).toBeGreaterThanOrEqual(7)
+        expect(contrastRatio(fg, t.surfacePage)).toBeGreaterThanOrEqual(7)
+      }
+      expect(contrastRatio(t.onAccent, t.accent)).toBeGreaterThanOrEqual(7)
     }
   })
 })

@@ -1,4 +1,4 @@
-import { contrastRatio } from './contrast'
+import { contrastRatio, readableTextColor } from './contrast'
 import { MIN_TEXT_CONTRAST, parseUserColor, rgbOf } from './validateColor'
 
 // The custom palette lets the user pick the app's accent color (buttons, links, selected controls). The rest of the
@@ -26,12 +26,23 @@ const DARK_PAGE = '#14151F'
 const DARK_CARD = '#1E2030'
 
 /**
- * Light mode: hover is a darker shade, the soft tint is the accent washed into white, button text is white.
- * Dark mode (FR-024): the accent is lightened just enough to read on dark surfaces and on its own tint, buttons use
- * dark text, hover is lighter, and the tint is the accent mixed into the dark card. The saved accent is never changed.
+ * Light mode: the accent is used as button fill, link text and selected-control text on the page and on its own tint,
+ * so it is darkened just enough to reach ≥4.5:1 on all of them (a light pick becomes a deeper shade of the same hue);
+ * button text is black or white, whichever reads better. Hover is darker still, the tint is the accent washed into white.
+ * Dark mode (FR-024): the accent is lightened just enough to read on dark surfaces and on its own tint, buttons use dark
+ * text, hover is lighter, and the tint is the accent mixed into the dark card. The saved accent is never changed.
  */
 export function deriveAccentTokens(hex: string, scheme: 'light' | 'dark' = 'light'): AccentTokens {
-  if (scheme === 'light') return { accent: hex, accentHover: mix(hex, '#000000', 0.8), accentSoft: mix(hex, WHITE, 0.1), onAccent: WHITE }
+  if (scheme === 'light') {
+    let accent = hex
+    for (let dark = 0; dark <= 100; dark += 5) {
+      accent = mix('#000000', hex, dark / 100)
+      const soft = mix(accent, WHITE, 0.1)
+      if (contrastRatio(accent, WHITE) >= MIN_TEXT_CONTRAST && contrastRatio(accent, PAGE) >= MIN_TEXT_CONTRAST && contrastRatio(accent, soft) >= MIN_TEXT_CONTRAST) break
+    }
+    const onAccent = readableTextColor(accent)
+    return { accent, accentHover: mix(accent, '#000000', 0.8), accentSoft: mix(accent, WHITE, 0.1), onAccent }
+  }
   let accent = hex
   for (let lift = 0; lift <= 100; lift += 5) {
     accent = mix(WHITE, hex, lift / 100)
@@ -40,7 +51,6 @@ export function deriveAccentTokens(hex: string, scheme: 'light' | 'dark' = 'ligh
   }
   return { accent, accentHover: mix(WHITE, accent, 0.2), accentSoft: mix(accent, DARK_CARD, 0.18), onAccent: DARK_PAGE }
 }
-
 export interface AccentCheck {
   ok: boolean
   message: string | null
@@ -48,19 +58,28 @@ export interface AccentCheck {
   detail: string
 }
 
-/** The accent carries white button text and is used as text on the page and on its own tint: all need ≥4.5:1. */
+/**
+ * Measured on the derived light tokens (WCAG 1.4.3): button text on the accent and on its hover, and the accent as text
+ * on white, the page and its own tint all need ≥4.5:1. A light accent is accepted and shown deeper where it is text.
+ */
 export function accentProblems(hex: string): AccentCheck {
   const t = deriveAccentTokens(hex)
-  const lowest = Math.min(contrastRatio(hex, WHITE), contrastRatio(hex, PAGE), contrastRatio(hex, t.accentSoft))
+  const lowest = Math.min(
+    contrastRatio(t.accent, WHITE),
+    contrastRatio(t.accent, PAGE),
+    contrastRatio(t.accent, t.accentSoft),
+    contrastRatio(t.onAccent, t.accent),
+    contrastRatio(t.onAccent, t.accentHover),
+  )
   const shown = Math.floor(lowest * 10) / 10
   const ok = lowest >= MIN_TEXT_CONTRAST
+  const adjusted = t.accent !== hex.toUpperCase()
   return {
     ok,
-    message: ok ? null : 'This color is too light for buttons and links. Choose a darker shade.',
-    detail: ok ? `Readable · ${shown.toFixed(1)}:1` : `Contrast ${shown.toFixed(1)}:1, needs ${MIN_TEXT_CONTRAST.toFixed(1)}:1`,
+    message: ok ? null : 'This color cannot be made readable for buttons and links. Choose another color.',
+    detail: ok ? `Readable · ${shown.toFixed(1)}:1${adjusted ? ' · buttons and links use a deeper shade' : ''}` : `Contrast ${shown.toFixed(1)}:1, needs ${MIN_TEXT_CONTRAST.toFixed(1)}:1`,
   }
 }
-
 /** Normalized #RRGGBB for a safe accent, else null. */
 export function parseAccent(input: string): string | null {
   const hex = parseUserColor(input)

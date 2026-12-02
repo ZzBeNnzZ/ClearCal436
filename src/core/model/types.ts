@@ -145,7 +145,7 @@ export type ColorScheme = 'light' | 'dark' | 'system'
 export interface Preferences {
   density: Density
   highContrast: boolean
-  /** Light, dark, or follow the device (FR-024). Missing means light. High contrast is always light. */
+  /** Light, dark, or follow the device (FR-024). Missing means light. High contrast works with every scheme. */
   colorScheme?: ColorScheme
   /** Replaces slides and zooms with short fades (FR-025). The device's reduced-motion setting also turns this on. */
   reduceMotion?: boolean

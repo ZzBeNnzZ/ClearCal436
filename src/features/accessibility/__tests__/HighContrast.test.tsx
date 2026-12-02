@@ -14,7 +14,7 @@ describe('AT-19 high contrast (FR-018)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Accessibility' })
     const toggle = screen.getByRole('switch', { name: 'High contrast' })
     expect(toggle).not.toBeChecked()
-    expect(toggle).toHaveAccessibleDescription('Black text on white, strong borders, thicker focus outline.')
+    expect(toggle).toHaveAccessibleDescription('Maximum text contrast, strong borders and a thicker focus outline, in light or dark.')
     await user.click(toggle)
     await waitFor(() => { expect(document.documentElement.dataset.theme).toBe('high-contrast') })
     expect(screen.getByRole('switch', { name: 'High contrast' })).toBeChecked()

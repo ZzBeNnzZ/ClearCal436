@@ -5,8 +5,8 @@ import type { AgendaItem } from '../../core/agenda/agenda'
 import type { Category, Density } from '../../core/model/types'
 import { localDateOf } from '../../core/time/dates'
 import { formatShortDate, formatTime } from '../../core/time/format'
-import { categoryInk, categoryTint } from '../../shared/styles/categoryInk'
 import { CategoryIcon } from '../../shared/ui/CategoryIcon'
+import { cardColorStyle } from './cardColors'
 
 export interface EventCardProps {
   item: AgendaItem
@@ -45,22 +45,24 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
 
   return (
     <div
-      className={`event-card relative flex flex-col rounded-xl border text-ink ${isBlock ? 'border-dashed border-line-control' : 'border-line'} ${compact ? 'px-2 py-1 text-sm' : 'gap-1 px-3 py-2'}`}
-      style={{ borderInlineStartColor: categoryInk(color), borderInlineStartWidth: 4, borderInlineStartStyle: 'solid', background: categoryTint(color, isBlock ? 6 : 12) }}
+      className={`event-card relative flex flex-col rounded-xl border text-ink ${isBlock ? 'event-card--flexible' : 'border-line'} ${compact ? 'px-2 py-1 text-sm' : 'gap-1 px-3 py-2'}`}
+      style={{ ...cardColorStyle(color), borderInlineStartColor: 'var(--card-ink)', borderInlineStartWidth: 4, borderInlineStartStyle: 'solid' }}
     >
       <button
         type="button"
         onClick={open}
-        className={`flex min-h-6 items-center gap-2 text-left after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus ${compact ? 'truncate' : 'min-h-8'}`}
+        className={`flex min-h-6 items-center gap-2 text-left after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus ${compact ? 'w-full min-w-0 flex-wrap gap-x-1 gap-y-0' : 'min-h-8'}`}
       >
+        {/* Compact (Month): row 1 is icon + title, row 2 the time. Only the visual order changes (CSS order), so the
+            spoken name keeps its day, time, title order (A11Y-008). */}
         <span className="sr-only">{itemDayLabel(item, timeZone)},</span>{' '}
         {/* Hidden separators live inside the visible elements: in a flex button, browsers pad separate children with spaces. */}
-        <time dateTime={item.start} className={`shrink-0 tabular-nums ${compact ? 'text-xs' : 'text-sm'} text-ink-muted`}>
+        <time dateTime={item.start} className={`shrink-0 tabular-nums ${compact ? 'order-last basis-full text-xs' : 'text-sm'} text-ink-muted`}>
           {itemTimeText(item, timeZone)}
           <span className="sr-only">,</span>
         </time>{' '}
-        <CategoryIcon name={category?.icon ?? 'Calendar'} size={compact ? 14 : 18} className="shrink-0" style={{ color: categoryInk(color) }} />
-        <span className={`font-medium ${compact ? 'truncate' : ''}`}>
+        <CategoryIcon name={category?.icon ?? 'Calendar'} size={compact ? 14 : 18} className="shrink-0" style={{ color: 'var(--card-icon)' }} />
+        <span className={`font-medium ${compact ? 'min-w-0 flex-1 truncate' : ''}`}>
           {item.title}
           <span className="sr-only">
             , {categoryName} category{priority ? `, ${priority}` : ''}
@@ -73,7 +75,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
       {isBlock && (
         <p className={`flex items-center gap-1 text-ink-muted ${compact ? 'text-xs' : 'text-sm'}`}>
           <ListTodo aria-hidden="true" size={compact ? 12 : 16} className="shrink-0" />
-          <span className={compact ? 'sr-only' : ''}>Flexible task</span>
+          <span>Flexible task</span>
           {!compact && (
             <span>
               · Block {item.blockIndex} of {item.blockCount}

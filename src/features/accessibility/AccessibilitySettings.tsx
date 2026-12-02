@@ -1,3 +1,5 @@
+import { ChevronDown, ChevronRight } from 'lucide-react'
+import { useRef, useState } from 'react'
 import type { ColorScheme, Density } from '../../core/model/types'
 import { setColorScheme, setDensity, setHighContrast, setReduceMotion } from '../../core/services/preferences'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
@@ -27,6 +29,8 @@ export function AccessibilitySettings() {
   const snapshot = useAppSnapshot()
   const { run } = useCommands()
   const announce = useAnnounce()
+  const [colorsOpen, setColorsOpen] = useState(false)
+  const colorsSummary = useRef<HTMLElement>(null)
 
   async function changeDensity(density: Density) {
     const result = await run(setDensity(density), DISPLAY_ONLY)
@@ -55,8 +59,8 @@ export function AccessibilitySettings() {
   }
 
   return (
-    <section id="accessibility" aria-labelledby="accessibility-heading" className="flex flex-col gap-6 rounded-xl border border-line bg-card p-5">
-      <h2 id="accessibility-heading" className="text-xl font-semibold">Accessibility</h2>
+    // The page's h1 already says "Accessibility", so the section has no heading of its own.
+    <section id="accessibility" aria-label="Accessibility settings" className="flex flex-col gap-6 rounded-xl border border-line bg-card p-5">
       <SegmentedControl<Density>
         legend="Information density"
         hint="Changes how much each card shows. Nothing is deleted."
@@ -66,7 +70,7 @@ export function AccessibilitySettings() {
       />
       <SegmentedControl<ColorScheme>
         legend="Appearance"
-        hint="Light or dark colors. High contrast is always light. Match my device follows your system setting."
+        hint="Light or dark colors. Match my device follows your system setting. High contrast works with each of them."
         options={SCHEME_OPTIONS}
         value={snapshot.preferences.colorScheme ?? 'light'}
         onChange={(s) => void changeScheme(s)}
@@ -83,7 +87,7 @@ export function AccessibilitySettings() {
           />
           High contrast
         </label>
-        <p id="high-contrast-hint" className="pl-9 text-sm text-ink-muted">Black text on white, strong borders, thicker focus outline.</p>
+        <p id="high-contrast-hint" className="pl-9 text-sm text-ink-muted">Maximum text contrast, strong borders and a thicker focus outline, in light or dark.</p>
       </div>
       <div>
         <label className="flex min-h-11 items-center gap-3 font-medium">
@@ -102,10 +106,15 @@ export function AccessibilitySettings() {
         </p>
       </div>
       {/* Collapsed by default so the rest of Settings stays a short Tab away (A11Y-006 progressive disclosure). */}
-      <details className="rounded-lg border border-line-control">
-        <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold">Colors and categories</summary>
+      <details open={colorsOpen} onToggle={(e) => { setColorsOpen(e.currentTarget.open) }} className="group rounded-lg border border-line-control">
+        <summary ref={colorsSummary} className="flex min-h-11 cursor-pointer list-none items-center gap-1 px-3 font-semibold [&::-webkit-details-marker]:hidden">
+          <ChevronRight aria-hidden="true" size={18} data-chevron="collapsed" className="shrink-0 group-open:hidden" />
+          <ChevronDown aria-hidden="true" size={18} data-chevron="expanded" className="hidden shrink-0 group-open:block" />
+          Colors and categories
+        </summary>
         <div className="flex flex-col gap-6 p-3">
-          <PaletteEditor />
+          {/* After a successful save the section closes and focus returns to its trigger; failures keep it open. */}
+          <PaletteEditor onSaved={() => { setColorsOpen(false); colorsSummary.current?.focus() }} />
           <AddCategoryForm />
         </div>
       </details>

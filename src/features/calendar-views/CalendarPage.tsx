@@ -5,12 +5,12 @@ import { addMonths, firstOfMonth, isValidLocalDate, monthGrid, yearMonthOf } fro
 import { addDaysToLocalDate, startOfWeek } from '../../core/time/dates'
 import { formatMonthDay, formatMonthYear } from '../../core/time/format'
 import { useAppSnapshot, useToday } from '../../state/hooks'
-import { PageHeading } from '../../shared/ui/PageHeading'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { DateNavigator } from '../event-card'
 import { usePreview } from '../event-preview'
 import { ViewOptionsToggle } from '../view-options'
 import { FilterPanel } from '../filters'
+import { GenerateSchedulesHeader } from '../scheduling'
 import { DayListView } from './components/DayListView'
 import { MonthView } from './components/MonthView'
 
@@ -74,7 +74,7 @@ export function CalendarPage() {
 
   return (
     <>
-      <PageHeading title="Calendar" />
+      <GenerateSchedulesHeader title="Calendar" />
       <div className="mb-6 flex flex-col gap-4">
         <SegmentedControl<View>
           legend="View"

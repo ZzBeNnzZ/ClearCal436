@@ -151,3 +151,23 @@
   --cat-lift: 0%;
   --backdrop: rgb(0 0 0 / 0.7);
 }
+/* Dark high contrast: high contrast together with dark mode or Match my device on a dark device (ADR-080). */
+[data-theme='high-contrast'][data-scheme='dark'] {
+  --surface-page: #000000;
+  --surface-card: #000000;
+  --surface-muted: #000000;
+  --text-primary: #FFFFFF;
+  --text-muted: #F2F2F2;
+  --accent: #C4B8FF;
+  --accent-hover: #DAD2FF;
+  --accent-soft: #000000;
+  --on-accent: #000000;
+  --border: #FFFFFF;
+  --border-control: #FFFFFF;
+  --focus-ring: #FFFF4D;
+  --danger: #FFA8A0;
+  --success: #8CFFB0;
+  --cat-lift: 55%;
+  --backdrop: rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}

@@ -10,13 +10,12 @@ import { formatDayHeading } from '../../core/time/format'
 import { useAppSnapshot, useCommands, useNow, useToday } from '../../state/hooks'
 import { describeFailure } from '../../state/messages'
 import { Button } from '../../shared/ui/Button'
-import { PageHeading } from '../../shared/ui/PageHeading'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { DateNavigator, EventCard, useCardProps } from '../event-card'
 import { useEventEditor } from '../event-editor'
 import { usePreview } from '../event-preview'
 import { FilterPanel, FilterSummary } from '../filters'
-import { useBlockConflicts } from '../scheduling'
+import { GenerateSchedulesHeader, useBlockConflicts } from '../scheduling'
 import { selectTaskRows } from '../tasks'
 import { ViewOptionsToggle } from '../view-options'
 import { TimeSpine } from './components/TimeSpine'
@@ -56,7 +55,7 @@ export function TodayPage() {
 
   return (
     <>
-      <PageHeading title={isToday ? 'Today' : heading} />
+      <GenerateSchedulesHeader title={isToday ? 'Today' : heading} />
       <div className="mb-6 flex flex-col gap-4">
         <DateNavigator
           unit="day"

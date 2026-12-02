@@ -32,7 +32,7 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-021 | Focus Mode | 4 | done | AT-22 | Enter/exit, persists on reload, hides nav/sidebar/legend/free rows, Next up + Important tasks, restores prior density and filters |
 | FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete, block cancel and plan confirm; error summaries in task, block and windows forms; scheduling failures in role=alert; display-only changes (density, panels, visibility, high contrast, appearance, reduce motion) never replace the Undo target (ADR-065, ADR-067) |
 | FR-023 | Demo and study mode | 0 | done | AT-24 | Blank / study sample / Example data (§10.4) with confirmed resets |
-| FR-024 | Dark mode | 4 | done | AT-35 | Appearance: Light / Dark / Match my device; dark tokens per palette; category ink lift; custom accent derived; high contrast stays light (ADR-058–060). Manual screen pass pending |
+| FR-024 | Dark mode | 4 | done | AT-35 | Appearance: Light / Dark / Match my device; dark tokens per palette; category ink lift; custom accent derived; high contrast combines with light and dark (ADR-058–060, ADR-080). Manual screen pass pending |
 | FR-025 | Motion and Reduce motion | 4 | done | AT-36 | View Transitions via React `<ViewTransition>` (no new dependency), slide direction for Previous/Next, card/dialog/toast/disclosure enter animations, hover/press, color fade on theme change; Reduce motion switch (+ device setting) = fades only (ADR-061–063). Needs a manual look in a real browser |
 
 ## Accessibility requirements

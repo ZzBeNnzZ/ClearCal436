@@ -6,7 +6,7 @@ import { contrastRatio } from '../contrast'
 import { PALETTE_TOKENS, LIGHT_TOKENS } from '../../../shared/styles/tokens'
 import { accentProblems, deriveAccentTokens, parseAccent } from '../accent'
 import { PALETTES } from '../presets'
-import { colorProblems, parseUserColor, safeTextOn } from '../validateColor'
+import { colorProblems, DARKEST_LIGHT_SURFACE, inkFor, parseUserColor, safeTextOn } from '../validateColor'
 
 function ok(s: AppSnapshot, cmd: (x: AppSnapshot) => { ok: boolean; value?: AppSnapshot }): AppSnapshot {
   const r = cmd(s)
@@ -54,12 +54,23 @@ describe('AT-18 palette core', () => {
     expect(parseUserColor({ r: 1.5, g: 0, b: 0 })).toBeNull()
   })
 
-  it('explains a color that is too light, with the measured ratio', () => {
-    const result = colorProblems('#F5D90A')
-    expect(result.ok).toBe(false)
-    expect(result.message).toBe('This color is too light to read. Choose a darker shade.')
-    expect(result.detail).toMatch(/^Contrast 1\.\d:1, needs 4\.5:1$/)
-    expect(colorProblems('#087F5B')).toMatchObject({ ok: true, message: null })
+  it('accepts light and dark category colors, choosing readable card text and visible marks (WCAG 1.4.3, 1.4.11)', () => {
+    const light = colorProblems('#F5D90A')
+    expect(light).toMatchObject({ ok: true, message: null, cardText: '#000000', markAdjusted: true })
+    expect(light.cardTextContrast).toBeGreaterThanOrEqual(4.5)
+    expect(light.markContrast).toBeGreaterThanOrEqual(3)
+    expect(light.detail).toMatch(/^Card text: black · \d+\.\d:1 · icons shown a little darker$/)
+    expect(colorProblems('#087F5B')).toMatchObject({ ok: true, message: null, cardText: '#FFFFFF', markAdjusted: false })
+    expect(inkFor('#087F5B')).toBe('#087F5B')
+    expect(contrastRatio(inkFor('#F5D90A'), DARKEST_LIGHT_SURFACE)).toBeGreaterThanOrEqual(3)
+    // Every color on a broad grid meets both requirements once its text and marks are chosen.
+    for (let r = 0; r <= 255; r += 51) for (let g = 0; g <= 255; g += 51) for (let b = 0; b <= 255; b += 51) {
+      const hex = `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`.toUpperCase()
+      const c = colorProblems(hex)
+      expect(c.ok, hex).toBe(true)
+      expect(c.cardTextContrast, hex).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(inkFor(hex), '#FFFFFF'), hex).toBeGreaterThanOrEqual(3)
+    }
     expect(safeTextOn('#087F5B')).toBe('#FFFFFF')
     expect(safeTextOn('#F5D90A')).toBe('#000000')
   })
@@ -69,8 +80,9 @@ describe('AT-18 palette core', () => {
     const next = ok(s, setCategoryColors({ 'cat-homework': '#0b6e4f' }))
     expect(colorOf(next, 'cat-homework')).toBe('#0B6E4F')
     expect(next.preferences.paletteId).toBe('custom')
-    const bad = setCategoryColors({ 'cat-homework': '#F5D90A' })(s)
-    expect(bad).toMatchObject({ ok: false, error: [{ path: 'cat-homework', message: 'This color is too light to read. Choose a darker shade.' }] })
+    expect(colorOf(ok(s, setCategoryColors({ 'cat-homework': '#F5D90A' })), 'cat-homework')).toBe('#F5D90A')
+    const bad = setCategoryColors({ 'cat-homework': 'yellow' })(s)
+    expect(bad).toMatchObject({ ok: false, error: [{ path: 'cat-homework', message: 'Enter a color as #RRGGBB or three numbers from 0 to 255' }] })
     expect(setCategoryColors({ missing: '#087F5B' })(s).ok).toBe(false)
     expect(ok(s, setCategoryColors({ 'cat-homework': '#087F5B' }, 'default')).preferences.paletteId).toBe('default')
   })
@@ -81,7 +93,8 @@ describe('AT-18 palette core', () => {
     expect(next.categories.at(-1)).toEqual({ id: 'cat-v', name: 'Volunteering', icon: 'Users', color: '#7A2E00' })
     expect(addCategory('class', 'Users', '#7A2E00', 'x')(s)).toMatchObject({ ok: false, error: [{ path: 'name' }] })
     expect(addCategory('', 'Users', '#7A2E00', 'x')(s)).toMatchObject({ ok: false, error: [{ path: 'name' }] })
-    expect(addCategory('Fun', 'Users', '#FFFF00', 'x')(s)).toMatchObject({ ok: false, error: [{ path: 'color' }] })
+    expect(ok(s, addCategory('Fun', 'Users', '#FFFF00', 'x')).categories.at(-1)?.color).toBe('#FFFF00')
+    expect(addCategory('Fun', 'Users', 'nope', 'x')(s)).toMatchObject({ ok: false, error: [{ path: 'color' }] })
   })
 
   it('the stored schema still rejects a color that is not #RRGGBB', () => {
@@ -99,15 +112,21 @@ describe('AT-18 custom accent (app-wide color)', () => {
     expect(contrastRatio(t.accent, t.accentSoft)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('accepts readable accents and explains too-light ones with the ratio', () => {
+  it('accepts light accents by deepening them for buttons and links, keeping every pair ≥4.5:1', () => {
     expect(accentProblems('#0F5FA6')).toMatchObject({ ok: true, message: null })
+    expect(accentProblems('#0F5FA6').detail).not.toMatch(/deeper/)
     expect(parseAccent('#0f5fa6')).toBe('#0F5FA6')
-    const bad = accentProblems('#7DA6D9')
-    expect(bad.ok).toBe(false)
-    expect(bad.message).toBe('This color is too light for buttons and links. Choose a darker shade.')
-    expect(bad.detail).toMatch(/^Contrast \d\.\d:1, needs 4\.5:1$/)
-    expect(parseAccent('#7DA6D9')).toBeNull()
+    const light = accentProblems('#7DA6D9')
+    expect(light).toMatchObject({ ok: true, message: null })
+    expect(light.detail).toMatch(/buttons and links use a deeper shade/)
+    expect(parseAccent('#7DA6D9')).toBe('#7DA6D9')
     expect(parseAccent('blue')).toBeNull()
+    for (const pick of ['#7DA6D9', '#FFFF00', '#FFFFFF', '#F5D90A', '#00FFFF', '#000000', '#5B46C5']) {
+      const t = deriveAccentTokens(pick)
+      for (const [a, b] of [[t.accent, '#FFFFFF'], [t.accent, '#F6F7FB'], [t.accent, t.accentSoft], [t.onAccent, t.accent], [t.onAccent, t.accentHover]] as const) {
+        expect(contrastRatio(a, b), `${pick} ${a}/${b}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 
   it('saves the accent with the custom palette and a preset clears it', () => {
@@ -121,9 +140,9 @@ describe('AT-18 custom accent (app-wide color)', () => {
     expect(parseSnapshot(custom).ok).toBe(true)
   })
 
-  it('rejects an unreadable accent without changing anything', () => {
+  it('rejects an accent that is not a color without changing anything', () => {
     const s = buildDemoSnapshot()
-    expect(setCategoryColors({}, 'custom', '#7DA6D9')(s)).toMatchObject({ ok: false, error: [{ path: 'accent' }] })
+    expect(setCategoryColors({}, 'custom', 'not a color')(s)).toMatchObject({ ok: false, error: [{ path: 'accent' }] })
   })
 })
 
