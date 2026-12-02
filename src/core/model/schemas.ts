@@ -131,6 +131,8 @@ const preferences = z.object({
   focusRestore: focusRestore.optional(),
   viewOptionsExpanded: z.boolean().optional(),
   calendarsExpanded: z.boolean().optional(),
+  appearance: z.enum(['light', 'dark', 'colorblind', 'custom']).optional(),
+  customPalette: z.object({ base: z.enum(['light', 'dark']), colors: z.record(z.string(), z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Expected a color as #RRGGBB')) }).optional(),
 })
 
 export const appSnapshotSchema = z.object({

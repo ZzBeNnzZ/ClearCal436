@@ -1,3 +1,4 @@
+import { effectiveCategories } from '../core/appearance/palettes'
 import type { AppSnapshot, Calendar, Category, Id, Preferences } from '../core/model/types'
 
 export function selectCalendars(s: AppSnapshot): Calendar[] {
@@ -5,7 +6,7 @@ export function selectCalendars(s: AppSnapshot): Calendar[] {
 }
 
 export function selectCategoryById(s: AppSnapshot, id: Id): Category | undefined {
-  return s.categories.find((c) => c.id === id)
+  return effectiveCategories(s).find((c) => c.id === id)
 }
 
 export function selectPreferences(s: AppSnapshot): Preferences {

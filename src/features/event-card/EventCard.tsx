@@ -40,7 +40,7 @@ export function EventCard({ item, category, calendarName, density, timeZone, onO
   return (
     <div
       className={`relative flex flex-col rounded-xl border text-ink ${isBlock ? 'border-dashed border-line-control' : 'border-line'} ${compact ? 'px-2 py-1 text-sm' : 'gap-1 px-3 py-2'}`}
-      style={{ borderInlineStartColor: color, borderInlineStartWidth: 4, borderInlineStartStyle: 'solid', background: `color-mix(in srgb, ${color} ${isBlock ? '6' : '12'}%, white)` }}
+      style={{ borderInlineStartColor: color, borderInlineStartWidth: 4, borderInlineStartStyle: 'solid', background: `color-mix(in srgb, ${color} ${isBlock ? '6' : '12'}%, var(--surface-card))` }}
     >
       <button
         type="button"

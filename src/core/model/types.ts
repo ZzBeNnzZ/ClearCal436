@@ -140,6 +140,14 @@ export interface FocusRestore {
   visibleWeekKeys: string[]
 }
 
+export type Appearance = 'light' | 'dark' | 'colorblind' | 'custom'
+export type Scheme = 'light' | 'dark'
+/** The user's own category colors. Kept while another appearance is selected. Missing entries use the base preset. */
+export interface CustomPalette {
+  base: Scheme
+  colors: Record<Id, string>
+}
+
 export interface Preferences {
   density: Density
   highContrast: boolean
@@ -157,6 +165,10 @@ export interface Preferences {
   viewOptionsExpanded?: boolean
   /** Whether the "My calendars" sidebar section is expanded. Missing means expanded (older saved data). */
   calendarsExpanded?: boolean
+  /** Display only. Missing means light (older saved data). */
+  appearance?: Appearance
+  /** Display only. Never touched by choosing another appearance. */
+  customPalette?: CustomPalette
 }
 
 export const SCHEMA_VERSION = 1

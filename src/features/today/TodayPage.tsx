@@ -14,6 +14,7 @@ import { usePreview } from '../event-preview'
 import { selectTaskRows } from '../tasks'
 import { ViewOptionsToggle } from '../view-options'
 import { TimeSpine } from './components/TimeSpine'
+import { effectiveCategories } from '../../core/appearance/palettes'
 
 /** Chronological agenda for one day (FR-002). The selected date lives in the address: /today?date=YYYY-MM-DD. */
 export function TodayPage() {
@@ -71,7 +72,7 @@ export function TodayPage() {
               <li key={item.id}>
                 <EventCard
                   item={item}
-                  category={snapshot.categories.find((c) => c.id === item.categoryId)}
+                  category={effectiveCategories(snapshot).find((c) => c.id === item.categoryId)}
                   calendarName={snapshot.calendars.find((c) => c.id === item.calendarId)?.name ?? 'Unknown'}
                   density={snapshot.preferences.density}
                   timeZone={zone}

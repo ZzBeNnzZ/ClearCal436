@@ -93,7 +93,7 @@ function ShellLayout() {
               <Plus aria-hidden="true" size={20} />
               Add event
             </button>
-            <Link to="/settings" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface">
+            <Link to="/accessibility" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-control px-3 font-medium text-ink hover:bg-muted-surface">
               <Accessibility aria-hidden="true" size={20} />
               Accessibility <span className="sr-only">settings</span>
             </Link>

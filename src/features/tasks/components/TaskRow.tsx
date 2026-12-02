@@ -14,6 +14,7 @@ import { useEventEditor } from '../../event-editor'
 import { BlockDialog } from '../../scheduling'
 import { useUndoableCommand } from '../hooks/useUndoableCommand'
 import type { TaskListItem } from '../tasks.selectors'
+import { effectiveCategories } from '../../../core/appearance/palettes'
 
 export function TaskRow({ row }: { row: TaskListItem }) {
   const { task, progress, status } = row
@@ -24,7 +25,7 @@ export function TaskRow({ row }: { row: TaskListItem }) {
   const titleId = useId()
   const [dialog, setDialog] = useState<'delete' | 'block' | null>(null)
   const zone = snapshot.preferences.timeZone
-  const category = snapshot.categories.find((c) => c.id === task.categoryId)
+  const category = effectiveCategories(snapshot).find((c) => c.id === task.categoryId)
   const completed = status === 'completed'
 
   async function remove() {

@@ -9,6 +9,7 @@ import { AnnouncerProvider } from '../shared/ui/Announcer'
 import { ToastProvider } from '../shared/ui/Toast'
 import { AppStoreProvider } from '../state/AppStore'
 import { ClockProvider } from '../state/clock'
+import { AppearanceApplier } from './AppearanceApplier'
 import { routes } from './routes'
 
 export interface AppProps {
@@ -40,6 +41,7 @@ export function App({ repository: given, timeZone = browserTimeZone(), initialEn
       <AnnouncerProvider>
         <ToastProvider>
           <AppStoreProvider repository={repository}>
+            <AppearanceApplier />
             <WorkspaceGate
               onContinueWithoutSaving={() => {
                 setRepository(createRepository({ kind: 'memory' }, { timeZone, today }))

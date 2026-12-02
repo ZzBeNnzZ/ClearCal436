@@ -1,4 +1,4 @@
-import { contrastRatio, parseColor, readableTextColor } from '../contrast'
+import { contrastRatio, parseColor, readableTextColor } from '../color'
 
 describe('AT-28 contrast utilities', () => {
   it('computes the WCAG ratio between black and white', () => {

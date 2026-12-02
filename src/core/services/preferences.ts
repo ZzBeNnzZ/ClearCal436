@@ -1,5 +1,5 @@
 import { timeWindowSchema } from '../model/schemas'
-import type { AppSnapshot, Density, Id, Preferences, TimeWindow, WeekStart } from '../model/types'
+import type { AppSnapshot, Appearance, CustomPalette, Density, Id, Preferences, TimeWindow, WeekStart } from '../model/types'
 import type { SnapshotCommand } from './command'
 import { err, ok } from './result'
 
@@ -58,6 +58,9 @@ export interface DisplayChanges {
   density?: Density
   viewOptionsExpanded?: boolean
   calendarsExpanded?: boolean
+  appearance?: Appearance
+  customPalette?: CustomPalette
+  highContrast?: boolean
   calendarVisibility?: Record<Id, boolean>
 }
 
@@ -77,13 +80,16 @@ function sameValue(a: unknown, b: unknown): boolean {
  * Commands share untouched references, so the deep comparison stays cheap in the common case.
  */
 export function displayPreferenceChanges(before: AppSnapshot, after: AppSnapshot): DisplayChanges | null {
-  const { density: d0, viewOptionsExpanded: v0, calendarsExpanded: c0, visibleCalendarIds: ids0, ...rest0 } = before.preferences
-  const { density: d1, viewOptionsExpanded: v1, calendarsExpanded: c1, visibleCalendarIds: ids1, ...rest1 } = after.preferences
+  const { density: d0, viewOptionsExpanded: v0, calendarsExpanded: c0, visibleCalendarIds: ids0, appearance: a0, customPalette: p0, highContrast: h0, ...rest0 } = before.preferences
+  const { density: d1, viewOptionsExpanded: v1, calendarsExpanded: c1, visibleCalendarIds: ids1, appearance: a1, customPalette: p1, highContrast: h1, ...rest1 } = after.preferences
   if (!sameValue({ ...before, preferences: rest0 }, { ...after, preferences: rest1 })) return null
   const changes: DisplayChanges = {}
   if (d0 !== d1) changes.density = d1
   if (v0 !== v1 && v1 !== undefined) changes.viewOptionsExpanded = v1
   if (c0 !== c1 && c1 !== undefined) changes.calendarsExpanded = c1
+  if (a0 !== a1 && a1 !== undefined) changes.appearance = a1
+  if (!sameValue(p0, p1) && p1 !== undefined) changes.customPalette = p1
+  if (h0 !== h1) changes.highContrast = h1
   if (ids0 !== ids1) {
     const was = new Set(ids0)
     const now = new Set(ids1)

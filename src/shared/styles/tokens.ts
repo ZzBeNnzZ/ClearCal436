@@ -53,3 +53,36 @@ export const HIGH_CONTRAST_TOKENS: ThemeTokens = {
   danger: '#8A0000',
   success: '#00560F',
 }
+/** Full dark theme. Category colors for dark come from core/appearance/palettes.ts. */
+export const DARK_TOKENS: ThemeTokens = {
+  surfacePage: '#12131C',
+  surfaceCard: '#1B1D2B',
+  surfaceMuted: '#262939',
+  textPrimary: '#ECEDF4',
+  textMuted: '#B7BBCF',
+  accent: '#A99BF5',
+  accentHover: '#BFB4F8',
+  accentSoft: '#2D2954',
+  onAccent: '#12112A',
+  border: '#363A52',
+  borderControl: '#8A90AB',
+  focusRing: '#8CB4FF',
+  danger: '#FF8F85',
+  success: '#6FD39A',
+}
+export const DARK_HIGH_CONTRAST_TOKENS: ThemeTokens = {
+  surfacePage: '#000000',
+  surfaceCard: '#000000',
+  surfaceMuted: '#000000',
+  textPrimary: '#FFFFFF',
+  textMuted: '#F2F2F2',
+  accent: '#C4B8FF',
+  accentHover: '#DAD2FF',
+  accentSoft: '#000000',
+  onAccent: '#000000',
+  border: '#FFFFFF',
+  borderControl: '#FFFFFF',
+  focusRing: '#FFFF4D',
+  danger: '#FFA8A0',
+  success: '#8CFFB0',
+}

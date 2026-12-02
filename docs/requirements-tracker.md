@@ -25,8 +25,8 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-014 | Information density and event detail | 4 | partial |  | Card density levels done; density control now lives in the View options panel (Today and Calendar); per-card expand in Phase 4 |
 | FR-015 | Week filters | 4 | not started | | |
 | FR-016 | Calendar and priority legend | 4 | not started | | |
-| FR-017 | Editable palette | 4 | not started | | |
-| FR-018 | High contrast | 4 | not started | | |
+| FR-017 | Editable palette | 4 | done | | Appearance cards (Light, Dark, Colorblind-friendly, Custom) with previews; custom palette with picker, HEX and RGB, validation, resets and live preview (ADR-048) |
+| FR-018 | High contrast | 4 | done | | Independent high contrast toggle for every appearance; light and dark high contrast token sets |
 | FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density, week start, scheduling hours, calendar visibility, and the View options and My calendars expanded/collapsed states persist; other prefs arrive with their features |
 | FR-020 | Data persistence and recovery | 0 | partial | AT-21 | Repository contract, LocalStorage/Memory, corruption/quota/unavailable recovery; backup export/import UI in Phase 6 |
 | FR-021 | Focus Mode | 4 | not started | | |

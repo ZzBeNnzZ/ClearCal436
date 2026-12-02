@@ -2,6 +2,7 @@ import { buildDayAgenda, type AgendaItem } from '../../../core/agenda/agenda'
 import type { AppSnapshot, LocalDate } from '../../../core/model/types'
 import { formatDayHeading, formatTime, formatTimeRange } from '../../../core/time/format'
 import { EventCard } from '../../event-card'
+import { effectiveCategories } from '../../../core/appearance/palettes'
 
 type Row = { kind: 'item'; at: number; item: AgendaItem } | { kind: 'gap'; at: number; start: string; end: string } | { kind: 'now'; at: number }
 
@@ -33,7 +34,7 @@ export function TimeSpine({
   ].sort((a, b) => a.at - b.at || ORDER[a.kind] - ORDER[b.kind])
 
   const calendarName = (id: string) => snapshot.calendars.find((c) => c.id === id)?.name ?? 'Unknown'
-  const category = (id: string) => snapshot.categories.find((c) => c.id === id)
+  const category = (id: string) => effectiveCategories(snapshot).find((c) => c.id === id)
 
   return (
     <ol aria-label={`Schedule for ${formatDayHeading(date)}`} className="relative flex flex-col gap-2 border-l-2 border-line pl-4 sm:ml-20">
