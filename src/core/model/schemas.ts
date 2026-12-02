@@ -127,6 +127,7 @@ const preferences = z.object({
   weekStartsOn: z.union([z.literal(0), z.literal(1)]),
   focusMode: z.boolean(),
   focusRestore: focusRestore.optional(),
+  viewOptionsExpanded: z.boolean().optional(),
 })
 
 export const appSnapshotSchema = z.object({

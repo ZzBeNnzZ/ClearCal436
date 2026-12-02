@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import type { AppSnapshot } from '../core/model/types'
 import type { SnapshotCommand } from '../core/services/command'
+import { applyDisplayChanges, displayPreferenceChanges } from '../core/services/preferences'
 import { err, ok, type Result } from '../core/services/result'
 import type { CalendarRepository, WorkspaceSeed } from '../data/repository/CalendarRepository'
 import { RepositoryError } from '../data/repository/errors'
-import { AppStoreContext, type AppStoreValue, type CommandFailure } from './context'
-import { initialStoreState, storeReducer } from './reducer'
+import { AppStoreContext, type AppStoreValue, type CommandFailure, type RunOptions } from './context'
+import { initialStoreState, storeReducer, type UndoUpdate } from './reducer'
 
 function asRepositoryError(error: unknown): RepositoryError {
   if (error instanceof RepositoryError) return error
@@ -38,13 +39,13 @@ export function AppStoreProvider({ repository, children }: { repository: Calenda
   }, [repository, reload])
 
   const commit = useCallback(
-    async (next: AppSnapshot, undoTarget: AppSnapshot | null): Promise<Result<AppSnapshot, CommandFailure>> => {
+    async (next: AppSnapshot, undo: UndoUpdate): Promise<Result<AppSnapshot, CommandFailure>> => {
       const current = stateRef.current.snapshot
       if (!current) return err(new RepositoryError('empty', 'Your calendar is not loaded yet.'))
       dispatch({ type: 'pending' })
       try {
         const saved = await repository.commit(next, current.revision)
-        dispatch({ type: 'committed', snapshot: saved, undoTarget })
+        dispatch({ type: 'committed', snapshot: saved, undo })
         return ok(saved)
       } catch (error) {
         dispatch({ type: 'commitFailed' })
@@ -55,23 +56,26 @@ export function AppStoreProvider({ repository, children }: { repository: Calenda
   )
 
   const run = useCallback(
-    async (command: SnapshotCommand) => {
+    async (command: SnapshotCommand, options?: RunOptions) => {
       const current = stateRef.current.snapshot
       if (!current) return err(new RepositoryError('empty', 'Your calendar is not loaded yet.'))
       const next = command(current)
       if (!next.ok) return err(next.error)
-      return commit(next.value, current)
+      // Display-only commits leave the undo history alone; anything else is recorded as usual.
+      const changes = options?.undoable === false ? displayPreferenceChanges(current, next.value) : null
+      return commit(next.value, changes ? { kind: 'display', changes } : { kind: 'record', target: current })
     },
     [commit],
   )
 
   const undo = useCallback(async (expectedRevision?: number) => {
-    if (expectedRevision !== undefined && stateRef.current.snapshot?.revision !== expectedRevision) {
+    const { undoTarget, undoRevision, undoKeeps } = stateRef.current
+    if (expectedRevision !== undefined && undoRevision !== expectedRevision) {
       return err(new RepositoryError('conflict', 'A newer change has been saved. This action can no longer be undone.'))
     }
-    const target = stateRef.current.undoTarget
-    if (!target) return err(new RepositoryError('empty', 'There is nothing to undo.'))
-    return commit(target, null)
+    if (!undoTarget) return err(new RepositoryError('empty', 'There is nothing to undo.'))
+    // Restore the data but keep any view settings the user changed since (density, panel state).
+    return commit(applyDisplayChanges(undoTarget, undoKeeps), { kind: 'clear' })
   }, [commit])
 
   const startWorkspace = useCallback(

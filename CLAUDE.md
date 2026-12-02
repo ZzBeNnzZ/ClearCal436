@@ -212,6 +212,7 @@ Test counts at end of Phase 2: 273 unit/component (Vitest), 29 E2E (Playwright, 
 
 **Data changes**
 - Every mutation is a pure `SnapshotCommand` (`(s) => Result<AppSnapshot, ValidationIssue[]>`) in `src/core/services/`, run through `useCommands().run(cmd)`. Never mutate the snapshot or call the repository from a view.
+- Display-only preferences (density, View options panel) use `run(cmd, { undoable: false })` so they never disturb Undo. Any toast Undo must call `undo(result.value.revision)` so an older toast cannot undo a newer change. Add new display preferences to `DisplayChanges` in `core/services/preferences.ts`.
 - After `run`, announce success (`useAnnounce()`) or failure (`describeFailure(result.error)`, assertive). Destructive actions show an undo toast (`useToast()` with `actionLabel: 'Undo'`, `onAction` → `useCommands().undo()`).
 - Use `useAppSnapshot()` only below the workspace gate (status `ready`). Tests that mount providers directly must gate on `useAppStore().status === 'ready'`.
 - Features never import `src/data/**`. Types they need (`WorkspaceSeed`, `RepositoryError`) are re-exported from `state/context`.

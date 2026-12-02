@@ -1,6 +1,6 @@
 # Requirements tracker
 
-Last updated: 2026-12-01 (end of Phase 2).
+Last updated: 2026-12-01 (end of Phase 2, plus the View options panel increment).
 
 Status values: `not started`, `in progress`, `partial`, `done` (acceptance test passes in the integrated app), `blocked`.
 A requirement is `done` only when its acceptance test passes in the integrated app (SPEC §0).
@@ -22,15 +22,15 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-011 | Scheduling suggestions | 3 | not started | | |
 | FR-012 | Optional task splitting | 3 | not started | | |
 | FR-013 | Confirm and manually rearrange | 3 | partial |  | Manual place/move via keyboard dialog with named warnings + Save anyway; alternative times in Phase 3 |
-| FR-014 | Information density and event detail | 4 | partial |  | Card density levels done; per-card expand in Phase 4 |
+| FR-014 | Information density and event detail | 4 | partial |  | Card density levels done; density control now lives in the View options panel (Today and Calendar); per-card expand in Phase 4 |
 | FR-015 | Week filters | 4 | not started | | |
 | FR-016 | Calendar and priority legend | 4 | not started | | |
 | FR-017 | Editable palette | 4 | not started | | |
 | FR-018 | High contrast | 4 | not started | | |
-| FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density + week start persist; other prefs arrive with their features |
+| FR-019 | Preferences persistence | 0 | partial | AT-20 (partial) | Density, week start, scheduling hours and the View options expanded/collapsed state persist; other prefs arrive with their features |
 | FR-020 | Data persistence and recovery | 0 | partial | AT-21 | Repository contract, LocalStorage/Memory, corruption/quota/unavailable recovery; backup export/import UI in Phase 6 |
 | FR-021 | Focus Mode | 4 | not started | | |
-| FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete and block cancel; error summaries in task, block and windows forms |
+| FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete and block cancel; error summaries in task, block and windows forms ; display-only changes never invalidate Undo; event and calendar Undo are revision-aware |
 | FR-023 | Demo and study mode | 0 | done | AT-24 | Blank / study sample / Example data (§10.4) with confirmed resets |
 
 ## Accessibility requirements

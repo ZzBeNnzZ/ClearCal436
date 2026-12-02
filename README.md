@@ -26,7 +26,7 @@ You can switch later in **Settings → Reset workspace** (always confirmed). Dat
 
 ## What works today
 
-**Today** — your day as a time-ordered list with quiet “Free · 11:00 AM – 6:00 PM” rows between events and a “Now” marker; all-day items grouped on top; previous / today / next and “Go to date” (the date is kept in the address); Minimal / Balanced / Detailed information density (saved).
+**Today** — your day as a time-ordered list with quiet “Free · 11:00 AM – 6:00 PM” rows between events and a “Now” marker; all-day items grouped on top; previous / today / next and “Go to date” (the date is kept in the address). **View options** (Today and Calendar) is a collapsible right panel, opened from the date row, with the Minimal / Balanced / Detailed information density (saved, as is whether the panel is open). On screens under 1280 px it opens as a dialog.
 
 **Calendar** — month view (a real table, 4–6 week rows, today highlighted, up to 3 events per day then “+N more” → that day), week view (7 day sections) and a 14-day agenda; month/week navigation including across years; view and date kept in the address.
 

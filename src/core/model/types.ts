@@ -149,6 +149,8 @@ export interface Preferences {
   weekStartsOn: WeekStart
   focusMode: boolean
   focusRestore?: FocusRestore
+  /** Whether the "View options" side panel is expanded on wide screens. Missing means expanded (older saved data). */
+  viewOptionsExpanded?: boolean
 }
 
 export const SCHEMA_VERSION = 1

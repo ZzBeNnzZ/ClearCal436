@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { setDensity } from '../../core/services/preferences'
+import { deleteEvent } from '../../core/services/events'
+import { setDensity, setViewOptionsExpanded } from '../../core/services/preferences'
 import type { CalendarRepository } from '../../data/repository/CalendarRepository'
 import { MemoryRepository } from '../../data/repository/MemoryRepository'
 import { CorruptSnapshotError, RevisionConflictError } from '../../data/repository/errors'
@@ -116,5 +117,158 @@ describe('app store', () => {
     await waitFor(() => {
       expect(result.current.snapshot?.preferences.density).toBe('detailed')
     })
+  })
+})
+
+describe('undo with display-only commits (FR-019, FR-022)', () => {
+  async function ready() {
+    const repository = new MemoryRepository({ timeZone: zone })
+    await repository.reset('demo')
+    const view = setup(repository)
+    await waitFor(() => {
+      expect(view.result.current.status).toBe('ready')
+    })
+    return { repository, ...view }
+  }
+  const hasEvent = (snapshot: { fixedEvents: { id: string }[] } | null | undefined, id: string) => snapshot?.fixedEvents.some((e) => e.id === id) ?? false
+  const displayOnly = { undoable: false }
+
+  async function deleteClub(result: ReturnType<typeof setup>['result']) {
+    let revision = -1
+    await act(async () => {
+      const outcome = await result.current.commands.run(deleteEvent('demo-evt-club', 'series', null))
+      if (outcome.ok) revision = outcome.value.revision
+    })
+    return revision
+  }
+
+  it('keeps Undo working for the last delete after a display-only commit', async () => {
+    const { result } = await ready()
+    const deleted = await deleteClub(result)
+    await act(() => result.current.commands.run(setViewOptionsExpanded(false), displayOnly))
+    expect(result.current.snapshot?.revision).toBe(deleted + 1)
+    expect(result.current.commands.undoAvailable).toBe(true)
+    let outcome: Awaited<ReturnType<typeof result.current.commands.undo>> | undefined
+    await act(async () => {
+      outcome = await result.current.commands.undo(deleted)
+    })
+    expect(outcome?.ok).toBe(true)
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(true)
+    // The panel stays collapsed: undo restores data, not the display preference.
+    expect(result.current.snapshot?.preferences.viewOptionsExpanded).toBe(false)
+    expect(result.current.commands.undoAvailable).toBe(false)
+  })
+
+  it('also works through the revision-less undo()', async () => {
+    const { result } = await ready()
+    await deleteClub(result)
+    await act(() => result.current.commands.run(setDensity('detailed'), displayOnly))
+    await act(() => result.current.commands.undo())
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(true)
+    expect(result.current.snapshot?.preferences.density).toBe('detailed')
+  })
+
+  it('survives many consecutive display-only commits and keeps the latest display values', async () => {
+    const { result, repository } = await ready()
+    const deleted = await deleteClub(result)
+    await act(() => result.current.commands.run(setDensity('balanced'), displayOnly))
+    await act(() => result.current.commands.run(setViewOptionsExpanded(false), displayOnly))
+    await act(() => result.current.commands.run(setDensity('detailed'), displayOnly))
+    await act(() => result.current.commands.run(setViewOptionsExpanded(true), displayOnly))
+    await act(() => result.current.commands.run(setDensity('minimal'), displayOnly))
+    expect(result.current.snapshot?.revision).toBe(deleted + 5)
+    await act(() => result.current.commands.undo(deleted))
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(true)
+    expect(result.current.snapshot?.preferences).toMatchObject({ density: 'minimal', viewOptionsExpanded: true })
+    expect(hasEvent(await repository.load(), 'demo-evt-club')).toBe(true)
+  })
+
+  it('does not let a display-only commit become the undo target', async () => {
+    const { result } = await ready()
+    await act(() => result.current.commands.run(setDensity('detailed'), displayOnly))
+    expect(result.current.commands.undoAvailable).toBe(false)
+    await act(async () => {
+      expect((await result.current.commands.undo()).ok).toBe(false)
+    })
+    expect(result.current.snapshot?.preferences.density).toBe('detailed')
+  })
+
+  it('treats a flagged command that changes anything else as a normal undoable change', async () => {
+    const { result } = await ready()
+    let revision = -1
+    await act(async () => {
+      const outcome = await result.current.commands.run(deleteEvent('demo-evt-club', 'series', null), displayOnly)
+      if (outcome.ok) revision = outcome.value.revision
+    })
+    expect(result.current.commands.undoAvailable).toBe(true)
+    await act(() => result.current.commands.undo(revision))
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(true)
+  })
+
+  it('refuses a stale undo callback and never restores an unrelated change', async () => {
+    const { result } = await ready()
+    const first = await deleteClub(result)
+    let second = -1
+    await act(async () => {
+      const outcome = await result.current.commands.run(deleteEvent('demo-evt-job', 'series', null))
+      if (outcome.ok) second = outcome.value.revision
+    })
+    await act(() => result.current.commands.run(setDensity('balanced'), displayOnly))
+    await act(async () => {
+      const outcome = await result.current.commands.undo(first)
+      expect(outcome.ok).toBe(false)
+    })
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(false)
+    expect(hasEvent(result.current.snapshot, 'demo-evt-job')).toBe(false)
+    await act(async () => {
+      expect((await result.current.commands.undo(second)).ok).toBe(true)
+    })
+    expect(hasEvent(result.current.snapshot, 'demo-evt-job')).toBe(true)
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(false)
+  })
+
+  it('invalidates an older undo after a newer undoable change even when display-only commits came between', async () => {
+    const { result } = await ready()
+    const deleted = await deleteClub(result)
+    await act(() => result.current.commands.run(setViewOptionsExpanded(false), displayOnly))
+    await act(() => result.current.commands.run(setDensity('detailed')))
+    await act(async () => {
+      expect((await result.current.commands.undo(deleted)).ok).toBe(false)
+    })
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(false)
+  })
+
+  it('refuses undo after another tab reloaded newer data and does not write the stale snapshot', async () => {
+    const repository = new MemoryRepository({ timeZone: zone })
+    await repository.reset('demo')
+    let notify: () => void = () => undefined
+    repository.subscribe = (listener) => {
+      notify = listener
+      return () => undefined
+    }
+    const { result } = setup(repository)
+    await waitFor(() => {
+      expect(result.current.status).toBe('ready')
+    })
+    const deleted = await deleteClub(result)
+    await act(() => result.current.commands.run(setViewOptionsExpanded(false), displayOnly))
+    // Another tab saves a newer change, then this tab is told to reload.
+    const latest = await repository.load()
+    if (!latest) throw new Error('expected data')
+    await repository.commit({ ...latest, preferences: { ...latest.preferences, density: 'detailed' } }, latest.revision)
+    act(() => {
+      notify()
+    })
+    await waitFor(() => {
+      expect(result.current.snapshot?.preferences.density).toBe('detailed')
+    })
+    expect(result.current.commands.undoAvailable).toBe(false)
+    const before = await repository.load()
+    await act(async () => {
+      expect((await result.current.commands.undo(deleted)).ok).toBe(false)
+      expect((await result.current.commands.undo()).ok).toBe(false)
+    })
+    expect(await repository.load()).toEqual(before)
+    expect(hasEvent(result.current.snapshot, 'demo-evt-club')).toBe(false)
   })
 })

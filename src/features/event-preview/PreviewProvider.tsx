@@ -84,7 +84,7 @@ export function PreviewPanel() {
 
   if (!wide || !current) return null
   return (
-    <aside ref={panelRef} aria-label="Event details" className="relative rounded-xl border border-line bg-card p-5 lg:w-80 lg:shrink-0 lg:self-start">
+    <aside ref={panelRef} aria-label="Event details" className="relative rounded-xl border border-line bg-card p-5">
       <h2 ref={headingRef} tabIndex={-1} className="mb-4 pr-12 text-xl font-semibold">
         {current.title}
       </h2>

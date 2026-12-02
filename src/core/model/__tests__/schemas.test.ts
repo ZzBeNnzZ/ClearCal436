@@ -68,6 +68,17 @@ describe('AT-21 snapshot validation', () => {
     expect(result.value.preferences.density).toBe('minimal')
   })
 
+  it('accepts saved data that predates the view options preference and treats it as expanded', () => {
+    const saved = createEmptySnapshot('America/Chicago')
+    const { viewOptionsExpanded: _removed, ...older } = saved.preferences
+    const result = parseSnapshot({ ...saved, preferences: older })
+    expect(result.ok).toBe(true)
+    expect(result.ok && result.value.preferences.viewOptionsExpanded).toBeUndefined()
+  })
+  it('rejects a non-boolean view options preference', () => {
+    const saved = createEmptySnapshot('UTC')
+    expect(parseSnapshot({ ...saved, preferences: { ...saved.preferences, viewOptionsExpanded: 'yes' } }).ok).toBe(false)
+  })
   it('ships the seven default categories with stable ids', () => {
     const ids = createEmptySnapshot('UTC').categories.map((c) => c.id)
     expect(ids).toEqual(['cat-class', 'cat-homework', 'cat-meetings', 'cat-personal', 'cat-exercise', 'cat-work', 'cat-other'])

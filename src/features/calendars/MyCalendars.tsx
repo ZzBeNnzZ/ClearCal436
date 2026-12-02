@@ -69,7 +69,8 @@ export function MyCalendars() {
       message: `Deleted ${name} calendar`,
       actionLabel: 'Undo',
       onAction: () => {
-        void undo().then((r) => {
+        // Revision-aware: an older toast must not undo a newer, unrelated change.
+        void undo(result.value.revision).then((r) => {
           announce(r.ok ? `Restored ${name} calendar` : describeFailure(r.error), r.ok ? 'polite' : 'assertive')
         })
       },

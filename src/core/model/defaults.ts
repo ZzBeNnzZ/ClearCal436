@@ -24,6 +24,7 @@ export function DEFAULT_PREFERENCES(timeZone: string): Preferences {
     timeZone,
     weekStartsOn: 0,
     focusMode: false,
+    viewOptionsExpanded: true,
   }
 }
 

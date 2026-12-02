@@ -12,9 +12,9 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     children: [
       { index: true, element: <Navigate to="/today" replace /> },
-      { path: 'today', element: <TodayPage /> },
+      { path: 'today', element: <TodayPage />, handle: { viewOptions: true } },
       { path: 'calendar', element: <Navigate to="/calendar/month" replace /> },
-      { path: 'calendar/:view', element: <CalendarPage /> },
+      { path: 'calendar/:view', element: <CalendarPage />, handle: { viewOptions: true } },
       { path: 'tasks', element: <TasksPage /> },
       { path: 'focus', element: <FocusPage /> },
       { path: 'settings', element: <SettingsPage /> },

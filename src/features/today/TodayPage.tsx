@@ -1,34 +1,23 @@
 import { CalendarPlus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { buildDayAgenda } from '../../core/agenda/agenda'
-import type { Density, LocalDate } from '../../core/model/types'
-import { setDensity } from '../../core/services/preferences'
+import type { LocalDate } from '../../core/model/types'
 import { isValidLocalDate } from '../../core/time/calendarGrid'
 import { addDaysToLocalDate } from '../../core/time/dates'
 import { formatDayHeading } from '../../core/time/format'
-import { useAppSnapshot, useCommands, useNow, useToday } from '../../state/hooks'
-import { describeFailure } from '../../state/messages'
+import { useAppSnapshot, useNow, useToday } from '../../state/hooks'
 import { Button } from '../../shared/ui/Button'
 import { PageHeading } from '../../shared/ui/PageHeading'
-import { SegmentedControl } from '../../shared/ui/SegmentedControl'
-import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { DateNavigator, EventCard } from '../event-card'
 import { useEventEditor } from '../event-editor'
 import { usePreview } from '../event-preview'
 import { selectTaskRows } from '../tasks'
+import { ViewOptionsToggle } from '../view-options'
 import { TimeSpine } from './components/TimeSpine'
-
-const DENSITY_OPTIONS = [
-  { value: 'minimal', label: 'Minimal' },
-  { value: 'balanced', label: 'Balanced' },
-  { value: 'detailed', label: 'Detailed' },
-] as const satisfies readonly { value: Density; label: string }[]
 
 /** Chronological agenda for one day (FR-002). The selected date lives in the address: /today?date=YYYY-MM-DD. */
 export function TodayPage() {
   const snapshot = useAppSnapshot()
-  const { run } = useCommands()
-  const announce = useAnnounce()
   const today = useToday()
   const now = useNow()
   const preview = usePreview()
@@ -44,13 +33,6 @@ export function TodayPage() {
 
   function goTo(next: LocalDate) {
     setParams(next === today ? {} : { date: next })
-  }
-
-  async function changeDensity(density: Density) {
-    const result = await run(setDensity(density))
-    const label = DENSITY_OPTIONS.find((o) => o.value === density)?.label ?? density
-    if (result.ok) announce(`Information density set to ${label}`)
-    else announce(describeFailure(result.error), 'assertive')
   }
 
   const needingTime = selectTaskRows(snapshot).filter((row) => row.filter === 'unscheduled').length
@@ -75,8 +57,8 @@ export function TodayPage() {
             goTo(today)
           }}
           onPick={goTo}
+          actions={<ViewOptionsToggle />}
         />
-        <SegmentedControl<Density> legend="Information density" options={DENSITY_OPTIONS} value={snapshot.preferences.density} onChange={(d) => void changeDensity(d)} />
       </div>
 
       {day.allDay.length > 0 && (

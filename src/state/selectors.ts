@@ -11,3 +11,8 @@ export function selectCategoryById(s: AppSnapshot, id: Id): Category | undefined
 export function selectPreferences(s: AppSnapshot): Preferences {
   return s.preferences
 }
+
+/** The View options panel is expanded unless the user collapsed it (missing means expanded for older saved data). */
+export function selectViewOptionsExpanded(s: AppSnapshot): boolean {
+  return s.preferences.viewOptionsExpanded ?? true
+}

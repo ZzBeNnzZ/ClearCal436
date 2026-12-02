@@ -8,6 +8,7 @@ import { PageHeading } from '../../shared/ui/PageHeading'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { DateNavigator } from '../event-card'
 import { usePreview } from '../event-preview'
+import { ViewOptionsToggle } from '../view-options'
 import { DayListView } from './components/DayListView'
 import { MonthView } from './components/MonthView'
 
@@ -95,6 +96,7 @@ export function CalendarPage() {
           onPick={(d) => {
             go(view, d)
           }}
+          actions={<ViewOptionsToggle />}
         />
       </div>
       {view === 'month' && <MonthView snapshot={snapshot} year={year} month={month} today={today} onOpen={preview.open} />}

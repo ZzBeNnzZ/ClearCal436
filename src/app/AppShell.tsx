@@ -7,6 +7,7 @@ import { SkipLink } from '../shared/ui/SkipLink'
 import { MyCalendars } from '../features/calendars'
 import { EventEditorProvider, useEventEditor } from '../features/event-editor'
 import { PreviewPanel, PreviewProvider } from '../features/event-preview'
+import { ViewOptionsPanel, ViewOptionsProvider } from '../features/view-options'
 import { NavMenu } from './NavMenu'
 
 const NAV_ID = 'main-nav'
@@ -16,7 +17,9 @@ export function AppShell() {
   return (
     <EventEditorProvider>
       <PreviewProvider>
-        <ShellLayout />
+        <ViewOptionsProvider>
+          <ShellLayout />
+        </ViewOptionsProvider>
       </PreviewProvider>
     </EventEditorProvider>
   )
@@ -114,7 +117,11 @@ function ShellLayout() {
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 pb-32 focus:outline-none">
           <Outlet />
         </main>
-        <PreviewPanel />
+        {/* One shared 288 px right column: event details or View options, never both. Empty means no column. */}
+        <div className="min-w-0 empty:hidden lg:w-72 lg:shrink-0 lg:self-start">
+          <PreviewPanel />
+          <ViewOptionsPanel />
+        </div>
       </div>
     </div>
   )
