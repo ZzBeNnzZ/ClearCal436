@@ -1,5 +1,5 @@
 import type { ColorScheme, Density } from '../../core/model/types'
-import { setColorScheme, setDensity, setHighContrast } from '../../core/services/preferences'
+import { setColorScheme, setDensity, setHighContrast, setReduceMotion } from '../../core/services/preferences'
 import { SegmentedControl } from '../../shared/ui/SegmentedControl'
 import { useAnnounce } from '../../shared/ui/useAnnounce'
 import { useAppSnapshot, useCommands } from '../../state/hooks'
@@ -39,6 +39,12 @@ export function AccessibilitySettings() {
     else announce(describeFailure(result.error), 'assertive')
   }
 
+  async function changeReduceMotion(on: boolean) {
+    const result = await run(setReduceMotion(on))
+    if (result.ok) announce(on ? 'Reduce motion on' : 'Reduce motion off')
+    else announce(describeFailure(result.error), 'assertive')
+  }
+
   async function changeHighContrast(on: boolean) {
     const result = await run(setHighContrast(on))
     if (result.ok) announce(on ? 'High contrast on' : 'High contrast off')
@@ -75,6 +81,22 @@ export function AccessibilitySettings() {
           High contrast
         </label>
         <p id="high-contrast-hint" className="pl-9 text-sm text-ink-muted">Black text on white, strong borders, thicker focus outline.</p>
+      </div>
+      <div>
+        <label className="flex min-h-11 items-center gap-3 font-medium">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={snapshot.preferences.reduceMotion ?? false}
+            onChange={(e) => void changeReduceMotion(e.target.checked)}
+            aria-describedby="reduce-motion-hint"
+            className="size-6 shrink-0 accent-accent"
+          />
+          Reduce motion
+        </label>
+        <p id="reduce-motion-hint" className="pl-9 text-sm text-ink-muted">
+          Replaces sliding and zooming with a quick fade. Also on when your device asks for reduced motion.
+        </p>
       </div>
       {/* Collapsed by default so the rest of Settings stays a short Tab away (A11Y-006 progressive disclosure). */}
       <details className="rounded-lg border border-line-control">

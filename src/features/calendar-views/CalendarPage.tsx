@@ -1,4 +1,5 @@
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import { markSlide, slideBetween } from '../../shared/a11y/slide'
 import type { LocalDate } from '../../core/model/types'
 import { addMonths, firstOfMonth, isValidLocalDate, monthGrid, yearMonthOf } from '../../core/time/calendarGrid'
 import { addDaysToLocalDate, startOfWeek } from '../../core/time/dates'
@@ -40,7 +41,10 @@ export function CalendarPage() {
   const requested = params.get('date')
   const date: LocalDate = requested !== null && isValidLocalDate(requested) ? requested : today
   const weekStartsOn = snapshot.preferences.weekStartsOn
-  const go = (nextView: View, nextDate: LocalDate) => void navigate(`/calendar/${nextView}?date=${nextDate}`)
+  const go = (nextView: View, nextDate: LocalDate) => {
+    if (nextView === view && nextDate !== date) markSlide(slideBetween(date, nextDate))
+    void navigate(`/calendar/${nextView}?date=${nextDate}`)
+  }
 
   const { year, month } = yearMonthOf(date)
   const weekStart = startOfWeek(date, weekStartsOn)

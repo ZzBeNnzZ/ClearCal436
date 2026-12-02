@@ -1,6 +1,7 @@
 @import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./motion.css";
 
 @theme inline {
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -72,13 +73,4 @@
   border-style: dashed;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* Reduced motion is handled in motion.css via data-motion, set from the setting or the device preference (FR-025). */

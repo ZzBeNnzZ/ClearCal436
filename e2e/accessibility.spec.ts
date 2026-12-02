@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { h1, loadExampleData, loadSampleWeek, tabTo } from './helpers'
 
 // Phase 4 (FR-014–019, EVAL-3/4/5). Flow tests are keyboard only: no click(). fill() is used for text fields.

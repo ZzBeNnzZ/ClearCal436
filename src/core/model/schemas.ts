@@ -119,6 +119,7 @@ const preferences = z.object({
   density,
   highContrast: z.boolean(),
   colorScheme: z.enum(['light', 'dark', 'system']).optional(),
+  reduceMotion: z.boolean().optional(),
   paletteId: z.string().min(1),
   customAccent: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   visibleCalendarIds: z.array(id),

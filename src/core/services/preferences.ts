@@ -73,6 +73,11 @@ export function setColorScheme(colorScheme: ColorScheme): SnapshotCommand {
   return updatePreferences({ colorScheme })
 }
 
+/** Reduce motion applies and persists immediately (FR-025). */
+export function setReduceMotion(reduceMotion: boolean): SnapshotCommand {
+  return updatePreferences({ reduceMotion })
+}
+
 /**
  * Focus Mode (FR-021, ADR-008): remember the current presentation, then switch to Minimal cards.
  * Entering twice keeps the first saved presentation.

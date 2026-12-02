@@ -1,5 +1,6 @@
 import { CalendarPlus, TriangleAlert } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { markSlide, slideBetween } from '../../shared/a11y/slide'
 import { buildDayAgenda } from '../../core/agenda/agenda'
 import type { Density, LocalDate } from '../../core/model/types'
 import { resetFilters, setDensity } from '../../core/services/preferences'
@@ -48,6 +49,7 @@ export function TodayPage() {
   const heading = formatDayHeading(date)
 
   function goTo(next: LocalDate) {
+    markSlide(slideBetween(date, next))
     setParams(next === today ? {} : { date: next })
   }
 

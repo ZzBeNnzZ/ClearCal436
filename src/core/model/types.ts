@@ -143,6 +143,8 @@ export interface Preferences {
   highContrast: boolean
   /** Light, dark, or follow the device (FR-024). Missing means light. High contrast is always light. */
   colorScheme?: ColorScheme
+  /** Replaces slides and zooms with short fades (FR-025). The device's reduced-motion setting also turns this on. */
+  reduceMotion?: boolean
   paletteId: string
   /** App accent color of the custom palette (#RRGGBB); only used while paletteId is 'custom'. */
   customAccent?: string

@@ -1,6 +1,6 @@
 # Requirements tracker
 
-Last updated: 2026-12-02 (Phase 4 follow-up: app-wide palettes, richer example data, dark mode).
+Last updated: 2026-12-02 (Phase 4 follow-up: app-wide palettes, richer example data, dark mode, motion).
 
 Status values: `not started`, `in progress`, `partial`, `done` (acceptance test passes in the integrated app), `blocked`.
 A requirement is `done` only when its acceptance test passes in the integrated app (SPEC §0).
@@ -33,6 +33,7 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | FR-022 | Status and error prevention | 0 | partial | AT-23 (partial) | Undo for task complete/delete, block cancel and plan confirm; error summaries in task, block and windows forms; scheduling failures in role=alert |
 | FR-023 | Demo and study mode | 0 | done | AT-24 | Blank / study sample / Example data (§10.4) with confirmed resets |
 | FR-024 | Dark mode | 4 | done | AT-35 | Appearance: Light / Dark / Match my device; dark tokens per palette; category ink lift; custom accent derived; high contrast stays light (ADR-058–060). Manual screen pass pending |
+| FR-025 | Motion and Reduce motion | 4 | done | AT-36 | View Transitions via React `<ViewTransition>` (no new dependency), slide direction for Previous/Next, card/dialog/toast/disclosure enter animations, hover/press, color fade on theme change; Reduce motion switch (+ device setting) = fades only (ADR-061–063). Needs a manual look in a real browser |
 
 ## Accessibility requirements
 
@@ -93,3 +94,4 @@ A requirement is `done` only when its acceptance test passes in the integrated a
 | AT-33 | Measure target sizes at mobile width; tab through every page with toasts/drawers open and confirm focus never | E2E + manual | partial | Targets, header settings link |
 | AT-34 | Example data workspace: rich, current-week sample events and tasks for exploring every feature | unit + E2E | done | Example events + tasks with priority, location, tags and description on every item (ADR-057) (exampleData.test, TasksPage.test) |
 | AT-35 | Dark mode: keyboard switch, persistence, axe in 4 dark themes, high contrast override | unit + E2E + manual | done | ColorScheme.test, tokens.test (dark contrast + CSS sync + lift), categoryInk.test, palette.test, accessibility.spec (axe ×4 dark, keyboard flow); manual check pending |
+| AT-36 | Motion: View Transition runs, focus lands on h1, slide direction, Reduce motion by keyboard/persist/fades, device setting | unit + E2E + manual | done | ReduceMotion.test, motion.spec (animations on), a11y.spec A11Y-009; manual check pending |
