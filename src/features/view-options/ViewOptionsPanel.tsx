@@ -27,7 +27,7 @@ export function ViewOptionsPanel() {
         <button
           type="button"
           onClick={collapse}
-          aria-label="Hide view options"
+          aria-label="Collapse view options panel"
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink hover:bg-card"
         >
           <PanelRightClose aria-hidden="true" size={20} />

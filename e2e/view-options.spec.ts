@@ -5,7 +5,8 @@ import { h1, loadSampleWeek, tabTo } from './helpers'
 // Keyboard only: no click() anywhere in the flow tests (AT-25).
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-const toggle = (page: Page) => page.getByRole('button', { name: 'View options', exact: true })
+// The label follows the state: "Hide view options" while the panel is visible, otherwise "View options".
+const toggle = (page: Page) => page.getByRole('button', { name: /^(Hide )?view options$/i })
 const rail = (page: Page) => page.getByRole('complementary', { name: 'View options' })
 
 async function expectNoAxeViolations(page: Page, label: string) {
@@ -23,12 +24,14 @@ test('AT-15 / AT-20 / AT-25: collapse, expand and choose density with the keyboa
   await loadSampleWeek(page)
   await expect(rail(page)).toBeVisible()
   await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true')
+  await expect(toggle(page)).toHaveText('Hide view options')
 
   // The toggle next to the date picker collapses the rail and keeps focus.
   await tabTo(page, toggle(page))
   await page.keyboard.press('Enter')
   await expect(rail(page)).toBeHidden()
   await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false')
+  await expect(toggle(page)).toHaveText('View options')
   await expect(toggle(page)).toBeFocused()
   await page.reload()
   await expect(h1(page, 'Today')).toBeVisible()
@@ -46,7 +49,7 @@ test('AT-15 / AT-20 / AT-25: collapse, expand and choose density with the keyboa
   await expect(page.getByRole('radio', { name: 'Balanced' })).toBeChecked()
 
   // The in-panel button collapses and returns focus to the toggle.
-  await tabTo(page, rail(page).getByRole('button', { name: 'Hide view options' }))
+  await tabTo(page, rail(page).getByRole('button', { name: 'Collapse view options panel' }))
   await page.keyboard.press('Enter')
   await expect(rail(page)).toBeHidden()
   await expect(toggle(page)).toBeFocused()

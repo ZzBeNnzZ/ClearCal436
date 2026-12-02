@@ -10,7 +10,9 @@ async function ready(heading = 'Monday, November 30') {
   return screen.findByRole('heading', { level: 1, name: heading })
 }
 const panel = () => screen.getByRole('complementary', { name: 'View options' })
-const toggle = () => screen.getByRole('button', { name: 'View options' })
+const TOGGLE_NAME = /^(Hide )?view options$/i
+const toggle = () => screen.getByRole('button', { name: TOGGLE_NAME })
+const iconOf = (button: HTMLElement) => button.querySelector('svg')?.getAttribute('class') ?? ''
 
 async function storageRepository(storage = new FakeStorage()) {
   const repository = new LocalStorageRepository({ timeZone: TEST_ZONE, storage: () => storage })
@@ -64,7 +66,6 @@ describe('FR-019 expanding and collapsing the panel', () => {
   it('has a toggle with a visible label that reflects and changes the state', async () => {
     const { user } = renderApp({ repository: await demoRepository(), route: MONDAY })
     await ready()
-    expect(toggle()).toHaveTextContent('View options')
     expect(toggle()).toHaveAttribute('aria-expanded', 'true')
     await user.click(toggle())
     await waitFor(() => {
@@ -78,7 +79,7 @@ describe('FR-019 expanding and collapsing the panel', () => {
     for (const route of [MONDAY, '/calendar/month', '/calendar/week', '/calendar/agenda']) {
       const { unmount } = renderApp({ repository: await demoRepository(), route })
       await screen.findByRole('heading', { level: 1 })
-      expect(within(screen.getByRole('banner')).queryByRole('button', { name: 'View options' })).not.toBeInTheDocument()
+      expect(within(screen.getByRole('banner')).queryByRole('button', { name: TOGGLE_NAME })).not.toBeInTheDocument()
       const picker = screen.getByLabelText('Go to date')
       expect(picker.compareDocumentPosition(toggle()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(screen.getByRole('main')).toContainElement(toggle())
@@ -87,10 +88,51 @@ describe('FR-019 expanding and collapsing the panel', () => {
     }
   })
 
+  it('names and illustrates the current state: Hide with a collapse icon while visible, otherwise View options with an expand icon', async () => {
+    const { user } = renderApp({ repository: await demoRepository(), route: MONDAY })
+    await ready()
+    expect(toggle()).toHaveAccessibleName('Hide view options')
+    expect(toggle()).toHaveTextContent('Hide view options')
+    expect(iconOf(toggle())).toContain('panel-right-close')
+    await user.click(toggle())
+    await waitFor(() => {
+      expect(toggle()).toHaveAccessibleName('View options')
+    })
+    expect(toggle()).toHaveTextContent('View options')
+    expect(toggle()).not.toHaveTextContent('Hide')
+    expect(iconOf(toggle())).toContain('panel-right-open')
+    expect(toggle()).toHaveFocus()
+  })
+
+  it('shows "View options" with the expand icon while event details are displayed, even if the preference is expanded', async () => {
+    const repository = await demoRepository()
+    const { user } = renderApp({ repository, route: MONDAY })
+    await ready()
+    expect((await repository.load())?.preferences.viewOptionsExpanded).toBe(true)
+    await user.click(screen.getByRole('button', { name: /Class 1, 2/ }))
+    await screen.findByRole('complementary', { name: 'Event details' })
+    expect(toggle()).toHaveAccessibleName('View options')
+    expect(iconOf(toggle())).toContain('panel-right-open')
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    await user.click(within(screen.getByRole('complementary', { name: 'Event details' })).getByRole('button', { name: 'Close event details' }))
+    await waitFor(() => {
+      expect(toggle()).toHaveAccessibleName('Hide view options')
+    })
+    expect(iconOf(toggle())).toContain('panel-right-close')
+  })
+
+  it('keeps the plain "View options" label on narrow screens, where the toggle opens a dialog', async () => {
+    setViewportNarrow(true)
+    renderApp({ repository: await demoRepository(), route: MONDAY })
+    await ready()
+    expect(toggle()).toHaveAccessibleName('View options')
+    expect(iconOf(toggle())).toContain('panel-right-open')
+  })
+
   it('collapses from a button inside the panel and returns focus to the toggle', async () => {
     const { user } = renderApp({ repository: await demoRepository(), route: MONDAY })
     await ready()
-    await user.click(within(panel()).getByRole('button', { name: 'Hide view options' }))
+    await user.click(within(panel()).getByRole('button', { name: 'Collapse view options panel' }))
     await waitFor(() => {
       expect(screen.queryByRole('complementary', { name: 'View options' })).not.toBeInTheDocument()
     })
@@ -163,11 +205,11 @@ describe('FR-019 expanding and collapsing the panel', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' })
     await user.click(within(nav).getByRole('link', { name: 'Tasks' }))
     await screen.findByRole('heading', { level: 1, name: 'Tasks' })
-    expect(screen.queryByRole('button', { name: 'View options' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: TOGGLE_NAME })).not.toBeInTheDocument()
     expect(screen.queryByRole('complementary', { name: 'View options' })).not.toBeInTheDocument()
     await user.click(within(nav).getByRole('link', { name: 'Settings' }))
     await screen.findByRole('heading', { level: 1, name: 'Settings' })
-    expect(screen.queryByRole('button', { name: 'View options' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: TOGGLE_NAME })).not.toBeInTheDocument()
   })
 })
 
@@ -266,7 +308,7 @@ describe('FR-022 undo stays correct while view options change', () => {
     await ready()
     await deleteClubMeeting(user)
     await user.click(within(panel()).getByRole('radio', { name: 'Detailed' }))
-    await user.click(within(panel()).getByRole('button', { name: 'Hide view options' }))
+    await user.click(within(panel()).getByRole('button', { name: 'Collapse view options panel' }))
     await waitFor(() => {
       expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     })
