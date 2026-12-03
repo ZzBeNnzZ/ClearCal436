@@ -9,17 +9,17 @@ import { useAnnounce } from '../../shared/ui/useAnnounce'
 
 const COPY: Record<WorkspaceSeed, { button: string; title: string; message: string }> = {
   demo: {
-    button: 'Reset to sample week',
+    button: 'Reset To Sample Week',
     title: 'Reset to the sample week?',
     message: 'This replaces everything in this browser with the fictional sample week. Your current data is copied to a backup slot first.',
   },
   example: {
-    button: 'Reset to example data',
+    button: 'Reset To Example Data',
     title: 'Reset to example data?',
     message: 'This replaces everything in this browser with example events around this week, for exploring ClearCal. Your current data is copied to a backup slot first.',
   },
   empty: {
-    button: 'Reset to empty',
+    button: 'Reset To Empty',
     title: 'Reset to an empty calendar?',
     message: 'This removes all calendars, events and tasks from this browser. Your current data is copied to a backup slot first.',
   },
