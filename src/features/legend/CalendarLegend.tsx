@@ -58,7 +58,7 @@ export function CalendarLegend() {
             </li>
             <li data-legend-type="flexible" className="event-card event-card--flexible flex items-center gap-2 rounded-lg px-2 py-1" style={sample}>
               <ListTodo aria-hidden="true" size={16} className="shrink-0" />
-              <span>Flexible Task <span className="text-sm text-ink-muted">· dashed border, time you scheduled</span></span>
+              <span>Flexible Task <span className="text-sm text-ink-muted">· dashed border, customizable time</span></span>
             </li>
           </ul>
         </div>
@@ -69,7 +69,7 @@ export function CalendarLegend() {
             {PRIORITIES.map((p) => (
               <li key={p} className="rounded-full border border-line-control bg-card px-2 text-sm font-medium text-ink">{PRIORITY_LABEL[p]}</li>
             ))}
-            <li className="px-1 text-sm text-ink-muted">Unlisted: no label</li>
+            <li className="px-1 text-sm text-ink-muted">Unlisted: No Label</li>
           </ul>
         </div>
       </section>

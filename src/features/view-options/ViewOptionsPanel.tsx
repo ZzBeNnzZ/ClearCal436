@@ -1,3 +1,4 @@
+
 import { PanelRightClose } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useViewOptions } from './useViewOptions'
@@ -22,7 +23,7 @@ export function ViewOptionsPanel() {
     <aside id={VIEW_OPTIONS_PANEL_ID} aria-label="View options" className="rounded-xl border border-line bg-muted-surface p-4">
       <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
         <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-ink">
-          View options
+          View Options
         </h2>
         <button
           type="button"
