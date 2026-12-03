@@ -4,9 +4,9 @@ import { formatDayHeading, formatShortDate, formatTimeRange } from '../time/form
 import type { AgendaItem } from './agenda'
 
 export const PRIORITY_LABEL: Record<Priority, string | null> = {
-  high: 'High priority',
-  medium: 'Medium priority',
-  low: 'Low priority',
+  high: 'High Priority',
+  medium: 'Medium Priority',
+  low: 'Low Priority',
   unlisted: null,
 }
 

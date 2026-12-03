@@ -49,7 +49,7 @@ export function SchedulingWindowsSection() {
         <WindowsEditor idPrefix={idPrefix} windows={draft} errors={errors} onChange={setDraft} />
         <div className="flex flex-wrap gap-3">
           <Button type="submit" variant="primary">
-            Save scheduling hours
+            Save Scheduling Hours
           </Button>
           <Button onClick={cancel}>Cancel</Button>
         </div>

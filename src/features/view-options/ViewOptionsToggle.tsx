@@ -23,7 +23,7 @@ export function ViewOptionsToggle() {
       className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-line-control px-3 py-1 text-left font-medium text-ink hover:bg-muted-surface"
     >
       <Icon aria-hidden="true" size={20} className="shrink-0" />
-      {showing ? 'Hide view options' : 'View options'}
+      {showing ? 'Hide View Options' : 'View Options'}
     </button>
   )
 }

@@ -42,14 +42,14 @@ export function StorageErrorScreen({ error, onContinueWithoutSaving }: StorageEr
               if (raw !== null) downloadText('clearcal-damaged-data.json', raw)
             }}
           >
-            Download the damaged data
+            Download The Damaged Data
           </Button>
           <Button
             onClick={() => {
               setConfirming(true)
             }}
           >
-            Start over
+            Start Over
           </Button>
         </div>
         <ConfirmDialog
@@ -78,7 +78,7 @@ export function StorageErrorScreen({ error, onContinueWithoutSaving }: StorageEr
       </p>
       <div className="flex flex-wrap gap-3">
         <Button variant="primary" onClick={onContinueWithoutSaving}>
-          Continue without saving
+          Continue Without Saving
         </Button>
         <Button onClick={() => void reload()}>Try again</Button>
       </div>

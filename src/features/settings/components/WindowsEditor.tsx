@@ -66,7 +66,7 @@ export function WindowsEditor({
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
                 <label htmlFor={windowFieldId(idPrefix, index, 'startTime')} className="font-medium">
-                  Start time
+                  Start Time
                 </label>
                 <input
                   id={windowFieldId(idPrefix, index, 'startTime')}
@@ -80,7 +80,7 @@ export function WindowsEditor({
               </div>
               <div className="flex flex-col gap-1">
                 <label htmlFor={windowFieldId(idPrefix, index, 'endTime')} className="font-medium">
-                  End time
+                  End Time
                 </label>
                 <input
                   id={windowFieldId(idPrefix, index, 'endTime')}
@@ -102,7 +102,7 @@ export function WindowsEditor({
                   onChange={(e) => { set(index, { endTime: e.target.checked ? '24:00' : '23:00' }) }}
                   className="size-6 accent-accent"
                 />
-                Until midnight
+                Until Midnight
               </label>
               {windows.length > 1 && (
                 <button
@@ -111,7 +111,7 @@ export function WindowsEditor({
                   className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-danger hover:bg-muted-surface"
                 >
                   <Trash2 aria-hidden="true" size={16} />
-                  Remove window {n}
+                  Remove Window {n}
                 </button>
               )}
             </div>
@@ -125,7 +125,7 @@ export function WindowsEditor({
         className="inline-flex min-h-11 items-center gap-1 self-start rounded-lg px-2 font-medium text-accent hover:bg-muted-surface"
       >
         <Plus aria-hidden="true" size={16} />
-        Add another time window
+        Add Another Time Window
       </button>
       {errors.windows && <p className="text-sm text-danger"><span className="sr-only">Error:</span> {errors.windows}</p>}
     </div>

@@ -35,6 +35,17 @@
     background: var(--surface-page);
   }
 
+  button,
+  label,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-transform: capitalize;
+  }
+
   /* One visible focus style everywhere (A11Y-002). Never remove it without an equal replacement. */
   :focus-visible {
     outline: var(--focus-width) solid var(--focus-ring);

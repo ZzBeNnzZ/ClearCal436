@@ -148,7 +148,7 @@ export function MyCalendars() {
             className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-left hover:bg-muted-surface"
           >
             <Chevron aria-hidden="true" size={18} className="shrink-0" />
-            My calendars
+            My Calendars
           </button>
         </h2>
         <Tooltip text="Add calendar">

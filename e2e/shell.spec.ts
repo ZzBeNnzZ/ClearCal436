@@ -58,6 +58,16 @@ test('AT-26: skip link is the first Tab stop and jumps to main content', async (
   await expect(page.getByRole('main')).toBeFocused()
 })
 
+test('UI: buttons, headings, and labels display Title Case text', async ({ page }) => {
+  await loadSampleWeek(page)
+  const textTransformations = await page.locator('button, label, h1, h2, h3, h4, h5, h6').evaluateAll((elements) =>
+    elements.map((element) => getComputedStyle(element).textTransform),
+  )
+
+  expect(textTransformations.length).toBeGreaterThan(0)
+  expect(textTransformations.every((value) => value === 'capitalize')).toBe(true)
+})
+
 test('A11Y-007: narrow screen menu works with the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await loadSampleWeek(page)

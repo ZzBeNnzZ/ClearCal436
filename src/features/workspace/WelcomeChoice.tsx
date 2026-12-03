@@ -10,13 +10,13 @@ const CHOICES: readonly { seed: WorkspaceSeed; title: string; description: strin
   { seed: 'empty', title: 'Start with an empty calendar', description: 'Add your own calendars, events and tasks.', icon: CalendarPlus },
   {
     seed: 'demo',
-    title: 'Load the sample week',
+    title: 'Load The Sample Week',
     description: 'A fictional student week (Nov 30 – Dec 6, 2026) with classes, a job and four tasks.',
     icon: CalendarDays,
   },
   {
     seed: 'example',
-    title: 'Explore with example data',
+    title: 'Explore With Example Data',
     description: 'A busy, realistic calendar around this week for trying every feature. Not used in the study.',
     icon: Sparkles,
   },

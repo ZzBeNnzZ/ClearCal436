@@ -24,7 +24,7 @@ export function DensitySection() {
 
   return (
     <fieldset aria-describedby={hintId} className="min-w-0">
-      <legend className="mb-1 font-medium text-ink">Information density</legend>
+      <legend className="mb-1 font-medium text-ink">Information Density</legend>
       <p id={hintId} className="mb-3 text-sm text-ink-muted">
         Changes how much each card shows. Nothing is deleted.
       </p>
