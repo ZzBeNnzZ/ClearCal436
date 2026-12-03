@@ -26,11 +26,11 @@ export function CalendarBulkControls({
     <div className="mb-2 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2">
       <Button ref={selectAllRef} className={className} disabled={allVisible} onClick={onSelectAll}>
         <SquareCheck aria-hidden="true" size={16} className="shrink-0" />
-        Select all
+        Select All
       </Button>
       <Button ref={deselectAllRef} className={className} disabled={noneVisible} onClick={onDeselectAll}>
         <Square aria-hidden="true" size={16} className="shrink-0" />
-        Deselect all
+        Deselect All
       </Button>
     </div>
   )

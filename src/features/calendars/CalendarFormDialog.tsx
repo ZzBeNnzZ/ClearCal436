@@ -42,7 +42,7 @@ export function CalendarFormDialog({
   return (
     <Dialog open title={title} onClose={onClose}>
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        <Field label="Calendar name" required error={error ?? undefined}>
+        <Field label="Calendar Name" required error={error ?? undefined}>
           {(p) => (
             <input
               {...p}
@@ -57,7 +57,7 @@ export function CalendarFormDialog({
             />
           )}
         </Field>
-        <Field label="Default category" hint="New events in this calendar use this category by default. Individual events can use a different category.">
+        <Field label="Default Category" hint="New events in this calendar use this category by default. Individual events can use a different category.">
           {(p) => (
             <select
               {...p}
@@ -77,13 +77,13 @@ export function CalendarFormDialog({
         </Field>
         <div role="group" aria-labelledby={previewId} className="rounded-lg border border-line bg-muted-surface p-3">
           <p id={previewId} className="mb-2 text-sm font-medium text-ink-muted">
-            Sidebar preview
+            Sidebar Preview
           </p>
           <div className="flex min-h-11 items-center gap-3 rounded-lg bg-card px-3 py-1">
             <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded border border-accent bg-accent text-on-accent">
               <Check size={16} />
             </span>
-            <CalendarLabel name={values.name} category={category} placeholder="Calendar name" />
+            <CalendarLabel name={values.name} category={category} placeholder="Calendar Name" />
           </div>
           <span className="sr-only">{category?.name ?? 'Other'} category</span>
         </div>

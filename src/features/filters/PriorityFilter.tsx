@@ -25,7 +25,7 @@ export function PriorityFilter({ weeks = false }: { weeks?: boolean }) {
       <legend className="mb-1 font-semibold">Priority</legend>
       <label className="flex min-h-11 items-center gap-2">
         <input ref={allRef} type="checkbox" className={box} checked={allShown} onChange={() => void change(setVisiblePriorities(allShown ? [] : [...PRIORITIES]))} />
-        All priorities
+        All Priorities
       </label>
       {PRIORITIES.map((p) => (
         <label key={p} className="flex min-h-11 items-center gap-2 pl-6">
